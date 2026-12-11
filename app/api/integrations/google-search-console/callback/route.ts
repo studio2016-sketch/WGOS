@@ -4,6 +4,9 @@ import { consumeGoogleOauthAttempt } from "../../../../../lib/search-console/oau
 import { exchangeGoogleAuthorizationCode, GOOGLE_SEARCH_CONSOLE_SCOPE } from "../../../../../lib/search-console/oauth";
 import { listSearchConsoleProperties } from "../../../../../lib/search-console/client";
 
+import { isApprovedProperty } from "../../../../../lib/search-console/property-allowlist";
+import { isEligibleProperty } from "../../../../../lib/search-console/property-policy";
+import { saveSearchConsoleConnection } from "../../../../../lib/search-console/connections";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const auth = await requireApiUser();
@@ -17,6 +20,7 @@ export async function GET(request: NextRequest) {
   if (!attempt) return NextResponse.json({ error: "OAUTH_STATE_INVALID_OR_EXPIRED" }, { status: 400 });
   const permission = await requireApiBrandAdmin(auth.identity, attempt.brandId);
   if (!permission.ok) return NextResponse.json({ error: permission.error }, { status: permission.status });
+  if (!await isApprovedProperty(auth.identity, attempt.brandId, attempt.propertyUrl)) return NextResponse.json({ error: "PROPERTY_NOT_APPROVED" }, { status: 403 });
   const redirectUri = process.env.GOOGLE_GSC_REDIRECT_URI;
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -35,13 +39,9 @@ export async function GET(request: NextRequest) {
     const properties = await listSearchConsoleProperties({
       identity: auth.identity, brandId: attempt.brandId, accessToken: token.access_token,
     });
-    // Never auto-bind an arbitrary Google property to a WGOS brand.
-    // Explicit selection and verified domain ownership must be implemented first.
-    return NextResponse.json({
-      status: "PROPERTY_SELECTION_REQUIRED",
-      properties: properties.map(p => ({ siteUrl: p.siteUrl, permissionLevel: p.permissionLevel })),
-      message: "Authorization succeeded but credentials were not persisted. Property selection and secure completion remain required.",
-    }, { headers: { "Cache-Control": "no-store" } });
+    if (!isEligibleProperty(attempt.propertyUrl, attempt.propertyUrl, properties)) return NextResponse.json({ error: "GOOGLE_PROPERTY_ACCESS_REQUIRED" }, { status: 403 });
+    await saveSearchConsoleConnection({ identity: auth.identity, brandId: attempt.brandId, propertyUrl: attempt.propertyUrl, refreshToken: token.refresh_token });
+    return NextResponse.json({ status: "CONNECTED", propertyUrl: attempt.propertyUrl }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "GOOGLE_OAUTH_CALLBACK_FAILED" }, { status: 502 });
   }
