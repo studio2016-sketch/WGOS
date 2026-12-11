@@ -2,10 +2,17 @@ import "server-only";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {db} from "./db";
+import {readExistingOwner} from "./enterprise/existing-owner.mjs";
 
 const AUTH_BASE_URL=process.env.NEON_AUTH_BASE_URL;
 export function authConfigured(){return Boolean(AUTH_BASE_URL&&process.env.DATABASE_URL)}
 async function neonSession(){if(!AUTH_BASE_URL)return null;const incoming=await headers();const h=new Headers();for(const k of ["cookie","user-agent","x-forwarded-for"]){const v=incoming.get(k);if(v)h.set(k,v)}try{const r=await fetch(AUTH_BASE_URL.replace(/\/$/,"")+"/get-session",{headers:h,cache:"no-store"});return r.ok?await r.json():null}catch{return null}}
+// R102: read-only authorization for executive intelligence. No invite provisioning.
+export async function currentExistingOwner(){
+ if(!authConfigured())return null;
+ const session=await neonSession();
+ return readExistingOwner(session,(parts,...params)=>db()(parts,...params));
+}
 export async function currentIdentity(){
  if(!authConfigured())return null;
  const session:any=await neonSession();
