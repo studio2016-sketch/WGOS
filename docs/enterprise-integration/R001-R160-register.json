@@ -1,0 +1,1292 @@
+{
+  "asOf": "2026-12-10",
+  "scope": "R1–R160",
+  "note": "Numbered register is an audit of accessible evidence, not proof of complete release recovery. R78–R82 titles/package references are historical reports, not recovered bytes. R111–R160 titles are proposed roadmap, not established completion. R83–R100 source paths refer to recovered offline R100 ZIP; no Python runtime integration implied. Existing main capabilities are inventoried separately. No release certified as fully integrated in this audit.",
+  "referenceArchive": {
+    "name": "WGOS_R100_Executive_Operating_System.zip",
+    "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+    "testsPassed": 104
+  },
+  "records": [
+    {
+      "release": "R1",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R2",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R3",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R4",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R5",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R6",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R7",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R8",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R9",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R10",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R11",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R12",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R13",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R14",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R15",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R16",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R17",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R18",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R19",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R20",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R21",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R22",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R23",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R24",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R25",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R26",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R27",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R28",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R29",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R30",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R31",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R32",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R33",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R34",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R35",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R36",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R37",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R38",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R39",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R40",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R41",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R42",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R43",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R44",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R45",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R46",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R47",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R48",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R49",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R50",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R51",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R52",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R53",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R54",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R55",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R56",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R57",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R58",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R59",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R60",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R61",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R62",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R63",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R64",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R65",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R66",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R67",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R68",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R69",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R70",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R71",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R72",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R73",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R74",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R75",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R76",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R77",
+      "title": null,
+      "status": "HISTORICAL_MAPPING_UNRECOVERED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Recover release specification and original code; map to main without guessing."
+    },
+    {
+      "release": "R78",
+      "title": "Digital Workforce",
+      "status": "HISTORICAL_REFERENCE_ONLY",
+      "source": "R78_Digital_Workforce.zip",
+      "productionCertified": false,
+      "next": "Recover archive and rerun original tests; reconcile with current implementation."
+    },
+    {
+      "release": "R79",
+      "title": "Enterprise Intelligence Compounding",
+      "status": "HISTORICAL_REFERENCE_ONLY",
+      "source": "R79_Enterprise_Intelligence.zip",
+      "productionCertified": false,
+      "next": "Recover archive and rerun original tests; reconcile with current implementation."
+    },
+    {
+      "release": "R80",
+      "title": "Unified Enterprise Optimization (historical title; registry scope also reported)",
+      "status": "HISTORICAL_REFERENCE_ONLY",
+      "source": "R80_Unified_Enterprise_Optimization.zip",
+      "productionCertified": false,
+      "next": "Recover archive and rerun original tests; reconcile with current implementation."
+    },
+    {
+      "release": "R81",
+      "title": "Revenue Security Intelligence",
+      "status": "HISTORICAL_REFERENCE_ONLY",
+      "source": "R81_Revenue_Security.zip",
+      "productionCertified": false,
+      "next": "Recover archive and rerun original tests; reconcile with current implementation."
+    },
+    {
+      "release": "R82",
+      "title": "Demand-Led Capitalization",
+      "status": "HISTORICAL_REFERENCE_ONLY",
+      "source": "Historical R82 package reference; exact filename unverified",
+      "productionCertified": false,
+      "next": "Recover archive and rerun original tests; reconcile with current implementation."
+    },
+    {
+      "release": "R83",
+      "title": "Strategic Acquisition Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "acquisition.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R84",
+      "title": "Build–Partner–Acquire Decision Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "decision.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R85",
+      "title": "Enterprise Capital Allocation Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R86",
+      "title": "Acquisition Integration Automation",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R87",
+      "title": "Cross-Business Synergy Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R88",
+      "title": "Enterprise Risk and Resilience Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R89",
+      "title": "Portfolio Optimization",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R90",
+      "title": "Executive Strategic Command Center",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R91",
+      "title": "Unified Enterprise Data Architecture",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R92",
+      "title": "Financial Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R93",
+      "title": "Executive Authorization",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R94",
+      "title": "Workflow Orchestration",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R95",
+      "title": "Executive Assistant Foundation",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R96",
+      "title": "Profitability Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R97",
+      "title": "Predictive Intelligence Foundation",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R98",
+      "title": "Business Development Intelligence",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R99",
+      "title": "Security and Audit Controls",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R100",
+      "title": "Unified Executive Operating System",
+      "status": "LOCAL_REFERENCE_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Map reference behavior and authorization semantics to existing production counterparts; parity test before enabling."
+    },
+    {
+      "release": "R101",
+      "title": "Production Architecture Audit",
+      "status": "INITIAL_AUDIT_RECORDED",
+      "source": "docs/enterprise-integration/R101-R110.md",
+      "productionCertified": false,
+      "next": "Finish role matrix, staging isolation and dependency review."
+    },
+    {
+      "release": "R102",
+      "title": "Neon Enterprise Data Integration",
+      "status": "PARTIAL_BRANCH_INTEGRATION_MOCK_TESTED",
+      "source": "lib/enterprise/executive-compose.mjs; lib/enterprise/operating-snapshot.mjs; lib/enterprise/existing-owner.mjs",
+      "productionCertified": false,
+      "next": "Full build, isolated authenticated staging, financial reconciliation and acceptance."
+    },
+    {
+      "release": "R103",
+      "title": "Verified Financial Intelligence",
+      "status": "PARTIAL_BRANCH_INTEGRATION_MOCK_TESTED",
+      "source": "lib/enterprise/invoice-evidence.mjs; lib/enterprise/executive-report.mjs; lib/enterprise/executive-server.ts",
+      "productionCertified": false,
+      "next": "Full build, isolated authenticated staging, financial reconciliation and acceptance."
+    },
+    {
+      "release": "R104",
+      "title": "Authenticated Operational API",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R105",
+      "title": "Executive Web Dashboard",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R106",
+      "title": "Secure Workflow Execution",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R107",
+      "title": "Business Automation Adapters",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R108",
+      "title": "Conversational Executive AI",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R109",
+      "title": "Native iOS Application",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R110",
+      "title": "Production Acceptance Testing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R111",
+      "title": "Market Opportunity Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R112",
+      "title": "Intelligent Prospect Qualification",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R113",
+      "title": "Autonomous Sales Preparation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R114",
+      "title": "Booking Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R115",
+      "title": "Intelligent Pricing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R116",
+      "title": "Proposal and Contract Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R117",
+      "title": "Revenue Collection Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R118",
+      "title": "Customer Retention Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R119",
+      "title": "Cross-Business Revenue Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R120",
+      "title": "Unified Revenue Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R121",
+      "title": "Enterprise Personnel Registry",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R122",
+      "title": "Skills Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R123",
+      "title": "Availability Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R124",
+      "title": "Intelligent Staffing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R125",
+      "title": "Labor Cost Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R126",
+      "title": "Equipment Allocation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R127",
+      "title": "Personnel Onboarding",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R128",
+      "title": "Time and Compensation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R129",
+      "title": "Workforce Performance",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R130",
+      "title": "Unified Workforce Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R131",
+      "title": "Brand Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R132",
+      "title": "Market Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R133",
+      "title": "Content Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R134",
+      "title": "Social Media Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R135",
+      "title": "Search Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R136",
+      "title": "Advertising Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/marketing-intelligence.ts",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R137",
+      "title": "Customer Conversion Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/marketing-intelligence.ts",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R138",
+      "title": "Attribution Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R139",
+      "title": "Marketing Learning Engine",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R140",
+      "title": "Unified Marketing Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R141",
+      "title": "Procurement Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R142",
+      "title": "Supplier Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R143",
+      "title": "Inventory Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R144",
+      "title": "Logistics Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R145",
+      "title": "Equipment Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R146",
+      "title": "Project Execution Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R147",
+      "title": "Quality Assurance Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R148",
+      "title": "Waste Reduction Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R149",
+      "title": "Operational Profitability",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R150",
+      "title": "Unified Operations Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R151",
+      "title": "Market Gap Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R152",
+      "title": "Demand Validation",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/venture-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R153",
+      "title": "Business Model Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R154",
+      "title": "Venture Financial Modeling",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/venture-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R155",
+      "title": "Competitive Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R156",
+      "title": "Business Formation Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R157",
+      "title": "Venture Infrastructure",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R158",
+      "title": "Business Launch Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R159",
+      "title": "Business Replication",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R160",
+      "title": "Unified Business Foundry",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    }
+  ]
+}
