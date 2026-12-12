@@ -1,0 +1,216 @@
+{
+  "asOf": "2026-12-10",
+  "mainCommit": "27579f51b29497a406a5512efc259501da8abac9",
+  "treeEntries": 482,
+  "treeTruncated": false,
+  "scope": "Unnumbered current-main capability inventory used to reconcile R1–R160; does not assign unknown historical release numbers.",
+  "families": [
+    {
+      "family": "Identity and business governance",
+      "mainPaths": [
+        "lib/authz.ts",
+        "lib/db.ts",
+        "app/api/auth/[...path]/route.ts",
+        "app/api/me/route.ts",
+        "docs/COUNCIL-ARCHITECTURE-REVIEW.md"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Existing owner identity and scoped authorization; independently verify role matrix, non-provisioning reads, legal entity and commercial restrictions."
+    },
+    {
+      "family": "CRM and relationship graph",
+      "mainPaths": [
+        "lib/relationships.ts",
+        "lib/public-inquiry.ts",
+        "app/api/admin/contacts/route.ts",
+        "app/api/admin/organizations/route.ts",
+        "app/api/public/inquiries/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Canonical identity, brand association, duplicate detection, contact consent and tenant isolation."
+    },
+    {
+      "family": "Revenue, discovery and sales",
+      "mainPaths": [
+        "lib/discovery.ts",
+        "lib/deal-command.ts",
+        "lib/sales-learning.ts",
+        "lib/sales-methodology.ts",
+        "app/api/admin/opportunities/route.ts",
+        "app/api/public/discovery/[id]/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Test actual lifecycle, current discovery failure controls, qualified pipeline, no unauthorized outreach."
+    },
+    {
+      "family": "Proposals, contracts and signature",
+      "mainPaths": [
+        "lib/commercial.ts",
+        "lib/commercial-lifecycle.ts",
+        "lib/contract-execution.ts",
+        "lib/signature-workflow.ts",
+        "lib/signature-completion.ts",
+        "lib/signwell.ts",
+        "app/api/admin/proposals/route.ts",
+        "app/api/webhooks/signwell/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Versioning, brand-specific terms, acceptance, signature evidence, provider sandbox and approval controls."
+    },
+    {
+      "family": "Payments, invoicing and accounting",
+      "mainPaths": [
+        "lib/stripe.ts",
+        "lib/stripe-brand.ts",
+        "lib/stripe-checkout.ts",
+        "lib/payment-status.ts",
+        "lib/accounting-routing.ts",
+        "lib/finance-intelligence.ts",
+        "lib/contract-finance.ts",
+        "lib/expense-intelligence.ts",
+        "lib/cash-envelopes.ts",
+        "app/api/webhooks/stripe/[brand]/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Reconcile settled transactions, currency units, provider mapping, cash reserves, cost coverage and actual profit; coordinate PRs 61/62."
+    },
+    {
+      "family": "Client portals and approvals",
+      "mainPaths": [
+        "lib/client-portal.ts",
+        "lib/client-decisions.ts",
+        "lib/proposal-access.ts",
+        "lib/agreement-access.ts",
+        "app/api/public/client/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Token isolation, revocation, approval-only visibility and sandbox acceptance."
+    },
+    {
+      "family": "Projects, tasks and workforce",
+      "mainPaths": [
+        "lib/operations-board.ts",
+        "lib/resources.ts",
+        "lib/show-prep-template.ts",
+        "app/api/admin/projects/route.ts",
+        "app/api/admin/tasks/[id]/route.ts",
+        "app/api/admin/show-prep/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Project/task orchestration, personnel qualifications/availability, assignment conflicts, compensation preparation; R121–130 branch has no new commits."
+    },
+    {
+      "family": "Calendar and communications",
+      "mainPaths": [
+        "lib/calendar.ts",
+        "lib/communications.ts",
+        "lib/google-workspace.ts",
+        "app/api/admin/calendar/route.ts",
+        "app/api/admin/communications/[id]/send/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Calendar synchronization, scoped communications, approved sender and message handling; no external sends during audit."
+    },
+    {
+      "family": "Equipment, inventory and commerce",
+      "mainPaths": [
+        "lib/inventory.ts",
+        "lib/inventory-import.ts",
+        "lib/retail-orders.ts",
+        "lib/boutique-settings.ts",
+        "app/api/admin/equipment/route.ts",
+        "app/api/admin/inventory/route.ts",
+        "app/api/retail/checkout-reservation/route.ts",
+        "app/api/retail/stripe-order/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Reconcile quantity, reservation, order idempotency, returns, cost evidence, provider tests and PRs 13/16."
+    },
+    {
+      "family": "Marketing and growth",
+      "mainPaths": [
+        "lib/growth-attribution.ts",
+        "lib/growth-metrics.ts",
+        "lib/growth-sources.ts",
+        "lib/marketing-deliverables.ts",
+        "lib/search-attribution.ts",
+        "lib/search-revenue.ts",
+        "app/api/admin/growth-campaigns/route.ts"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Brand-specific attribution, contribution and conversion; review-only scenario calculator exists on integration branch; SEO work remains separate."
+    },
+    {
+      "family": "Workflow and automation",
+      "mainPaths": [
+        "lib/workflow-engine.ts",
+        "lib/workflow-health.ts",
+        "lib/automation-deadline-watch.ts",
+        "lib/automation-exception-watch.ts",
+        "lib/automation-financial-exceptions.ts",
+        "app/api/cron/operations/route.ts",
+        "docs/AUTOMATION_GOVERNANCE.md"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Verify idempotency, authorization, failure containment, retries, dead-letter and disabled feature gates; PRs 15/32/34/42 require reconciliation."
+    },
+    {
+      "family": "Strategic intelligence and AI",
+      "mainPaths": [
+        "lib/intelligence.ts",
+        "lib/purpose-engine.ts",
+        "lib/proposal-countermeasure.ts",
+        "app/api/admin/purpose/route.ts",
+        "docs/COUNCIL-ARCHITECTURE-REVIEW.md"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "R83–100 reference logic must be ported or safely bridged, with parity and evidence tests; existing scenario modules are partial; PRs 5/59 remain review work."
+    },
+    {
+      "family": "Search, export and continuity",
+      "mainPaths": [
+        "lib/system-export.ts",
+        "lib/system-health.ts",
+        "lib/workspace-links.ts",
+        "lib/notifications.ts",
+        "lib/scoped-notifications.ts",
+        "app/api/admin/search/route.ts",
+        "app/api/admin/export/route.ts",
+        "docs/PRODUCTION-COMMISSIONING.md"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Fresh authorization, backup/restore, export, alert accuracy and operational continuity; PR 36 remains pending."
+    },
+    {
+      "family": "Executive interface and acceptance",
+      "mainPaths": [
+        "app/page.tsx",
+        "lib/workspace-links.ts",
+        "docs/BUILD-COMPLETION-MATRIX.md",
+        "docs/ACTIVATION-CHECKLIST.md",
+        "docs/PRODUCTION-COMMISSIONING.md"
+      ],
+      "missingCandidatePaths": [],
+      "auditState": "SOURCE_PATH_INVENTORIED_NOT_RUNTIME_CERTIFIED",
+      "acceptanceGate": "Existing UI and release documentation; R104–110 authenticated API, web/iOS and end-to-end acceptance not certified; PR 17 to review."
+    }
+  ],
+  "notes": [
+    "Source presence is not proof of operational completeness.",
+    "Historical BUILD-COMPLETION-MATRIX and PRODUCTION-COMMISSIONING are prior evidence, not fresh verification.",
+    "Do not blindly merge legacy branches or replay historical migrations."
+  ]
+}

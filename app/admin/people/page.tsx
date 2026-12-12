@@ -2,6 +2,7 @@ import AdminNav from "../AdminNav";
 import {commandAccess} from "../../../lib/authz";
 import {db} from "../../../lib/db";
 import {getOperationsReferenceData} from "../../../lib/operations-board";
+import {readPeopleDirectory} from "../../../lib/enterprise/people-evidence.mjs";
 
 export default async function PeoplePage({searchParams}:{searchParams:Promise<{brand?:string}>}){
  const q=await searchParams;
@@ -10,27 +11,7 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{b
  const brands:any[]=refs.brands||[];
  const selectedBrand=brands.some((b:any)=>b.id===q.brand)?String(q.brand):"";
  const sql=db();
- const rows:any[]=access.isGlobal
-  ? await sql`SELECT u.auth_user_id,u.email,u.display_name,u.role,u.active,
-      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
-     FROM wgos.app_users u
-     LEFT JOIN wgos.brand_memberships bm ON bm.auth_user_id=u.auth_user_id AND bm.active=true
-     LEFT JOIN wgos.brands b ON b.id=bm.brand_id
-     WHERE u.active=true
-     GROUP BY u.auth_user_id,u.email,u.display_name,u.role,u.active
-     ORDER BY COALESCE(u.display_name,u.email),u.email`
-  : await sql`SELECT u.auth_user_id,u.email,u.display_name,u.role,u.active,
-      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
-     FROM wgos.app_users u
-     JOIN wgos.brand_memberships mine ON mine.brand_id IN (
-       SELECT brand_id FROM wgos.brand_memberships WHERE auth_user_id=${access.identity.auth_user_id} AND active=true
-     ) AND mine.auth_user_id=u.auth_user_id AND mine.active=true
-     LEFT JOIN wgos.brand_memberships bm ON bm.auth_user_id=u.auth_user_id AND bm.active=true
-     LEFT JOIN wgos.brands b ON b.id=bm.brand_id
-     WHERE u.active=true
-     GROUP BY u.auth_user_id,u.email,u.display_name,u.role,u.active
-     ORDER BY COALESCE(u.display_name,u.email),u.email`;
- const people=selectedBrand?rows.filter((p:any)=>(p.brands||[]).some((b:any)=>String(b.id)===selectedBrand)):rows;
+ const people=await readPeopleDirectory((parts,...params)=>sql(parts,...params),String(access.identity.auth_user_id),selectedBrand||null);
  return <main className="admin">
   <AdminNav active="people" brands={brands} brand={selectedBrand}/>
   <header className="adminHead commandHero"><div><p className="eyebrow">WGOS · PEOPLE</p><h1>People & Responsibility</h1><p>See who is involved, which businesses they can access, and where ownership or assignment belongs.</p><div className="heroSignals"><span>● {people.length} PEOPLE</span><span>◈ {selectedBrand?"1 BUSINESS":"PORTFOLIO"}</span><span>↗ ROLE-AWARE</span></div></div></header>

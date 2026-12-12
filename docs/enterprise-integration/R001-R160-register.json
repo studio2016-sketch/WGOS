@@ -1,0 +1,2425 @@
+{
+  "asOf": "2026-12-11",
+  "scope": "R1\u2013R160",
+  "note": "R1\u2013R83 historical artifact/conversation evidence recovered; planning messages are not executable releases. R84\u2013R100 original cumulative references recovered and tested. R101\u2013R160 retain proposed milestone scope with partial repository implementations; source coverage, mock/local PostgreSQL tests, full local build and production acceptance are separate. No numbered release is certified production-complete.",
+  "referenceArchive": {
+    "name": "WGOS_R100_Executive_Operating_System.zip",
+    "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+    "testsPassed": 104
+  },
+  "records": [
+    {
+      "release": "R1",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R2",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R3",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R4",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R5",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "embedded_planning_data_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R6",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R7",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "042ef12ec0c6635c94560ac93fa9119ffc4c824f20f970beee5463845a92c998",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R8",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "2e5273b8ebe15694409e1b05079f25e9d1e7d82fe2e47e15eadf524632937499",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R9",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R10",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "AI_Foundry_R10_Implementation_Package.zip",
+            "sha256": "38d1bbba26cb781bd06420abb8dcb349b5c2149f9bf8e15632632703fd3b9499"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R11",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "planning_predecessor_artifacts_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "AI_Foundry_R11_Complete_Package.zip",
+            "sha256": "ff9eedb714fe7808945b32a09df9b69b7c3386b8ac1810ca064996ea3f7d3e15"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R12",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "0a661d76a8b88369c7982e8422a5d7891b94dbaa9270d20e4af46d832dae7de2",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R13",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "478c4953d5f90e5e168ef45f75751993969bfcc546a2cbc94f035a63f0bc059e",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R14",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "6cc610f97b7ef37053e9b4afeedb7bf1c72069b0d5e61b8769b495664604199b",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          },
+          {
+            "sha256": "83e73a3f823c82e56c6d1ee6659ad45fe17bc466efcfa8d5991d9807daf30ee8",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R15",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "3327a47b316bc2d76f72ba70aff1bdfc125685214c7ba4eb200e33db419f62b7",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R16",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "5d45c33c06758dd0c222149caa190fab3bad77376213ca47001f81a12dd60d21",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R17",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "e0b0b4217708fb8b2da03c16e6c56b732e7ddede966c6b8eabd14dc02505654e",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R18",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "c4a87b2ea39401353d5ca49b544c0fe71892533fec56eec6dbd0c0de1fbae532",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R19",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "e24de9511f9a8b7b9dee74f5c8e1ab32e3c1c40d46e110b7d96659f4c39eb877",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R20",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "6097f09ad0847b280aea7bb2333eb9447f128bda6330ce3359c258ee6bcbbb26",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R21",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "ab7210f725457185775adc0463dd5ab8a51f6df8c9f7960839a8f4fc38967988",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          },
+          {
+            "sha256": "44233ed6150106b69750ece3ec8ca02b3e941ab54671a89a2b61edc4d88cf2e6",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R22",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "130c881e6c25b46e1cbbf501aa67366dc4cf1666893481d6da17c6a5b0b0480c",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R23",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "170d2e53bb7699ebc11331d9251cb3f00d4599bd4fa093dc6ca9d3bc8f26d0fb",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R24",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "9556dff8f997070fa0abb00372ea8a22f0f6fd2e5df31b95fbd9bd07471c4e45",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R25",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "c9d0bdd07c683de5037d3d6465578c6b7b913e6cc9e0b806575fe97e198cb4c9",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R26",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "4a6e1e3c97bf64c7c757dcd3d8f0160732b03ea3c6054f8f1c079f903fed3423",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R27",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R27_Enterprise_Development.zip",
+            "sha256": "44d99f95903e602038faf8edb9632170fc1f42759f509352781aa792bb1a5306"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R28",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "readiness.csv",
+            "sha256": "d228c4631f20176b0b0b30ff5ad4796a4aa5f267a0ce9b49c1002f0d3185f561"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R29",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "launch.py",
+            "sha256": "d8377d6468b1b1515298c2e22be18e50ed6bd2fc90a9015a22c7e4cd3d935e41"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R30",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "offer_register.csv",
+            "sha256": "98d5fc4fb0d21f95a52f858756b3582bdd7869d7a284c297a709dc01c32d49cc"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R31",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "acquisition.csv",
+            "sha256": "a35a93eb269325af7f4728d13648d476e2edf1bfd0ff8b6d092114436aea6ded"
+          },
+          {
+            "file": "build.py",
+            "sha256": "6330ff834da6135e03ef763ffd8ffbeaeb2511e3d28617c5d3a29b0771472cf5"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R32",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R32_Relationship_Engine.zip",
+            "sha256": "d93b279c8985fa8bee540fcf0eeebdb65dc4df597cd69c0dfbff0d541ab3f3c4"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R33",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R33_Commercial_Execution.zip",
+            "sha256": "02908dfb9a19395b3792c3dd7fe325323c26dade639176240cd19e43dba6e65f"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R34",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R34_Activation.zip",
+            "sha256": "34cd790742d6c85fc6bb526c44629863149ac64c2ba943b8121921c38a4dea4e"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R35",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R35_Customer_Lifecycle.zip",
+            "sha256": "3c4f99ae9eb07fb192cbc6ba4e97b9b4400e648640e7e0b8cdb2bd0dec2d8743"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R36",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R36_Accountability.zip",
+            "sha256": "21bc91f861d0fd61343500f4ea6dc798602519b0319f5724372186986d2c214c"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R37",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R37_Predictive_Guardian.zip",
+            "sha256": "11b08ade643f5c6ff1cb54e35382835a5db315de98c180b08d7256ba4a333588"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R38",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R38_ISA.zip",
+            "sha256": "2dc23ee77fe4a25627edbd8b159fd56b40e294f3efc486775db32b057c9c4dc0"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R39",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R39_Unified_WGOS.zip",
+            "sha256": "019336671a0013723e194c8c01e331c95d85047bb1a32c6b71fc7595aefd7593"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R40",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R40_Governance.zip",
+            "sha256": "d9d4ae680b1ee9670ff8395f6bf089642549c9ec1ce671e234df9efb5d8d8c6d"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R41",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R41_Proving_Ground.zip",
+            "sha256": "5ddf23408d3c336fe1d571a47f787f54bfdad1c906d9d8b766c27be357626f7d"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R42",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R42_Digital_Twin.zip",
+            "sha256": "3b7d291918599e16ed854ad508b444390e804c53a009a877b1721aebfbaee880"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R43",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R43_Strategy_Optimizer.zip",
+            "sha256": "f6ecde135e02ac1f9480e44f300c2fe1efd1dd13a4deebf99b797f18b80edf1d"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R44",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R44_Commercial_Growth_Twin.zip",
+            "sha256": "459ecf6bb3d5b8f351212563bd2c4ac03f85ebfc85c004f3bb40dacdd2e68c65"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R45",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R45_GOE.zip",
+            "sha256": "e6430de1319d290dcd3b1265745ad9c2a8ea334f27ded3dad680a5dadfc2fb65"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R46",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R46_Media_Network.zip",
+            "sha256": "ef2fe94350697c85dd101c3f9481aa260a6ee1db19f3be2c1c07b87466022623"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R47",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R47_Campaign_Architect.zip",
+            "sha256": "d70194856903b16f100fd5e5456138891383316b6bd5882708b5716de26ae535"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R48",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R48_ECIAM.zip",
+            "sha256": "4368e5d7f38d8c8292ae283a22d0b575a26e82db8398f7551a18ee649fd3d228"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R49",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R49_Creative_Production.zip",
+            "sha256": "c3661164ff8fb486a23cd5bbe10aceb3204e94f6acbd99c5db6230a32930db2f"
+          },
+          {
+            "file": "R49_Production_Architect.zip",
+            "sha256": "bff73e54204cf24b331757c29f53d0d4137cfdc5084291f85931963b30d33e18"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R50",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R50_Orchestration.zip",
+            "sha256": "861f504191c316497701187c882f5c427e963ae17e896dd749f4ad44d15eb6f2"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R51",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R51_Workforce.zip",
+            "sha256": "d057fb4ae22e8d05ea3e765026c783fd6e23ce1b269fe8667cce773cf944b337"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R52",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R52_Collective_Intelligence.zip",
+            "sha256": "e3bd853bca1cfba38e36717ee989eef8bee7929fa8d7a670aa5a3e4a5ccf2b9f"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R53",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R53_Security_Gateway.zip",
+            "sha256": "1e0608bd41306637a5cc640999d1fe9c8a498b46cf7e08843b965e5febf25593"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R54",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R54_Execution_Laboratory.zip",
+            "sha256": "d1c3be4d25d7cfb1509dd26cb5b0ab3a0b1ea72dcb63d99b00886525cce5b047"
+          },
+          {
+            "file": "README_R54.md",
+            "sha256": "bf3a62e4850ac307a62b67eaf4d1ca75d270b781e91572c0fa1537cbfaffa5a7"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R55",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R55_Strategic_Council.zip",
+            "sha256": "9ee57c59d7ef78732b15863d9e65adf823832a01d2f007d8cc3f4fb1c285fb4a"
+          },
+          {
+            "file": "README_R55.md",
+            "sha256": "9a33afbc170437f89f4d186217fd95a13efc5a3ec52ff46fc762b058363af5f0"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R56",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R56_Strategic_Optimization.zip",
+            "sha256": "6fdd6c89804e00577cc9eae5e94827279d79b7ff29a4bced9754d4025d8a1995"
+          },
+          {
+            "file": "README_R56.md",
+            "sha256": "840e60c9343e526dc0968f7c490baa525266c410189aca4020c4b1cd1f3db337"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R57",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R57_Catastrophe_Defense.zip",
+            "sha256": "a09887c420a7604d7eeca9c1a72af2075bec1e30ab98a311ea61995b35970b78"
+          },
+          {
+            "file": "README_R57.md",
+            "sha256": "3bc8fd4a81724d545e3df2b34ff6fedb0a7d0aee63454b43a243e2eb964a6608"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R58",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R58_Recovery_Intelligence.zip",
+            "sha256": "9b3699c25806b8c9f1ecc90098e3ad4c94a0a8b179b2f0456be840465f2d6777"
+          },
+          {
+            "file": "README_R58.md",
+            "sha256": "e2171ec7f87d93aa3e6339c177005a78545c413f98fa1869615ad7bf39bf972c"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R59",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R59_Predictive_Protection.zip",
+            "sha256": "ef385bf95fc6d992b656069c3478b573e28eda7ed2a806fd6e2aeb247ec6f806"
+          },
+          {
+            "file": "README_R59.md",
+            "sha256": "8b2f2f8b1659af001f043c51ba24fa6eb601cbadf625dbd1439ac8b4ea19dbde"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R60",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R60_Treasury.zip",
+            "sha256": "f7261333f30eff384db104ab9a5e674674a5178e70a27f401a080e1a5b62f78e"
+          },
+          {
+            "file": "README_R60.md",
+            "sha256": "8531118abd4a3ddc1d9ce434821dd82e3e391b4e0c65534687e21264eda4cd41"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R61",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R61_Capital_Optimization.zip",
+            "sha256": "dcaa483cc4245c63a9333548be328f4e39b4fc9d3f6b33cfc4a4ad6e00cfd2cf"
+          },
+          {
+            "file": "README_R61.md",
+            "sha256": "e9cc618c3b061accb2c0eac3093714942d19c307ce8ffbdef8da98075ce8e961"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R62",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R62_Enterprise_Architecture.zip",
+            "sha256": "0e1c1ff3e33bd72c8e77c1c3be89a61c37ad77baebbddb3216b9c6a9751de347"
+          },
+          {
+            "file": "README_R62.md",
+            "sha256": "7facb36d3342aaaedc0e00f526c5fc84fb376fab1f00cd29b5dcf091e5151bc2"
+          },
+          {
+            "file": "test_results_R62.txt",
+            "sha256": "c889928a57ac612fbf510dc92299b0723795161f3a32c74bd5798e70f31b8256"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R63",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R63_Opportunity_Intelligence.zip",
+            "sha256": "6a9ed4000f998dc8d4d8ecf493d9c629478e8b400c30beff16a4a65d803195b6"
+          },
+          {
+            "file": "README_R63.md",
+            "sha256": "4282ebb5c91c4a9a84d2f5d8816d5ef1e63c6d8d7d4ce3181ce5fc0b51405503"
+          },
+          {
+            "file": "test_results_R63.txt",
+            "sha256": "16de7d224646cb7fffd9a7e2ff21848ae5d6e8e54a69f9ec5a715ed57745b7dd"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R64",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R64_Enterprise_Incubation.zip",
+            "sha256": "4a56482ddbf16e75ee423539839c7db3aa83fc83ee9192531883a6ee214368ae"
+          },
+          {
+            "file": "README_R64.md",
+            "sha256": "7aafb08ee4e2eb6c72ab32c69945affadd2f10015234a157cd138dbdbff2c98d"
+          },
+          {
+            "file": "test_results_R64.txt",
+            "sha256": "a5632ab100d22a2feea18c8eaf76fef4cdb887866a646e6a85b7e82f716ef2ba"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R65",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R65_Enterprise_Acceleration.zip",
+            "sha256": "531874786d038a30c970420c11f09d8adae4df4ebcb823627a415a5a2d5d907b"
+          },
+          {
+            "file": "README_R65.md",
+            "sha256": "53f4c2e34247916f2d524dd15aebbe1f3e3737041e244689b4ece63dedb15cdf"
+          },
+          {
+            "file": "test_results_R65.txt",
+            "sha256": "a13c5178604c7b87f647fa73b59e54646b71b5fc84a7bf82bfa76da93e6ebc67"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R66",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R66_Management_Maturity.zip",
+            "sha256": "4523ccd3c9a19967a520e3c763f4822824b6d6a3ca7544af59343605ecf433c6"
+          },
+          {
+            "file": "README_R66.md",
+            "sha256": "ade295d856e83a17e52151f8afca1a591a7972798e234914356bf76ce41c2d01"
+          },
+          {
+            "file": "test_results_R66.txt",
+            "sha256": "0a67ad0d9c668ae54cd0ac8b587ea5fd7c9e671bdc53ac2a27b257ff5c4c4167"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R67",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R67_Enterprise_Multiplication.zip",
+            "sha256": "f804f4bd30c597185764051346c2b3f61ba1a5337a8720fb06205c24ef47d3cf"
+          },
+          {
+            "file": "README_R67.md",
+            "sha256": "20694e87dc84cbfbc50b8374473942b63b0ccb8b631f1fbeac436e4b8555d125"
+          },
+          {
+            "file": "test_results_R67.txt",
+            "sha256": "4f90c544b4255912eb0801444b584e513e115a9f588a95ec3bde707960f1ad80"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R68",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R68_Portfolio_Intelligence.zip",
+            "sha256": "cc091fe893e09bf758669b19143ee367b0bb16747b51d47437a22d231c96ec6e"
+          },
+          {
+            "file": "README_R68.md",
+            "sha256": "01a72faced31ecd3a5f532b9551b19a089de15ba53153d65535a62cdc2129d2d"
+          },
+          {
+            "file": "test_results_R68.txt",
+            "sha256": "4e7e8edb5ea03ee527ce72bd2eeaf349d763098c0fe530b9db304b4e6b2b03bb"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R69",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R69V2_Vertical_Integration.zip",
+            "sha256": "2f3696d0d22e405fa9bb6ba8b5b225ef5c5c77a1e4848e406e1b6dc546e2a170"
+          },
+          {
+            "file": "R69V3_Entertainment_Underwriting.zip",
+            "sha256": "415fbc4ca751d15de9be7df6008d2d83b5f6ab2a1ca84054b9eb16a51e337053"
+          },
+          {
+            "file": "R69V6_Regulated_Industry.zip",
+            "sha256": "f4dfee1327ebd37aaa899cf61d3be2b8a43ecd6789959e3e72d4e890fc4fdf40"
+          },
+          {
+            "file": "R69V10_MPIE.zip",
+            "sha256": "36e6683c0e95783fad751911826a49ff517b77e52428b62fd055d9a4882bc895"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R70",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R70_Seven_Group_Architecture.zip",
+            "sha256": "1ac67aa634ba3be8e5421f5fc9ccfa7d800ae279a1d9d7b23761153dfe39d118"
+          },
+          {
+            "file": "README_R70.md",
+            "sha256": "1ba2d02b2b519a6b207924149295e02e1e0f1ca4d57fd6f89db0a1c953c6a3fd"
+          },
+          {
+            "file": "test_results_R70.txt",
+            "sha256": "d383b5b9658c01a71db30aef0dc12e3b53b98e4352ac54daad2d4b712000673e"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R71",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "model.py",
+            "sha256": "cbd412a7e3ac72e3699fec5d35f7195b538db1ba3c570a21e9d55bc96f6f8557"
+          },
+          {
+            "file": "screening.csv",
+            "sha256": "1515f7ca7c58d02fca42f4565bb35e71fe8b2b30c6ee12f8fe03314cd666c218"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R72",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_conversation_planning_source_recovered",
+        "archivesAndFiles": [],
+        "conversationCaptures": [
+          {
+            "sha256": "70eb2334fe2fdc11caf635ee829ed69cda8fe3968558b73205d71994b49ed05c",
+            "kind": "DOM_RESPONSE_NOT_EXECUTABLE"
+          }
+        ],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R73",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "individual_original_files_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "inputs.csv",
+            "sha256": "a11444ca7436b6dd2f1587e898759c14ca73845ce1eddf3920fff418a748c821"
+          },
+          {
+            "file": "projection.csv",
+            "sha256": "bce95956f3c18decc765b446a51f990d7d2cc6467ccac6460e2651f39e424baa"
+          },
+          {
+            "file": "projection.py",
+            "sha256": "63e06436afb56df5740356f074fb5cd13c7a9d1735abddb407a5d6d21bf55c0a"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R74",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R74_Enterprise_Compounding.zip",
+            "sha256": "c9284176e7c4f8c28f87ad23a0a0c2b0f14c8759d31ce796f7493b6c2521a157"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R75",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R75_Commercial_Compounding.zip",
+            "sha256": "3198188ce3a92840f30cc76123ce86200d8e791271f3fee78705efa866e2372d"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R76",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R76_Workforce_Optimization.zip",
+            "sha256": "1ead8722d9c29b478a005b81fe8d1f08b20671e24f025b0686aa5055f73ad719"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R77",
+      "title": null,
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R77_Task_Workforce_Architecture.zip",
+            "sha256": "75621f227d5f129e6cd59c0085a9bea963feb7afb561cf4f042d5cb217deb288"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R78",
+      "title": "Digital Workforce",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R78_Digital_Workforce.zip",
+            "sha256": "d856efdecee8bcd68d4fa6865e527b59f82397b2783a6e40d65617d3af202110"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R79",
+      "title": "Enterprise Intelligence Compounding",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R79_Enterprise_Intelligence.zip",
+            "sha256": "0bf2eb5e209086110c914b46199e08dd0bc2373244adf180f0e3044c006ffb3e"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R80",
+      "title": "Unified Enterprise Optimization (historical title; registry scope also reported)",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R80_Unified_Enterprise_Optimization.zip",
+            "sha256": "f6f8f17966e8c91db4f42d2f8c8cc7dcb1ec65365e8a03ba725ca066d20a8a2e"
+          },
+          {
+            "file": "tests_r80.txt",
+            "sha256": "0eae6460c422b71a0f310686805cdafca51ee187c284141519696501efde8d72"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R81",
+      "title": "Revenue Security Intelligence",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R81_Revenue_Security.zip",
+            "sha256": "0c50c9d2effd89ed9c6fd328bea9acfe9a41e28e0e6620870e0f2170f4048301"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R82",
+      "title": "Demand-Led Capitalization",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "R82_Demand_Led_Capitalization.zip",
+            "sha256": "e20e0ac5393c4f6a6be5621c66726c15b01a7d6f2206e1042b71328776b75994"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R83",
+      "title": "Strategic Acquisition Intelligence",
+      "status": "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED",
+      "source": "WGOS_Master_Archive manifest and original objects",
+      "productionCertified": false,
+      "next": "Use recovered executable components where applicable; retain planning regimes separately. Complete authenticated staging acceptance.",
+      "historicalEvidence": {
+        "classification": "original_release_archive_recovered",
+        "archivesAndFiles": [
+          {
+            "file": "WGOS_R83_Strategic_Acquisition_Intelligence.zip",
+            "sha256": "67e0c20f8ff456423eb620e26ce8eb634ddbb0b20062f7ddee59058c60918f54"
+          }
+        ],
+        "conversationCaptures": [],
+        "completenessCertified": false
+      }
+    },
+    {
+      "release": "R84",
+      "title": "Build\u2013Partner\u2013Acquire Decision Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "decision.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R84_Decision_Intelligence.zip",
+        "sha256": "9dc9d3d7cb1d9006f0614d5708c2ee5fa6e0559854734c5131a0954ec9cf041c",
+        "kind": "ORIGINAL_ARCHIVE",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R85",
+      "title": "Enterprise Capital Allocation Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R86",
+      "title": "Acquisition Integration Automation",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R87",
+      "title": "Cross-Business Synergy Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R88",
+      "title": "Enterprise Risk and Resilience Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R89",
+      "title": "Portfolio Optimization",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R90",
+      "title": "Executive Strategic Command Center",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "enterprise.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R90_Enterprise_Strategic_Intelligence.zip",
+        "sha256": "06b3adb9f90fe50bdeb1bfbbd68280019e6fbd08bc6a3f9253c626c985b000cf",
+        "kind": "ORIGINAL_ARCHIVE",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R91",
+      "title": "Unified Enterprise Data Architecture",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R92",
+      "title": "Financial Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R93",
+      "title": "Executive Authorization",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R94",
+      "title": "Workflow Orchestration",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R95",
+      "title": "Executive Assistant Foundation",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R96",
+      "title": "Profitability Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R97",
+      "title": "Predictive Intelligence Foundation",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R98",
+      "title": "Business Development Intelligence",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R99",
+      "title": "Security and Audit Controls",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "CUMULATIVE_ORIGINAL_REFERENCE_IMPLEMENTATION",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R100",
+      "title": "Unified Executive Operating System",
+      "status": "OFFLINE_REFERENCE_RECOVERED_TESTED",
+      "source": "operations.py",
+      "productionCertified": false,
+      "next": "Preserve reference behavior and unit boundaries; port verified capabilities behind existing authorization and isolated staging.",
+      "historicalEvidence": {
+        "archive": "WGOS_R100_Executive_Operating_System.zip",
+        "sha256": "4ea2ebda6af04b937ac1d13c7dd3dfa3b0b24a7add50df90064bc1fb81739a12",
+        "kind": "ORIGINAL_ARCHIVE",
+        "productionCertified": false
+      }
+    },
+    {
+      "release": "R101",
+      "title": "Production Architecture Audit",
+      "status": "INITIAL_AUDIT_RECORDED",
+      "source": "docs/enterprise-integration/R101-R110.md",
+      "productionCertified": false,
+      "next": "Finish role matrix, staging isolation and dependency review."
+    },
+    {
+      "release": "R102",
+      "title": "Neon Enterprise Data Integration",
+      "status": "PARTIAL_BRANCH_INTEGRATION_MOCK_TESTED",
+      "source": "lib/enterprise/executive-compose.mjs; lib/enterprise/operating-snapshot.mjs; lib/enterprise/existing-owner.mjs",
+      "productionCertified": false,
+      "next": "Full build, isolated authenticated staging, financial reconciliation and acceptance."
+    },
+    {
+      "release": "R103",
+      "title": "Verified Financial Intelligence",
+      "status": "SINGLE_STATEMENT_REPORT_LOCAL_POSTGRES_TESTED",
+      "source": "lib/enterprise/executive-report.mjs",
+      "productionCertified": false,
+      "next": "Verify authenticated staging and genuine financial reconciliation; recorded invoices are not profit."
+    },
+    {
+      "release": "R104",
+      "title": "Authenticated Operational API",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R105",
+      "title": "Executive Web Dashboard",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R106",
+      "title": "Secure Workflow Execution",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R107",
+      "title": "Business Automation Adapters",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R108",
+      "title": "Conversational Executive AI",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R109",
+      "title": "Native iOS Application",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R110",
+      "title": "Production Acceptance Testing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R111",
+      "title": "Market Opportunity Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R112",
+      "title": "Intelligent Prospect Qualification",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R113",
+      "title": "Autonomous Sales Preparation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R114",
+      "title": "Booking Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R115",
+      "title": "Intelligent Pricing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R116",
+      "title": "Proposal and Contract Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R117",
+      "title": "Revenue Collection Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R118",
+      "title": "Customer Retention Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R119",
+      "title": "Cross-Business Revenue Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R120",
+      "title": "Unified Revenue Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R121",
+      "title": "Enterprise Personnel Registry",
+      "status": "PERSONNEL_DIRECTORY_LOCAL_POSTGRES_TESTED_PARTIAL_SCOPE",
+      "source": "lib/enterprise/people-evidence.mjs",
+      "productionCertified": false,
+      "next": "Verify staged directory access and complete remaining workforce registry requirements."
+    },
+    {
+      "release": "R122",
+      "title": "Skills Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R123",
+      "title": "Availability Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R124",
+      "title": "Intelligent Staffing",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R125",
+      "title": "Labor Cost Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R126",
+      "title": "Equipment Allocation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R127",
+      "title": "Personnel Onboarding",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R128",
+      "title": "Time and Compensation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R129",
+      "title": "Workforce Performance",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R130",
+      "title": "Unified Workforce Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R131",
+      "title": "Brand Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R132",
+      "title": "Market Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R133",
+      "title": "Content Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R134",
+      "title": "Social Media Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R135",
+      "title": "Search Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R136",
+      "title": "Advertising Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/marketing-intelligence.ts",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R137",
+      "title": "Customer Conversion Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/marketing-intelligence.ts",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R138",
+      "title": "Attribution Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R139",
+      "title": "Marketing Learning Engine",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R140",
+      "title": "Unified Marketing Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R141",
+      "title": "Procurement Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R142",
+      "title": "Supplier Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R143",
+      "title": "Inventory Intelligence",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R144",
+      "title": "Logistics Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R145",
+      "title": "Equipment Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R146",
+      "title": "Project Execution Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R147",
+      "title": "Quality Assurance Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R148",
+      "title": "Waste Reduction Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R149",
+      "title": "Operational Profitability",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/operations-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R150",
+      "title": "Unified Operations Command Center",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R151",
+      "title": "Market Gap Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R152",
+      "title": "Demand Validation",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/venture-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R153",
+      "title": "Business Model Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R154",
+      "title": "Venture Financial Modeling",
+      "status": "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED",
+      "source": "lib/enterprise/venture-review.mjs",
+      "productionCertified": false,
+      "next": "Verify trusted evidence adapter, policy parity, authorization, complete release scope and staging."
+    },
+    {
+      "release": "R155",
+      "title": "Competitive Intelligence",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R156",
+      "title": "Business Formation Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R157",
+      "title": "Venture Infrastructure",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R158",
+      "title": "Business Launch Automation",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R159",
+      "title": "Business Replication",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    },
+    {
+      "release": "R160",
+      "title": "Unified Business Foundry",
+      "status": "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED",
+      "source": null,
+      "productionCertified": false,
+      "next": "Reconcile existing main code against proposed release requirements; implement missing functionality and verify."
+    }
+  ],
+  "latestLocalVerification": {
+    "runtime": "Node 24.24.0 / Python 3.12",
+    "enterpriseTestCases": 114,
+    "originalPythonArchiveSuiteRuns": 61,
+    "originalPythonTestExecutionsIncludingInheritedRepeats": 6517,
+    "originalPythonPackagingDefects": 1,
+    "originalR63CandidateRepairTestsPassed": 266,
+    "fullNextBuild": "PASS_CREDENTIAL_FREE_LOCAL",
+    "externalExecution": false,
+    "releaseGateTests": 9,
+    "existingRouteScriptSuites": 3,
+    "forecastBridgeScenarios": 24
+  }
+}

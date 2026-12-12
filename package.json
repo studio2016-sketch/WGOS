@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:enterprise": "node --experimental-strip-types --test tests/enterprise/*.test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -15,6 +16,7 @@
     "stripe": "^22.6.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
