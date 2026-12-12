@@ -2,7 +2,7 @@ export interface ExecutiveReport {
  brandId:string;
  operations:{brandId:string;counts:Record<string,string>;scope:string;basis:string;externalExecution:false};
  invoices:{brandId:string;groups:Array<{currency:string;invoiceRecords:string;anomalousRecords:string;recordedTotalCents:string|null;recordedDueCents:string|null;amountStatus:string}>;basis:string;reconciled:false;externalExecution:false};
- consistency:"SEQUENTIAL_READS_NOT_ATOMIC";
+ consistency:"SINGLE_STATEMENT_SNAPSHOT";
  financialReconciliation:"NOT_RECONCILED";
  actualProfitCents:null;
  externalExecution:false;
