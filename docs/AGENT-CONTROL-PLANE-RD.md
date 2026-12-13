@@ -330,3 +330,16 @@ Prefer external/commodity infrastructure:
 - standard OAuth/connectors when available
 
 Re-evaluate each boundary quarterly as agent infrastructure commoditizes.
+
+## Phase 1 audit coverage
+
+In /admin/agents, select an authorized brand with a configured public domain and run the read-only audit. Web Director combines eight specialist reports from one page response. It lists security failures first, then other failures, then warnings. With the control-plane schema enabled the run records one AUDIT_RESULT event containing the review and findings attributed by agentId. Without persistence the same report is available for the current session.
+
+- Visual / UX QA checks viewport settings, zoom and missing image dimensions. Verify actual rendering separately.
+- Conversion counts likely action links, forms and required fields. It never follows links or submits data.
+- Content Steward flags sample copy, missing image sources and unmatched fragment links. It cannot confirm factual accuracy or remote asset availability.
+- Security Reviewer checks transport, form destinations and selected response headers. A pass cannot authorize release or certify source code or dependencies.
+
+Ready means available for these static checks. Incomplete inspections are flagged separately from completed inspections that found problems. The report does not grant any agent deployment authority.
+
+Run offline fixtures with Node 24 using `node tests/agent-audits.test.mjs`. For a browser check, expand and collapse the specialist sections and confirm that changing brands clears the previous report.

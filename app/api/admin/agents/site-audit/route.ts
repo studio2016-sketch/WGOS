@@ -18,14 +18,14 @@ export async function GET(req:Request){
  let run:any=null;
  try{
   const durable=await agentSchemaReady();
-  if(durable)run=await startAgentRun({agentId:"technical-qa",brandId,requestedBy:auth.identity.auth_user_id,objective:"Read-only public-site technical and discovery baseline"});
+  if(durable)run=await startAgentRun({agentId:"web-director",brandId,requestedBy:auth.identity.auth_user_id,objective:"Read-only public-site audit and owner review"});
   const audit=await auditPublicSite(String(brand.public_domain));
   if(run){
-   await addAgentEvent(run.id,"AUDIT_RESULT","AGENT","technical-qa",{url:audit.url,httpStatus:audit.httpStatus,findings:audit.findings});
+   await addAgentEvent(run.id,"AUDIT_RESULT","AGENT","web-director",{url:audit.url,httpStatus:audit.httpStatus,review:audit.review,findings:audit.findings});
    await addAgentMetric(run.id,"response_latency_ms",audit.latencyMs,"ms");
-   await addAgentMetric(run.id,"failed_checks",audit.findings.filter(x=>x.status==="FAIL").length,"checks");
-   await addAgentMetric(run.id,"warning_checks",audit.findings.filter(x=>x.status==="WARN").length,"checks");
-   await finishAgentRun(run.id,"SUCCEEDED",{findingCount:audit.findings.length});
+   await addAgentMetric(run.id,"failed_checks",audit.review.failures,"checks");
+   await addAgentMetric(run.id,"warning_checks",audit.review.warnings,"checks");
+   await finishAgentRun(run.id,audit.review.complete?"SUCCEEDED":"FAILED",{findingCount:audit.findings.length});
   }
   return NextResponse.json({ok:true,brand:{id:brand.id,name:brand.name},audit,runId:run?.id||null,durable},{headers:{"Cache-Control":"no-store, private"}});
  }catch(e){
