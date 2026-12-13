@@ -3,7 +3,7 @@ import BrandFilter from './BrandFilter';
 import GlobalSearch from './GlobalSearch';
 import WorkspaceIcon from './WorkspaceIcon';
 import {studioPursuitBrand,contractPursuitHref,festivalBrand,festivalHref} from '../../lib/workspace-links';
-type ActiveKey='home'|'clients'|'work'|'showprep'|'messages'|'calendar'|'people'|'money'|'marketing'|'resources'|'inventory'|'contracts'|'pursuits'|'festivals';
+type ActiveKey='home'|'clients'|'work'|'showprep'|'messages'|'calendar'|'people'|'money'|'marketing'|'resources'|'inventory'|'contracts'|'pursuits'|'festivals'|'agents';
 export default function AdminNav({active,brands=[],brand}:{active:ActiveKey;brands?:any[];brand?:string}){
  const q=brand?'?brand='+encodeURIComponent(brand):'';
  const studio=studioPursuitBrand(brands,brand);
@@ -13,6 +13,7 @@ export default function AdminNav({active,brands=[],brand}:{active:ActiveKey;bran
  {label:'Messages',key:'messages',href:'/admin/communications'+q,group:'Workspace'},
  {label:'Calendar',key:'calendar',href:'/admin/calendar'+q,group:'Workspace'},
  {label:'Projects & work',key:'work',href:'/admin/operations'+q,group:'Workspace'},
+ {label:'Agents',key:'agents',href:'/admin/agents'+q,group:'Workspace'},
  {label:'Clients',key:'clients',href:'/admin'+q+'#relationships',group:'Growth'},
  ...(studio?[{label:'Contract Pursuit',key:'pursuits',href:contractPursuitHref(studio.id),group:'Growth'}]:[]),
  ...(artists?[{label:'Festival bookings',key:'festivals',href:festivalHref(artists.id),group:'Growth'}]:[]),
