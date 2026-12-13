@@ -1,3 +1,4 @@
+import ExecutiveBriefing from "./ExecutiveBriefing";
 import Link from "next/link";
 import {studioPursuitBrand,contractPursuitHref,festivalBrand,festivalHref} from "../../lib/workspace-links";
 import WorkspaceIcon from "./WorkspaceIcon";
@@ -26,6 +27,10 @@ function q(selectedBrand?:string){
 export default function OwnerDashboard({
   identity,brands,opportunities,proposals,projects,agreements,threads,notifications,decisionSignals,selectedBrand
 }:OwnerDashboardProps){
+  if(selectedBrand) threads=threads.filter(t=>t.brand_id===selectedBrand);
+  const hour=Number(new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Chicago"}).format());
+  const greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+  const firstName=identity.display_name?.trim().split(/\s+/)[0];
   const openOpportunities=opportunities.filter((o:any)=>!["WON","LOST"].includes(String(o.stage)));
   const pipelineValue=openOpportunities.reduce((n:number,o:any)=>n+Number(o.estimated_value||0),0);
   const activeProjects=projects.filter((p:any)=>["PLANNING","ACTIVE","BLOCKED"].includes(String(p.status)));
@@ -124,11 +129,12 @@ export default function OwnerDashboard({
           )}
           <p className="eyebrow">WGOS · {selectedBrand ? brand?.name || "BUSINESS COMMAND" : "EXECUTIVE COMMAND"}</p>
         </div>
-        <h1>Clarity for everything you’re building.</h1>
-        <p>Review what needs attention. Move directly into the work.</p>
+        <h1>{greeting}{firstName?", "+firstName:""}.</h1>
+        <p>{ownerReviewProposals.length} proposals to review · {waitingThreads.length} clients waiting · {blockedProjects.length} blocked projects</p>
       </div>
       <Link href={"/admin"+query+"#commercial-forms"} className="newAction">＋ New lead</Link>
     </div>
+    <ExecutiveBriefing brands={brands} selectedBrand={selectedBrand} role={identity.role}/>
     <div className="efficientMetrics" aria-label="Current business records">
       <Link href={"/admin"+query+"#commercial"}><small>OPEN PIPELINE · ESTIMATE</small><strong>{money(pipelineValue)}</strong><span>{openOpportunities.length} opportunit{openOpportunities.length===1?"y":"ies"}{unvalued?" · "+unvalued+" without a value":""}</span></Link>
       <Link href={"/admin/operations"+query}><small>ACTIVE DELIVERY</small><strong>{activeProjects.length}</strong><span>{blockedProjects.length} blocked projects</span></Link>
