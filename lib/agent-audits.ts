@@ -49,12 +49,9 @@ async function inspectSite(input:string):Promise<Omit<SiteAuditResult,"review">>
  const canonicalTag=html.match(/<link[^>]+rel=["'][^"']*canonical[^"']*["'][^>]*>/i)?.[0]||"";
  const canonical=canonicalTag?attr(canonicalTag,"href"):null;
  const htmlTag=html.match(/<html\b[^>]*>/i)?.[0]||"";const lang=htmlTag?attr(htmlTag,"lang"):null;
- const h1Count=(html.match(/<h1\b/gi)||[]).length;
  const viewport=/<meta[^>]+name=["']viewport["']/i.test(html);
  const robotsNoIndex=/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)||/<meta[^>]+content=["'][^"']*noindex[^"']*["'][^>]+name=["']robots["']/i.test(html);
  const jsonLd=(html.match(/type=["']application\/ld\+json["']/gi)||[]).length;
- const images=html.match(/<img\b[^>]*>/gi)||[];const missingAlt=images.filter(tag=>!(/\balt\s*=/i.test(tag))).length;
- const landmarks=(html.match(/<(main|nav|header|footer)\b/gi)||[]).length;
  const scripts=(html.match(/<script\b/gi)||[]).length;const htmlKb=Math.round(Buffer.byteLength(html,"utf8")/1024);
  const openGraph=/<meta[^>]+property=["']og:(title|description|image)["']/i.test(html);
  const finalUrl=new URL(response.url||url);
@@ -67,11 +64,8 @@ async function inspectSite(input:string):Promise<Omit<SiteAuditResult,"review">>
   {agentId:"seo-aeo-geo",check:"Canonical",status:canonical?"PASS":"WARN",detail:canonical||"No canonical link detected"},
   {agentId:"accessibility",check:"Language",status:lang?"PASS":"WARN",detail:lang||"No html lang attribute detected"},
   {agentId:"visual-ux-qa",check:"Viewport",status:viewport?"PASS":"FAIL",detail:viewport?"Viewport declared":"Viewport metadata missing"},
-  {agentId:"accessibility",check:"Primary heading",status:h1Count===1?"PASS":h1Count===0?"FAIL":"WARN",detail:h1Count+" H1 element(s)"},
   {agentId:"seo-aeo-geo",check:"Indexability",status:robotsNoIndex?"FAIL":"PASS",detail:robotsNoIndex?"noindex directive detected":"No page-level noindex detected"},
   {agentId:"seo-aeo-geo",check:"Structured data",status:jsonLd>0?"PASS":"WARN",detail:jsonLd+" JSON-LD block(s)"},
-  {agentId:"accessibility",check:"Image alternatives",status:missingAlt===0?"PASS":missingAlt<=2?"WARN":"FAIL",detail:images.length+" image(s); "+missingAlt+" missing alt attributes"},
-  {agentId:"accessibility",check:"Semantic landmarks",status:landmarks>=2?"PASS":landmarks>0?"WARN":"FAIL",detail:landmarks+" structural landmark(s)"},
   {agentId:"performance",check:"HTML payload",status:htmlKb<250?"PASS":htmlKb<500?"WARN":"FAIL",detail:htmlKb+" KB HTML response"},
   {agentId:"performance",check:"Script footprint",status:scripts<20?"PASS":scripts<40?"WARN":"FAIL",detail:scripts+" script element(s)"},
   {agentId:"seo-aeo-geo",check:"Open Graph",status:openGraph?"PASS":"WARN",detail:openGraph?"Open Graph metadata detected":"No Open Graph metadata detected"},

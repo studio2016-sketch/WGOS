@@ -4,8 +4,12 @@ import {agentDefinitions} from "./agent-registry";
 
 export async function agentSchemaReady(){
  const sql=db();
- const rows:any[]=await sql`SELECT to_regclass('wgos.agent_runs')::text AS runs, to_regclass('wgos.agent_events')::text AS events`;
- return Boolean(rows[0]?.runs&&rows[0]?.events);
+ const rows:any[]=await sql`SELECT
+  to_regclass('wgos.agent_definitions')::text AS definitions,
+  to_regclass('wgos.agent_runs')::text AS runs,
+  to_regclass('wgos.agent_events')::text AS events,
+  to_regclass('wgos.agent_metrics')::text AS metrics`;
+ return Boolean(rows[0]?.definitions && rows[0]?.runs && rows[0]?.events && rows[0]?.metrics);
 }
 
 function def(id:string){const d=agentDefinitions.find(x=>x.id===id);if(!d)throw new Error("UNKNOWN_AGENT");return d}

@@ -74,3 +74,27 @@ test("missing or partial evidence never produces a complete review",async t=>{
   }
   assert.equal(fetch.mock.callCount(),5);
 });
+
+test("accessibility counts document elements and ignores embedded markup",async t=>{
+  const embedded = '<script>const s="<h1>Payment</h1><img><main></main>"</script><template><h1>Draft</h1></template>';
+  const pages = [embedded,embedded+'<header></header><main><h1>Real</h1><img alt=""></main>'];
+  t.mock.method(globalThis,"fetch",()=>documentResponse(pages.shift()));
+  const empty = await auditPublicSite(domain);
+  assert.equal(status(empty,"Primary heading"),"FAIL");
+  assert.equal(status(empty,"Semantic landmarks"),"FAIL");
+  const visible = await auditPublicSite(domain);
+  for(const check of ["Primary heading","Semantic landmarks","Image alternatives"])
+    assert.equal(status(visible,check),"PASS",check);
+});
+
+test("recognizes project paths and labels while excluding unusable links",async t=>{
+  t.mock.method(globalThis,"fetch",()=>documentResponse(`
+    <a href="/start-a-project">Go</a><a href="/get"><span>Start</span> a Project</a>
+    <a href="/form" aria-label="Book now"></a><a href="#missing">Book</a>
+    <a href="">Contact</a><a href="/about">About</a><a href="javascript:void(0)">Book</a>
+  `));
+  const report=await auditPublicSite(domain);
+  const paths=report.findings.find(f=>f.check==="Contact and purchase paths");
+  assert.equal(paths.status,"PASS");
+  assert.match(paths.detail,/^3 candidate/);
+});
