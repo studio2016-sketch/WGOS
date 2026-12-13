@@ -8,6 +8,13 @@ const clean=(v:unknown,max=1000)=>String(v??"").trim().slice(0,max);
 const emailOk=(v:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const dateOk=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 
+const artistBudgets = new Map<string,string[]>([
+ ["charmin", ["Under $3,000","$3,000–$5,000","$5,000–$10,000","$10,000–$20,000","$20,000+"]],
+ ["charminJermaine", ["Under $5,000","$5,000–$10,000","$10,000–$20,000","$20,000+"]],
+ ["jermaine", ["Under $5,000","$5,000–$10,000","$10,000–$25,000","$25,000–$50,000","$50,000+"]],
+]);
+const accommodationOptions = ["Travel and lodging provided","Lodging only","Travel only","Neither provided"];
+
 export async function submitPublicInquiry(input:{
  brandId:string;name:string;email:string;firstName?:string;lastName?:string;phone?:string;organizationName?:string;
  title?:string;message?:string;details?:Record<string,unknown>;honeypot?:string;
@@ -21,6 +28,19 @@ export async function submitPublicInquiry(input:{
  const identity=validateContact(input.firstName??parts[0],input.lastName??parts.slice(1).join(" "),email);
 
  const detailsForHash=input.details&&typeof input.details==="object"?input.details:{};
+ const budgets=artistBudgets.get(brandId);
+ if(budgets){
+  const {eventDate,accommodations,budget}=detailsForHash;
+  if(parts.length<2)throw new Error("Enter your first and last name.");
+  if(!/^\+?[0-9 .()-]+$/.test(phone)||!/^\d{7,15}$/.test(phone.replace(/\D/g,""))||phone.length>40)
+   throw new Error("Enter a valid phone number.");
+  if(typeof eventDate!=="string"||!dateOk(eventDate)||eventDate.startsWith("0000")||
+     !Number.isFinite(Date.parse(eventDate))||new Date(eventDate).toISOString().slice(0,10)!==eventDate)
+   throw new Error("Enter a valid event or project date.");
+  if(typeof accommodations!=="string"||!accommodationOptions.includes(accommodations))
+   throw new Error("Select the travel and lodging provided.");
+  if(typeof budget!=="string"||!budgets.includes(budget))throw new Error("Select a budget range.");
+ }
  const fingerprint=createHash("sha256").update(JSON.stringify({brandId,name,email,phone,organizationName,title:clean(input.title,220),message,details:detailsForHash})).digest("hex");
  const prior:any[]=await sql`SELECT response_body FROM wgos.idempotency_keys WHERE scope=${"public-inquiry:"+brandId} AND key=${fingerprint} AND (expires_at IS NULL OR expires_at>now()) LIMIT 1`;
  if(prior[0])return {received:true,duplicate:true};
@@ -77,6 +97,12 @@ export async function submitPublicInquiry(input:{
   const key=clean(k,80);if(!key)continue;
   details[key]=typeof v==="string"?clean(v,1200):v;
  }
+ if(budgets){
+  details.phone=phone;
+  details.eventDate=rawDetails.eventDate;
+  details.accommodations=rawDetails.accommodations;
+  details.budget=rawDetails.budget;
+ }
  if(message)details.message=message;
  details.searchAttribution=searchAttribution(rawDetails);
  details.source="PUBLIC_WEB_INQUIRY";
@@ -89,6 +115,10 @@ export async function submitPublicInquiry(input:{
   'PUBLIC_WEB_INQUIRY',${name},${email}) RETURNING id`;
  const opportunityId=String(opportunities[0].id);
 
+ const inquiryBody=budgets ? [
+  message||title, "", "Date: "+eventDate, "Phone: "+phone,
+  "Travel and lodging: "+details.accommodations, "Budget: "+details.budget
+ ].join("\n") : message||title;
  const threads:any[]=await sql`INSERT INTO wgos.communication_threads(
   brand_id,organization_id,contact_id,channel,subject,status)
  VALUES(${brandId},${organizationId}::uuid,${contactId}::uuid,'EMAIL',${title},'OPEN') RETURNING id`;
@@ -96,7 +126,7 @@ export async function submitPublicInquiry(input:{
  await sql`INSERT INTO wgos.communication_messages(
   thread_id,direction,sender_ref,recipient_refs,body_ref,occurred_at,metadata)
  VALUES(${threadId}::uuid,'INBOUND',${email},${JSON.stringify([brand.public_domain])}::jsonb,
-  ${message||title},now(),jsonb_build_object('source','PUBLIC_WEB_INQUIRY','opportunityId',${opportunityId}::text))`;
+  ${inquiryBody},now(),jsonb_build_object('source','PUBLIC_WEB_INQUIRY','opportunityId',${opportunityId}::text))`;
 
  await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload)
  VALUES(${brandId},'OWNER','IN_APP','NEW_WEB_INQUIRY','PENDING',
