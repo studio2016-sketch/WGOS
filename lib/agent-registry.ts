@@ -4,15 +4,15 @@ export type AgentDefinition={
  mode:"observe"|"propose";status:"ready"|"planned";checks:string[];
 };
 export const agentDefinitions:AgentDefinition[]=[
- {id:"web-director",name:"Web Director",domain:"Orchestration",purpose:"Decompose website objectives, delegate specialist work, gather evidence and prepare owner review.",riskClass:2,mode:"propose",status:"planned",checks:["brand scope","delegation plan","owner review"]},
- {id:"visual-ux-qa",name:"Visual / UX QA",domain:"Experience",purpose:"Inspect responsiveness, interaction, readability, consistency and brand compliance.",riskClass:0,mode:"observe",status:"planned",checks:["responsive","interaction","brand rules","evidence"]},
+ {id:"web-director",name:"Web Director",domain:"Orchestration",purpose:"Coordinate a single brand audit and prioritize findings for owner review.",riskClass:2,mode:"observe",status:"ready",checks:["specialist coverage", "failures", "review priorities"]},
+ {id:"visual-ux-qa",name:"Visual / UX QA",domain:"Experience",purpose:"Inspect viewport settings, zoom restrictions and image layout hints.",riskClass:0,mode:"observe",status:"ready",checks:["viewport", "mobile zoom", "image dimensions"]},
  {id:"technical-qa",name:"Technical QA",domain:"Engineering",purpose:"Verify builds, routes, browser behavior and runtime errors before work is considered complete.",riskClass:0,mode:"observe",status:"ready",checks:["build","typecheck","routes","browser smoke"]},
  {id:"seo-aeo-geo",name:"SEO · AEO · GEO",domain:"Discovery",purpose:"Audit search, answer-engine and generative-engine readiness and propose evidence-backed improvements.",riskClass:1,mode:"observe",status:"ready",checks:["metadata","structured content","internal links","entity clarity"]},
  {id:"accessibility",name:"Accessibility",domain:"Experience",purpose:"Detect common accessibility barriers and produce prioritized remediation guidance.",riskClass:0,mode:"observe",status:"ready",checks:["semantics","keyboard","labels","focus","contrast"]},
  {id:"performance",name:"Performance",domain:"Engineering",purpose:"Identify loading, asset and runtime regressions that can damage experience or conversion.",riskClass:0,mode:"observe",status:"ready",checks:["loading","asset weight","runtime","CWV risk"]},
- {id:"conversion",name:"Conversion",domain:"Commercial",purpose:"Review calls to action, friction, trust and continuity from site visit to proposal or booking.",riskClass:2,mode:"observe",status:"planned",checks:["CTA","friction","trust","journey continuity"]},
- {id:"content-steward",name:"Content Steward",domain:"Brand",purpose:"Find stale content, inconsistent facts, broken assets and brand-language drift.",riskClass:1,mode:"observe",status:"planned",checks:["freshness","facts","assets","brand voice"]},
- {id:"security-reviewer",name:"Security Reviewer",domain:"Risk",purpose:"Review code, dependency and configuration risk and block unsafe autonomous publishing.",riskClass:3,mode:"observe",status:"planned",checks:["dependencies","configuration","secrets","release risk"]}
+ {id:"conversion",name:"Conversion",domain:"Commercial",purpose:"Identify likely contact and purchase paths and estimate form friction.",riskClass:2,mode:"observe",status:"ready",checks:["action links", "forms", "required fields"]},
+ {id:"content-steward",name:"Content Steward",domain:"Brand",purpose:"Flag placeholder copy, missing image sources and unresolved page fragments.",riskClass:1,mode:"observe",status:"ready",checks:["sample copy", "image sources", "fragment targets"]},
+ {id:"security-reviewer",name:"Security Reviewer",domain:"Risk",purpose:"Review HTTPS, form transport and browser protection headers. Human release review remains mandatory.",riskClass:3,mode:"observe",status:"ready",checks:["HTTPS and HSTS", "form destinations", "response headers"]}
 ];
 export const riskPolicies=[
  {riskClass:0,label:"Observe",rule:"May inspect and report automatically. No mutation."},
