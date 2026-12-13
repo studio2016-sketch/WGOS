@@ -12,7 +12,7 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{b
  const sql=db();
  const rows:any[]=access.isGlobal
   ? await sql`SELECT u.auth_user_id,u.email,u.display_name,u.role,u.active,
-      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
+      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.membership_role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
      FROM wgos.app_users u
      LEFT JOIN wgos.brand_memberships bm ON bm.auth_user_id=u.auth_user_id AND bm.active=true
      LEFT JOIN wgos.brands b ON b.id=bm.brand_id
@@ -20,13 +20,12 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{b
      GROUP BY u.auth_user_id,u.email,u.display_name,u.role,u.active
      ORDER BY COALESCE(u.display_name,u.email),u.email`
   : await sql`SELECT u.auth_user_id,u.email,u.display_name,u.role,u.active,
-      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
+      COALESCE(jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'membershipRole',bm.membership_role) ORDER BY b.name) FILTER (WHERE b.id IS NOT NULL),'[]'::jsonb) AS brands
      FROM wgos.app_users u
-     JOIN wgos.brand_memberships mine ON mine.brand_id IN (
-       SELECT brand_id FROM wgos.brand_memberships WHERE auth_user_id=${access.identity.auth_user_id} AND active=true
-     ) AND mine.auth_user_id=u.auth_user_id AND mine.active=true
-     LEFT JOIN wgos.brand_memberships bm ON bm.auth_user_id=u.auth_user_id AND bm.active=true
-     LEFT JOIN wgos.brands b ON b.id=bm.brand_id
+     JOIN wgos.brand_memberships bm ON bm.auth_user_id=u.auth_user_id AND bm.active=true
+     JOIN wgos.brands b ON b.id=bm.brand_id
+     JOIN wgos.brand_memberships mine ON mine.brand_id=b.id AND mine.active=true
+       AND mine.auth_user_id=${access.identity.auth_user_id}
      WHERE u.active=true
      GROUP BY u.auth_user_id,u.email,u.display_name,u.role,u.active
      ORDER BY COALESCE(u.display_name,u.email),u.email`;
