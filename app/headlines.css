@@ -1,0 +1,7 @@
+/* Some older page themes use important font shorthands for headings. Keep
+   their font families and sizes while applying one headline weight. */
+@layer wgos-headlines {
+  :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+    font-weight: 700 !important;
+  }
+}
