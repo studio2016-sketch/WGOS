@@ -1,0 +1,314 @@
+{
+  "asOf": "2026-12-10",
+  "baseline": "27579f51b29497a406a5512efc259501da8abac9",
+  "integrationBranch": "feature/r101-r110-integration-foundation",
+  "observedAhead": 31,
+  "observedBehind": 0,
+  "openPullRequests": [
+    {
+      "number": 62,
+      "title": "Add branded Stripe and PayPal invoice links",
+      "draft": false,
+      "changedFiles": [
+        "app/admin/AdminNav.tsx",
+        "app/admin/invoices/InvoiceForm.tsx",
+        "app/admin/invoices/actions.ts",
+        "app/admin/invoices/page.tsx",
+        "app/admin/invoices/pricing.ts",
+        "database/migrations/hosted-invoice-links.sql"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 61,
+      "title": "Keep deposit review totals in the proposal currency",
+      "draft": false,
+      "changedFiles": [
+        "lib/automation-financial-exceptions.ts"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 59,
+      "title": "Add an owner-only AI Workbench for reviewable drafts",
+      "draft": true,
+      "changedFiles": [
+        "app/admin/ai-workbench/AiWorkbench.tsx",
+        "app/admin/ai-workbench/page.tsx",
+        "app/admin/ai-workbench/workbench.module.css",
+        "app/admin/page.tsx",
+        "lib/ai-workbench.ts",
+        "tests/ai-workbench.cjs",
+        "vercel.json"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 58,
+      "title": "Add Studio2016 Quote & Margin Desk to Contract Pursuit",
+      "draft": true,
+      "changedFiles": [
+        "app/admin/pursuits/PursuitWorkspace.tsx",
+        "app/admin/pursuits/QuoteMarginDesk.tsx",
+        "app/admin/pursuits/StudioEvidenceIntake.tsx",
+        "app/admin/pursuits/page.tsx",
+        "app/admin/pursuits/planned-equipment/PlannedEquipmentCatalog.tsx",
+        "app/admin/pursuits/planned-equipment/page.tsx",
+        "app/admin/pursuits/quote-margin.module.css",
+        "app/api/admin/inventory/review/route.ts",
+        "app/api/admin/pursuits/planned-equipment/route.ts",
+        "docs/quote-margin-retrospective.md",
+        "docs/studio2016-quote-margin-desk.md",
+        "lib/inventory.ts",
+        "lib/quote-margin.ts",
+        "lib/studio-planned-equipment-input.ts",
+        "lib/studio-planned-equipment.ts",
+        "lib/studio-quote-evidence.ts",
+        "scripts/evaluate-quote-margin-retrospective.mjs",
+        "scripts/evaluate-quote-margin-retrospective.test.mjs",
+        "tests/quote-margin.cjs",
+        "tests/studio-planned-equipment.cjs",
+        "tests/studio-quote-evidence.cjs",
+        "tests/workspace-links.cjs",
+        "vercel.json"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 43,
+      "title": "Guard WGOS nonproduction resource routing",
+      "draft": true,
+      "changedFiles": [
+        ".github/workflows/environment-isolation.yml",
+        "config/environment-isolation.json",
+        "docs/ENVIRONMENT_ISOLATION_REVIEW_20261105.md",
+        "next.config.ts",
+        "package.json",
+        "scripts/environment-isolation.cjs",
+        "scripts/environment-isolation.test.cjs",
+        "vercel.json"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "PRIORITY_STAGING_ISOLATION_REBASE_REVIEW"
+    },
+    {
+      "number": 42,
+      "title": "Audit: detect nested cron failures without triggering automatic retries",
+      "draft": true,
+      "changedFiles": [
+        "app/api/cron/operations/route.ts",
+        "lib/cron-failure-classifier.ts",
+        "scripts/cron-failure-classifier.test.mjs"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 36,
+      "title": "Audit: fail-closed offline continuity evidence gate",
+      "draft": true,
+      "changedFiles": [
+        "docs/CONTINUITY-EVIDENCE-GATE.md",
+        "docs/ENTITY_BOUNDARY_NEGATIVE_TEST_MATRIX.md",
+        "scripts/continuity-evidence-gate.mjs",
+        "scripts/continuity-evidence-gate.test.mjs",
+        "tests/entity-boundary.staging.test.mjs"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 34,
+      "title": "Audit: prevent public urgency from bypassing discovery business hours",
+      "draft": true,
+      "changedFiles": [
+        "lib/discovery-business-hours.ts",
+        "lib/discovery.ts",
+        "tests/discovery-business-hours.test.mjs"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 32,
+      "title": "Audit: guard malformed discovery emails and redact delivery errors",
+      "draft": true,
+      "changedFiles": [
+        "app/api/cron/operations/route.ts",
+        "docs/audits/2026-10-28-2146-utc-discovery-continuity.md",
+        "docs/audits/2026-10-28-2251-utc-enterprise-continuity.md",
+        "docs/audits/2026-10-28-2353-utc-enterprise-continuity.md",
+        "docs/audits/2026-10-29-0050-utc-brand-isolation.md",
+        "docs/audits/2026-10-29-0153-utc-continuity-verification.md",
+        "docs/audits/2026-10-29-0247-utc-recovery-and-brand-continuity.md",
+        "docs/audits/2026-10-29-0347-utc-brand-discovery-and-recovery.md",
+        "docs/audits/2026-10-29-0448-utc-public-discovery-integrity.md",
+        "docs/audits/2026-10-29-0547-utc-cron-health-and-recovery.md",
+        "docs/audits/2026-10-29-0654-utc-continuity-and-delivery-atomicity.md",
+        "docs/audits/2026-10-29-0750-utc-enterprise-continuity.md",
+        "docs/audits/2026-10-29-0850-utc-provider-delivery-verification.md",
+        "docs/audits/2026-10-29-0948-utc-email-guard-and-continuity.md",
+        "docs/audits/2026-10-29-1050-utc-provider-telemetry-and-source-privacy.md",
+        "docs/audits/2026-10-30-0754-utc-discovery-recipient-root-cause.md",
+        "docs/runbooks/WGOS_DATABASE_CONTINUITY_RUNBOOK.md",
+        "lib/cron-health-policy.ts",
+        "lib/cron-response-policy.ts",
+        "lib/discovery-brand-policy.ts",
+        "lib/discovery-delivery-policy.ts",
+        "lib/discovery.ts",
+        "tests/cron-health-policy.test.mjs",
+        "tests/cron-response-policy.test.mjs",
+        "tests/discovery-brand-policy.test.ts",
+        "tests/discovery-delivery-policy.test.ts"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 31,
+      "title": "feat: direct Search Console foundation — canonical URL policy",
+      "draft": true,
+      "changedFiles": [
+        "app/api/integrations/google-search-console/callback/route.ts",
+        "app/api/integrations/google-search-console/start/route.ts",
+        "docs/audits/2026-10-28-2049-utc-operations.md",
+        "lib/search-console/client.ts",
+        "lib/search-console/connections.ts",
+        "lib/search-console/oauth-attempts.ts",
+        "lib/search-console/oauth.ts",
+        "lib/search-console/property-allowlist.ts",
+        "lib/search-console/property-policy.ts",
+        "lib/search-console/token-crypto.ts",
+        "lib/search-console/url-policy.ts",
+        "sql/gsc_connections_proposed.sql",
+        "sql/gsc_oauth_attempts_proposed.sql",
+        "sql/gsc_property_allowlist_proposed.sql"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "SEPARATE_SEO_TRACK"
+    },
+    {
+      "number": 29,
+      "title": "Record search optimization production evidence",
+      "draft": false,
+      "changedFiles": [
+        "docs/search-sales-optimization-20261028.md"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "SEPARATE_SEO_TRACK"
+    },
+    {
+      "number": 17,
+      "title": "Streamline owner command into focused business dashboards",
+      "draft": true,
+      "changedFiles": [
+        "app/admin/AdminNav.tsx",
+        "app/admin/BusinessCommand.tsx",
+        "app/admin/BusinessSwitcher.tsx",
+        "app/admin/InventoryWorkspace.tsx",
+        "app/admin/OwnerDashboard.tsx",
+        "app/admin/boutique/BoutiqueCatalog.tsx",
+        "app/admin/boutique/[subject]/page.tsx",
+        "app/admin/boutique/catalog-snapshot.json",
+        "app/admin/boutique/page.tsx",
+        "app/admin/branch/[subject]/page.tsx",
+        "app/admin/inventory/page.tsx",
+        "app/admin/operations/page.tsx",
+        "app/admin/page.tsx",
+        "app/admin/records/[subject]/page.tsx",
+        "app/api/admin/boutique/drafts/route.ts",
+        "app/api/admin/inventory/gallery/route.ts",
+        "app/api/admin/inventory/upload/route.ts",
+        "app/api/diagnostics/auth-readiness/route.ts",
+        "docs/BRAND_TRUNK_BRANCH_NAVIGATION.md",
+        "inventory/REVIEW_WORKSPACE_STATUS.md",
+        "inventory/sql/003_boutique_review_drafts.sql",
+        "lib/business-branches.ts",
+        "lib/inventory-gallery.ts",
+        "package.json"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 16,
+      "title": "Stage Dionne's inventory operations and pre-cutover controls",
+      "draft": true,
+      "changedFiles": [
+        "inventory/FINAL_SALE_POLICY_DRAFT.md",
+        "inventory/ORDER_INTEGRATION.md",
+        "inventory/README.md",
+        "inventory/sql/001_inventory_operations.sql",
+        "inventory/sql/002_order_transactions.sql",
+        "inventory/src/inventory-operations.ts"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 15,
+      "title": "Harden cron failure handling and protect sensitive logs",
+      "draft": false,
+      "changedFiles": [
+        "app/api/cron/operations/route.ts",
+        "lib/cron-result-summary.ts",
+        "tests/cron-result-summary.test.mjs"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 13,
+      "title": "Introduce entity-scoped product and service catalog manager",
+      "draft": true,
+      "changedFiles": [
+        "app/admin/AdminNav.tsx",
+        "app/admin/catalog/CatalogDraftEditor.tsx",
+        "app/admin/catalog/page.tsx",
+        "app/api/admin/catalog/route.ts",
+        "docs/COMMERCE_CATALOG_PLAN.md",
+        "migrations/20261020_catalog_items.sql"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 7,
+      "title": "docs: define autonomous Studio2016 audit pilot and safety gates",
+      "draft": true,
+      "changedFiles": [
+        "docs/autonomous-audit-pilot.md"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    },
+    {
+      "number": 5,
+      "title": "R&D: WGOS Agent Control Plane blueprint",
+      "draft": true,
+      "changedFiles": [
+        "app/admin/AdminNav.tsx",
+        "app/admin/agents/SiteAuditPanel.tsx",
+        "app/admin/agents/page.tsx",
+        "app/api/admin/agents/site-audit/route.ts",
+        "database/migrations/049-agent-control-plane.sql",
+        "database/verification/049-agent-control-plane.sql",
+        "docs/AGENT-CONTROL-PLANE-RD.md",
+        "lib/agent-audits.ts",
+        "lib/agent-registry.ts",
+        "lib/agent-runs.ts"
+      ],
+      "overlapsIntegrationBranch": [],
+      "disposition": "RECONCILE_CURRENT_MAIN_AND_TEST_BEFORE_MERGE"
+    }
+  ],
+  "notes": [
+    "Changed-file inventory only, not content review or merge authorization.",
+    "Existing SEO PRs remain separate. TradeOS remains separate.",
+    "Do not merge old branches wholesale. Rebase or selectively port against current main, test before any staging deployment."
+  ]
+}

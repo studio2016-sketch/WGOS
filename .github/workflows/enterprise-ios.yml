@@ -2,7 +2,6 @@ name: Enterprise iOS verification
 on:
   push:
     branches: [codex/r101-110]
-    paths: ["ios/**", ".github/workflows/enterprise-ios.yml"]
 permissions:
   contents: read
 jobs:

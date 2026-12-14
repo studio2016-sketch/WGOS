@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:enterprise": "node --experimental-strip-types --test --test-isolation=none tests/enterprise/*.test.mjs",
+    "acceptance:enterprise": "node tests/enterprise/acceptance-runner.cjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -16,9 +18,11 @@
     "stripe": "^22.6.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "playwright": "1.62.1",
     "typescript": "^5"
   }
 }
