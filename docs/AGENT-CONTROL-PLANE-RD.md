@@ -343,3 +343,13 @@ In /admin/agents, select an authorized brand with a configured public domain and
 Ready means available for these static checks. Incomplete inspections are flagged separately from completed inspections that found problems. The report does not grant any agent deployment authority.
 
 Run offline fixtures with Node 24 using `node tests/agent-audits.test.mjs`. For a browser check, expand and collapse the specialist sections and confirm that changing brands clears the previous report.
+
+## Daily monitoring and owner decisions
+
+Vercel invokes /api/cron/agent-audits daily at 12:00 UTC using CRON_SECRET. Only the seven brand and domain pairs in lib/agent-schedule.ts are eligible. Changed or missing profiles require review. The daily report in /admin/agents shows the latest scheduled window, with no run shown for missing results. On-demand runs do not replace daily results. The first scheduled window after release is December 15, 2026 at noon UTC.
+
+Each scheduled run claims a unique key per brand and UTC date before fetching the homepage. A second invocation skips claimed keys. A failed inspection can be repeated manually. The daily job returns HTTP 502 on incomplete inspections or configuration failures. A completed inspection with failed checks still counts as a completed run.
+
+Open a saved, completed audit to review each warning and failure. Only an active OWNER can approve or reject a proposed fix. The first decision for that finding in that report is final. The saved record includes evidence, proposal text, decision, owner ID and timestamp. A new audit creates a new review. No decision deploys code, sends messages or edits public sites.
+
+Test with Node 24 using node tests/agent-audits.test.mjs, node tests/agent-route.test.cjs and node tests/agent-monitoring.test.cjs.
