@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/operations",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/agent-audits",
+      "schedule": "0 12 * * *"
     }
   ]
 }

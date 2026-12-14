@@ -26,6 +26,10 @@ function endpoint({authenticated=true,allowed=true,durable=true}={}){
    finishAgentRun:async(_,status)=>calls.push(status)
   }
  };
+ const runner={};
+ const runnerCode=ts.transpileModule(fs.readFileSync("lib/run-website-audit.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+ new Function("exports","require",runnerCode.outputText)(runner,name=>deps[name.replace("./","../../../../../lib/")]);
+ deps["../../../../../lib/run-website-audit"]=runner;
  const source=fs.readFileSync("app/api/admin/agents/site-audit/route.ts","utf8");
  const result={};
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
