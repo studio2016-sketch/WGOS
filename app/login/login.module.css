@@ -78,3 +78,6 @@
   .art span { width: 18px; height: 18px; }
   .art span:first-child, .art span:last-child { border-radius: 3px 9px; }
 }
+.unavailable { display: grid; justify-items: start; gap: 8px; }
+.unavailable p { margin: 0; }
+.unavailable a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; }
