@@ -1454,3 +1454,16 @@ body:has(.admin){background:#080e1b;color:#f5f8ff}
 .inventoryEntryFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .inventoryEntryFields label{display:grid;gap:8px;font-size:16px}
 .inventoryEntryFields input,.inventoryEntryFields select{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:48px}
+
+/* Relationship Command inquiry details and readable message text. */
+.admin .communicationsWorkspace .inquiryContactSummary,.admin .communicationDecisionItem .inquiryContactSummary{color:#e0e6ee!important;font-size:13px!important;line-height:1.4;overflow-wrap:anywhere}
+.admin .communicationsWorkspace .inquiryContactDetails{margin-top:12px;overflow-wrap:anywhere}
+.admin .communicationsWorkspace .inquiryContactDetails dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0}
+.admin .communicationsWorkspace .inquiryContactDetails dt{font-size:12px;color:var(--muted)}
+.admin .communicationsWorkspace .inquiryContactDetails dd{margin:2px 0 0;color:var(--text)}
+.admin .communicationsWorkspace .messageTimeline .messageCard{background:#f8fafc!important;border-color:#c9d3df!important}
+.admin .communicationsWorkspace .messageTimeline .messageCard.outbound{background:#eaf2ff!important}
+.admin .communicationsWorkspace .messageTimeline .messageCard p,.admin .communicationsWorkspace .messageComposer textarea{color:#000!important;font-size:16px!important;overflow-wrap:anywhere}
+.admin .communicationsWorkspace .messageTimeline .messageCard small{color:#364152!important;font-size:11px!important}
+.admin .communicationsWorkspace .messageComposer textarea{background:#fff!important;color-scheme:light}
+.admin .communicationsWorkspace .messageComposer textarea::placeholder{color:#4b5563;opacity:1}

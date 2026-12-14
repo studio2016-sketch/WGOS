@@ -4,11 +4,58 @@ import {sendGoogleEmail,getGoogleGmailThread,googleManagementConfigured} from ".
 
 const channels=new Set(["EMAIL","SMS","PHONE","PORTAL","OTHER"]);
 const directions=new Set(["INBOUND","OUTBOUND"]);
+const emailAddressPattern="^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+([.][a-z0-9-]+)+$";
 
-export async function listCommunicationThreads(brandId?:string,trash=false){
+export async function listCommunicationThreads(brandId?:string,trash:boolean|null=false,allowedBrandIds?:string[],threadId?:string){
  const sql=db();
- if(brandId)return sql`SELECT t.*,b.name brand_name,o.name organization_name,c.email contact_email,trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,x.sender_name,x.reply_to_email,m.direction recent_direction,m.body_ref recent_body,m.occurred_at recent_at FROM wgos.communication_threads t JOIN wgos.brands b ON b.id=t.brand_id LEFT JOIN wgos.organizations o ON o.id=t.organization_id LEFT JOIN wgos.contacts c ON c.id=t.contact_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id LEFT JOIN LATERAL(SELECT direction,body_ref,occurred_at FROM wgos.communication_messages x WHERE x.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1)m ON true WHERE t.brand_id=${brandId} AND (t.status='DELETED')=${trash} ORDER BY t.updated_at DESC`;
- return sql`SELECT t.*,b.name brand_name,o.name organization_name,c.email contact_email,trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,x.sender_name,x.reply_to_email,m.direction recent_direction,m.body_ref recent_body,m.occurred_at recent_at FROM wgos.communication_threads t JOIN wgos.brands b ON b.id=t.brand_id LEFT JOIN wgos.organizations o ON o.id=t.organization_id LEFT JOIN wgos.contacts c ON c.id=t.contact_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id LEFT JOIN LATERAL(SELECT direction,body_ref,occurred_at FROM wgos.communication_messages cm WHERE cm.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1)m ON true WHERE (t.status='DELETED')=${trash} ORDER BY t.updated_at DESC`;
+ return sql`
+  SELECT t.*, b.name brand_name, o.name organization_name,
+   COALESCE(i.contact_name,CASE WHEN i.message_id IS NULL OR lower(i.contact_email)=lower(btrim(c.email))
+    THEN NULLIF(trim(concat_ws(' ',c.first_name,c.last_name)),'') END) contact_name,
+   CASE WHEN recipient.email ~* ${emailAddressPattern} THEN recipient.email END reply_email,
+   COALESCE(i.phone,CASE WHEN i.message_id IS NULL OR (NOT i.has_snapshot AND lower(i.contact_email)=lower(btrim(c.email)))
+    THEN NULLIF(btrim(c.phone),'') END) contact_phone,
+   i.event_date inquiry_event_date,
+   i.accommodations inquiry_accommodations, i.budget inquiry_budget,
+   x.sender_name, x.reply_to_email,
+   m.direction recent_direction, m.body_ref recent_body, m.occurred_at recent_at
+  FROM wgos.communication_threads t
+  JOIN wgos.brands b ON b.id=t.brand_id
+  LEFT JOIN wgos.organizations o ON o.id=t.organization_id
+  LEFT JOIN wgos.contacts c ON c.id=t.contact_id
+  LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id
+  LEFT JOIN LATERAL (
+   SELECT direction,body_ref,occurred_at FROM wgos.communication_messages cm
+   WHERE cm.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1
+  ) m ON true
+  LEFT JOIN LATERAL (
+   SELECT cm.id message_id,cm.metadata ? 'inquiryContact' has_snapshot,
+    COALESCE(NULLIF(btrim(cm.metadata#>>'{inquiryContact,name}'),''),NULLIF(btrim(p.contact_name),'')) contact_name,
+    COALESCE(NULLIF(btrim(cm.metadata#>>'{inquiryContact,email}'),''),
+     CASE WHEN btrim(cm.sender_ref) ~* ${emailAddressPattern} THEN btrim(cm.sender_ref) END,
+     NULLIF(btrim(p.contact_email),'')) contact_email,
+    CASE WHEN cm.metadata ? 'inquiryContact' THEN NULLIF(btrim(cm.metadata#>>'{inquiryContact,phone}'),'')
+     WHEN jsonb_typeof(p.discovery->'phone')='string' THEN NULLIF(btrim(p.discovery->>'phone'),'') END phone,
+    p.target_date::text event_date,
+    CASE WHEN jsonb_typeof(p.discovery->'accommodations')='string' THEN p.discovery->>'accommodations' END accommodations,
+    CASE WHEN jsonb_typeof(p.discovery->'budget')='string' THEN p.discovery->>'budget' END budget
+   FROM wgos.communication_messages cm
+   LEFT JOIN wgos.opportunities p ON p.id=CASE
+    WHEN cm.metadata->>'opportunityId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    THEN (cm.metadata->>'opportunityId')::uuid END
+     AND p.brand_id=t.brand_id AND p.source='PUBLIC_WEB_INQUIRY'
+   WHERE cm.thread_id=t.id AND cm.direction='INBOUND' AND cm.metadata->>'source'='PUBLIC_WEB_INQUIRY'
+   ORDER BY cm.occurred_at,cm.id LIMIT 1
+  ) i ON true
+  CROSS JOIN LATERAL (
+   SELECT CASE WHEN i.message_id IS NOT NULL THEN i.contact_email ELSE NULLIF(btrim(c.email),'') END email
+  ) recipient
+  WHERE (${trash}::boolean IS NULL OR (t.status='DELETED')=${trash})
+    AND (${threadId??null}::uuid IS NULL OR t.id=${threadId??null}::uuid)
+    AND (${brandId??null}::text IS NULL OR t.brand_id=${brandId??null})
+    AND (${allowedBrandIds??null}::text[] IS NULL OR t.brand_id=ANY(${allowedBrandIds??null}::text[]))
+  ORDER BY t.updated_at DESC
+ `;
 }
 
 // A deleted conversation remains recoverable; its messages and linked business records stay intact.
@@ -53,14 +100,17 @@ export async function addCommunicationMessage(input:{threadId:string;direction:s
 
 export async function sendCommunicationEmail(input:{threadId:string;body:string;actor:string}){
  const body=input.body.trim();if(!body)throw new Error("Message text is required.");const sql=db();
- const rows:any[]=await sql`SELECT t.*,c.email contact_email,trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,b.name brand_name,x.sender_name,x.reply_to_email
-  FROM wgos.communication_threads t JOIN wgos.brands b ON b.id=t.brand_id LEFT JOIN wgos.contacts c ON c.id=t.contact_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id
-  WHERE t.id=${input.threadId}::uuid LIMIT 1`;const t=rows[0];if(!t)throw new Error("Communication thread not found.");if(t.status==="DELETED")throw new Error("Restore the conversation before sending email.");if(String(t.channel)!=="EMAIL")throw new Error("Only email threads can be sent through Gmail.");if(!t.contact_email)throw new Error("A contact email is required before sending.");
+ const [t]=await listCommunicationThreads(undefined,null,undefined,input.threadId);
+ if(!t)throw new Error("Communication thread not found.");
+ if(t.status==="DELETED")throw new Error("Restore the conversation before sending email.");
+ if(String(t.channel)!=="EMAIL")throw new Error("Only email threads can be sent through Gmail.");
+ const recipient=t.reply_email;
+ if(!recipient)throw new Error("A contact email is required before sending.");
  let threadId=t.external_thread_ref?String(t.external_thread_ref):null,inReplyTo="",references="";if(threadId){try{const remote:any=await getGoogleGmailThread(threadId);const msgs=Array.isArray(remote?.messages)?remote.messages:[];const latest=msgs[msgs.length-1];inReplyTo=gmailHeader(latest,"Message-ID");references=[gmailHeader(latest,"References"),inReplyTo].filter(Boolean).join(" ");}catch{}}
- const result=await sendGoogleEmail({to:String(t.contact_email),subject:String(t.subject||"Message from "+t.brand_name),body,fromName:t.sender_name||t.brand_name,replyTo:t.reply_to_email||null,threadId,inReplyTo:inReplyTo||null,references:references||null});
- const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,metadata) VALUES(${input.threadId}::uuid,'OUTBOUND',${input.actor},${JSON.stringify([String(t.contact_email)])}::jsonb,${body},${result.messageId},${JSON.stringify({provider:"GOOGLE_GMAIL",gmailThreadId:result.threadId})}::jsonb) RETURNING *`;
+ const result=await sendGoogleEmail({to:recipient,subject:String(t.subject||"Message from "+t.brand_name),body,fromName:t.sender_name||t.brand_name,replyTo:t.reply_to_email||null,threadId,inReplyTo:inReplyTo||null,references:references||null});
+ const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,metadata) VALUES(${input.threadId}::uuid,'OUTBOUND',${input.actor},${JSON.stringify([recipient])}::jsonb,${body},${result.messageId},${JSON.stringify({provider:"GOOGLE_GMAIL",gmailThreadId:result.threadId})}::jsonb) RETURNING *`;
  await sql`UPDATE wgos.communication_threads SET external_thread_ref=COALESCE(external_thread_ref,${result.threadId}),updated_at=now(),status='OPEN' WHERE id=${input.threadId}::uuid AND status<>'DELETED'`;
- await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_EMAIL_SENT','communication_thread',${input.threadId},jsonb_build_object('messageId',${result.messageId},'recipient',${String(t.contact_email)}))`;return inserted[0];
+ await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_EMAIL_SENT','communication_thread',${input.threadId},jsonb_build_object('messageId',${result.messageId}::text,'recipient',${recipient}::text))`;return inserted[0];
 }
 
 function gmailHeader(message:any,name:string){const rows=message?.payload?.headers||[];const hit=rows.find((x:any)=>String(x?.name||"").toLowerCase()===name.toLowerCase());return String(hit?.value||"");}
