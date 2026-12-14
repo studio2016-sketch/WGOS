@@ -237,3 +237,138 @@ body:has(.admin){background-image:none!important}
 .admin .businessSpecialty span{display:block;font-size:12px!important;color:#6e8262!important;line-height:1.7;margin-top:6px}
 @media(max-width:1100px){.admin .businessCommandHead{flex-direction:column;align-items:stretch}.admin .businessCommandSummary{grid-template-columns:repeat(4,minmax(0,1fr))}.admin .businessGrid{grid-template-columns:1fr!important}}
 @media(max-width:620px){.admin .businessCard{padding:20px!important}.admin .businessCommandSummary{grid-template-columns:1fr 1fr}.admin .businessCommandHead h2{font-size:24px!important}.admin .businessCardTitle{flex-wrap:wrap}}
+
+/* Communications uses the same surfaces and controls as the owner dashboard. */
+.admin.communicationsPage .communicationsHeading {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px;
+}
+.admin.communicationsPage .communicationsHeading h1 {margin:0}
+.admin.communicationsPage .conversationViews {
+ display:flex;gap:4px;margin:0;padding:3px;border-radius:9px;
+}
+.admin.communicationsPage .conversationViews a {
+ display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;
+ border:1px solid transparent;font-size:14px;line-height:1.25;color:var(--text);
+}
+.admin.communicationsPage .communicationsWorkspace {margin:0}
+.admin.communicationsPage :is(.communicationRail,.conversationPanel) {
+ min-width:0;min-height:0;align-self:start;padding:clamp(14px,2vw,24px)!important;
+ scroll-margin-top:116px;
+}
+.admin.communicationsPage .communicationsLayout {gap:16px!important}
+.admin.communicationsPage .communicationRail {gap:12px;overflow:visible}
+.admin.communicationsPage :is(.conversationListHead,.conversationHead) h2 {
+ margin:0;font-size:clamp(21px,2.3vw,28px)!important;line-height:1.22!important;overflow-wrap:anywhere;
+}
+.admin.communicationsPage :is(.conversationListHead p,.conversationBrand) {
+ margin:3px 0;font-size:13px;font-weight:600;color:var(--muted);
+}
+.admin.communicationsPage .threadList {
+ display:grid!important;gap:8px!important;overflow:visible!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;
+}
+.admin.communicationsPage .threadSelect {
+ width:100%;min-height:44px!important;gap:3px;
+ background:var(--panel2)!important;border:1px solid var(--line)!important;box-shadow:none!important;
+}
+.admin.communicationsPage .threadSelect:hover {border-color:#819771!important}
+.admin.communicationsPage .threadSelect.active {
+ background:#e7efdc!important;border-color:#8ca780!important;box-shadow:inset 3px 0 #5e7b4c!important;
+}
+.admin.communicationsPage .threadSelect span {
+ font:600 12px/1.4 Arial,sans-serif!important;color:#4b6749!important;
+ letter-spacing:0!important;text-transform:none;
+}
+.admin.communicationsPage .threadSelect strong {
+ font:600 15px/1.4 Arial,sans-serif!important;color:var(--text)!important;
+ white-space:normal!important;overflow-wrap:anywhere;
+}
+.admin.communicationsPage .threadSelect .inquiryContactSummary {
+ color:var(--muted)!important;white-space:normal!important;line-height:1.45!important;
+}
+.admin.communicationsPage .newConversation {border-top:1px solid var(--line);padding-top:8px}
+.admin.communicationsPage .newConversation summary {
+ display:list-item;min-height:44px;padding:10px 0;font-size:15px;font-weight:600;cursor:pointer;
+}
+.admin.communicationsPage .newConversation > div {display:grid;gap:10px}
+.admin.communicationsPage .newConversation :is(select,input) {display:block;width:100%;min-width:0}
+.admin.communicationsPage .newConversation label {font-size:14px!important;letter-spacing:0!important}
+.admin.communicationsPage .conversationHead {border-color:var(--line)!important;padding-bottom:12px!important}
+.admin.communicationsPage .conversationListLink {display:none}
+.admin.communicationsPage .inquiryContactDetails {
+ border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:12px 14px;
+}
+.admin.communicationsPage .inquiryContactDetails dl {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px 16px;
+}
+.admin.communicationsPage .inquiryContactDetails dt {font-weight:600}
+.admin.communicationsPage .inquiryContactDetails dd {font-size:15px;line-height:1.4}
+.admin.communicationsPage .messageTimeline {min-height:0;gap:10px;padding:16px 0 4px!important}
+.admin.communicationsPage .messageTimeline .messageCard {
+ width:fit-content;max-width:100%;background:var(--panel)!important;border-color:var(--line)!important;
+}
+.admin.communicationsPage .messageTimeline .messageCard.outbound {background:#edf3e6!important}
+.admin.communicationsPage .messageTimeline .messageCard small {font-size:12px!important;letter-spacing:0!important;color:var(--muted)!important}
+.admin.communicationsPage .messageTimeline .messageCard p {line-height:1.55!important}
+.admin.communicationsPage .messageComposer {border-color:var(--line)!important}
+.admin.communicationsPage .messageComposer label {display:block;font-size:14px!important}
+.admin.communicationsPage .messageComposer textarea {display:block;width:100%;margin:4px 0 0}
+.admin.communicationsPage .messageComposer button {font-size:14px!important;padding:8px 12px}
+.admin.communicationsPage .messageComposer [role=alert] {color:var(--status-danger)}
+.admin.communicationsPage .conversationControls {
+ border-top:1px solid var(--line);margin-top:16px;padding-top:8px;justify-content:space-between;
+}
+.admin.communicationsPage .conversationControls .status {
+ color:var(--muted)!important;background:transparent!important;border:0!important;padding:0;font-size:12px;
+}
+.admin.communicationsPage :is(.conversationControls button,.deleteConfirmation button) {
+ font-size:14px!important;background:var(--panel2);border-color:var(--line);color:var(--text)!important;
+}
+.admin.communicationsPage button.deleteConversation {
+ background:#fff5f1!important;border-color:#dec7bf!important;color:#833a30!important;
+}
+.admin.communicationsPage .deleteConfirmation {
+ background:#fff5f1;border-color:#dec7bf;color:var(--text);
+}
+.admin.communicationsPage .deleteConfirmation p {color:var(--text)}
+@media(max-width:900px) {
+ .admin.communicationsPage .communicationsLayout {grid-template-columns:minmax(0,1fr)!important}
+ .admin.communicationsPage :is(.communicationRail,.conversationPanel) {scroll-margin-top:140px}
+ .admin.communicationsPage .conversationPanel {order:-1}
+ .admin.communicationsPage .conversationListLink {
+  display:inline-flex;min-height:44px;align-items:center;color:#355c37;
+  font-size:14px;text-decoration:underline;text-underline-offset:3px;
+ }
+}
+
+/* Keep CRM cards readable in the embedded Overview and in expanded records. */
+.admin .relationshipWorkspace > .workspaceTitle {
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;box-shadow:none!important;padding:0 0 12px!important;
+}
+.admin .relationshipWorkspace > .workspaceTitle::after {display:none}
+.admin .relationshipWorkspace > .workspaceTitle h2 {color:var(--text)!important}
+.admin .relationshipWorkspace .relationshipSignals span {
+ background:var(--panel2)!important;border-color:var(--line)!important;
+ color:var(--muted)!important;font-size:11px!important;letter-spacing:.04em!important;
+}
+.admin .relationshipWorkspace .relationshipSignals b {color:var(--text)!important}
+.admin .relationshipWorkspace .relationshipGrid > div {
+ background:var(--panel2)!important;border-color:var(--line)!important;
+}
+.admin .relationshipWorkspace .subhead {border-color:var(--line)!important}
+.admin .relationshipWorkspace .recordCard {
+ background:var(--panel)!important;border:1px solid var(--line)!important;
+ box-shadow:none!important;padding:12px!important;overflow-wrap:anywhere;
+}
+.admin .relationshipWorkspace .recordCard:hover,
+.admin .relationshipWorkspace .recordCard.selectedRecord {
+ background:#eaf0e2!important;border-color:#a8bc92!important;transform:none;
+}
+.admin .relationshipWorkspace .recordCard :is(.relationshipBrief,.relationshipHealth,.relationshipValue>div,.relationshipSummary>div,.clientTimeline,.relationshipContext>div,.relationshipContext>a,.relationshipGraph>a,.relationshipGraph>span,.nextBest,.timelineEvent) {
+ background:var(--panel2)!important;border-color:var(--line)!important;color:var(--text)!important;box-shadow:none!important;
+}
+.admin .relationshipWorkspace .recordCard :is(.relationshipBrief,.relationshipHealth,.nextBest,.timelineEvent) :is(p,span,em,time) {
+ color:var(--muted)!important;
+}
