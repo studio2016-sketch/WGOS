@@ -89,14 +89,14 @@ export default function OwnerDashboard({
   }
 
   const startActions=[
-    {label:"Reply to a client",detail:waitingThreads.length?waitingThreads.length+" waiting":"Open messages",icon:"✉",href:waitingThreads[0]?"/admin/communications?thread="+encodeURIComponent(waitingThreads[0].id)+(selectedBrand?"&brand="+encodeURIComponent(selectedBrand):""):"/admin/communications"+query},
-    {label:"View calendar",detail:"Schedule & availability",icon:"◷",href:"/admin/calendar"+query},
-    {label:"Review proposal",detail:ownerReviewProposals.length?ownerReviewProposals.length+" needs approval":"Commercial pipeline",icon:"◇",href:ownerReviewProposals[0]?"/admin/proposals/"+encodeURIComponent(ownerReviewProposals[0].id):"/admin"+query+"#commercial-lifecycle"},
-    {label:"Contracts",detail:"Review or edit terms",icon:"▧",href:"/admin"+query+"#contracting"},
-    {label:"Create / manage work",detail:"Projects, tasks, deliverables",icon:"▣",href:"/admin/operations"+query},
-    {label:"People",detail:"Team, roles, access",icon:"♧",href:"/admin/people"+query},
-    {label:"Money",detail:"Cash, expenses, payments",icon:"▤",href:"/admin/operations"+query+"#finance"},
-    {label:"Marketing",detail:"Campaigns, content, growth",icon:"◎",href:"/admin/marketing"+query}
+    {label:"Reply to a client",detail:waitingThreads.length?waitingThreads.length+" waiting":"Open messages",icon:"messages",href:waitingThreads[0]?"/admin/communications?thread="+encodeURIComponent(waitingThreads[0].id)+(selectedBrand?"&brand="+encodeURIComponent(selectedBrand):""):"/admin/communications"+query},
+    {label:"View calendar",detail:"Schedule & availability",icon:"calendar",href:"/admin/calendar"+query},
+    {label:"Review proposal",detail:ownerReviewProposals.length?ownerReviewProposals.length+" needs approval":"Commercial pipeline",icon:"contracts",href:ownerReviewProposals[0]?"/admin/proposals/"+encodeURIComponent(ownerReviewProposals[0].id):"/admin"+query+"#commercial-lifecycle"},
+    {label:"Contracts",detail:"Review or edit terms",icon:"contracts",href:"/admin"+query+"#contracting"},
+    {label:"Create / manage work",detail:"Projects, tasks, deliverables",icon:"work",href:"/admin/operations"+query},
+    {label:"People",detail:"Team, roles, access",icon:"people",href:"/admin/people"+query},
+    {label:"Money",detail:"Cash, expenses, payments",icon:"money",href:"/admin/operations"+query+"#finance"},
+    {label:"Marketing",detail:"Campaigns, content, growth",icon:"marketing",href:"/admin/marketing"+query}
   ];
 
   const totalAttention=ownerReviewProposals.length+blockedProjects.length+waitingThreads.length+decisionSignals.length;
@@ -105,19 +105,19 @@ export default function OwnerDashboard({
     ...(identity?.role === "OWNER" ? [{
       label:"Open TradeOS",
       detail:"Personal trading operations",
-      icon:"↗",
+      icon:"arrow",
       href:"https://tradeos-lac.vercel.app/operations"
     }] : []),
     ...(studio?[{label:"Contract Pursuit",detail:"University & hotel production contracts",icon:"pursuits",href:contractPursuitHref(studio.id)}]:[]),
     ...(artists?[{label:"Festival bookings",detail:"2027 submissions, replies & next actions",icon:"showprep",href:festivalHref(artists.id)}]:[]),
     ...startActions,
-    {label:"New lead or contact",detail:"Capture the next opportunity",icon:"＋",href:"/admin"+query+"#commercial-forms"},
-    {label:"Inventory",detail:"Stock, products, replenishment",icon:"▦",href:"/admin/inventory"+query},
-    {label:"Equipment",detail:"Assets, availability, readiness",icon:"♢",href:"/admin/equipment"+query},
-    {label:"Websites & search",detail:"Search performance & sales",icon:"↗",href:"/admin/seo"+query}
+    {label:"New lead or contact",detail:"Capture the next opportunity",icon:"clients",href:"/admin"+query+"#commercial-forms"},
+    {label:"Inventory",detail:"Stock, products, replenishment",icon:"inventory",href:"/admin/inventory"+query},
+    {label:"Equipment",detail:"Assets, availability, readiness",icon:"resources",href:"/admin/equipment"+query},
+    {label:"Websites & search",detail:"Search performance & sales",icon:"arrow",href:"/admin/seo"+query}
   ];
   return <section className="ownerExperience efficientHome" aria-label="WGOS owner command">
-    <div className="efficientHeading">
+    <div className="efficientHeading ownerWelcome">
       <div>
         <div className={styles.identity}>
           {showJermaineEmblem && (
@@ -132,10 +132,13 @@ export default function OwnerDashboard({
           )}
           <p className="eyebrow">WGOS · {selectedBrand ? brand?.name || "BUSINESS COMMAND" : "EXECUTIVE COMMAND"}</p>
         </div>
-        <h1>{greeting}{firstName?", "+firstName:""}.</h1>
+        <h1>{greeting}{firstName&&<>, <span>{firstName}</span></>}.</h1>
         <p>{ownerReviewProposals.length} proposals to review · {waitingThreads.length} clients waiting · {blockedProjects.length} blocked projects</p>
       </div>
-      <Link href={"/admin"+query+"#commercial-forms"} className="newAction">＋ New lead</Link>
+      <div className="ownerWelcomeActions">
+       <a href="#start-here">Workspaces <span aria-hidden="true">↓</span></a>
+       <Link href={"/admin"+query+"#commercial-forms"} className="newAction">＋ New lead</Link>
+      </div>
     </div>
     <div className="efficientMetrics" aria-label="Current business records">
       <Link href={pipelineHref(selectedBrand)}><small>OPEN PIPELINE · ESTIMATE</small><strong>{money(pipelineValue)}</strong><span>{openOpportunities.length} opportunit{openOpportunities.length===1?"y":"ies"}{unvalued?" · "+unvalued+" without a value":""}</span></Link>
@@ -150,7 +153,14 @@ export default function OwnerDashboard({
     <OverviewCharts opportunities={openOpportunities} projects={activeProjects} brands={brands} selectedBrand={selectedBrand}
      pipelineAvailable={pipelineAvailable} deliveryAvailable={deliveryAvailable}/>
     <ExecutiveBriefing brands={brands} selectedBrand={selectedBrand} role={identity.role}/>
-    <article id="start-here" className="efficientActions"><div className="efficientSectionHead"><h2>Workspaces</h2></div><div className="efficientActionGrid">{shortcuts.map(a=><Link key={a.label} href={a.href} data-workspace={a.icon}><b aria-hidden="true"><WorkspaceIcon name={a.label==="Contract Pursuit"?"pursuits":a.label.includes("calendar")?"calendar":a.label.includes("client")?"messages":a.label.includes("proposal")?"contracts":a.label.includes("People")?"people":a.label.includes("Money")?"money":a.label.includes("Marketing")?"marketing":a.label.includes("Inventory")?"inventory":a.label.includes("Equipment")?"resources":a.label.includes("Contract")?"contracts":a.label.includes("lead")?"clients":a.label.includes("TradeOS")||a.label.includes("search")?"arrow":"work"}/></b><span><strong>{a.label}</strong><small>{a.detail}</small></span><i aria-hidden="true"><WorkspaceIcon name="arrow" size={16}/></i></Link>)}</div></article>
+    <article id="start-here" className="efficientActions">
+      <div className="efficientSectionHead"><h2>Workspaces</h2></div>
+      <div className="efficientActionGrid">{shortcuts.map(a=><Link key={a.label} href={a.href} data-workspace={a.icon}>
+        <b className="workspaceTileIcon" aria-hidden="true"><WorkspaceIcon name={a.icon}/></b>
+        <span><strong>{a.label}</strong><small>{a.detail}</small></span>
+        <i aria-hidden="true"><WorkspaceIcon name="arrow" size={16}/></i>
+      </Link>)}</div>
+    </article>
     <p className="efficientNote">Pipeline is estimated opportunity value. Review actual payments and expenses in <Link href={"/admin/operations"+query+"#finance"}>Money</Link>.</p>
   </section>;
 }

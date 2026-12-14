@@ -1,0 +1,80 @@
+.page {
+  display: grid;
+  align-items: center;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: stretch;
+  gap: clamp(18px, 4vw, 48px);
+  width: min(100%, 1050px);
+  margin-inline: auto;
+}
+.brand, .page .signIn {
+  position: relative;
+  min-width: 0;
+  padding: clamp(22px, 4vw, 48px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: #e9eee2;
+  overflow: hidden;
+  isolation: isolate;
+}
+.wordmark {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.page .brand h1 {
+  margin: 18px 0 100px;
+  font-size: clamp(34px, 4.4vw, 64px) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.05em !important;
+}
+.brand em { color: #435d42; }
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: auto 20px 12px auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: rotate(-12deg);
+}
+.art span {
+  display: block;
+  width: clamp(32px, 5vw, 68px);
+  height: clamp(32px, 5vw, 68px);
+  border-radius: 3px 25px 4px 25px;
+  background: #527952;
+}
+.art span:nth-child(2) {
+  border-radius: 50%;
+  background: #d6ab60;
+}
+.art span:nth-child(3) {
+  border-radius: 25px 3px 25px 4px;
+  background: #78628e;
+}
+.signIn { background: var(--panel); }
+.signIn h2 { margin: 0 0 18px; }
+.form { display: grid; gap: 14px; margin: 0 0 14px; }
+.form label { display: grid; gap: 5px; }
+.form input { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.page .actions button { max-width: 100%; min-height: 44px; padding: 7px 13px; font-size: 14px !important; }
+.signIn [role="alert"] { color: var(--status-danger); }
+@media (max-width: 720px) {
+  .page { align-items: start; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .page .brand h1 { margin: 10px 0 12px; }
+  .art { opacity: .68; inset: auto 12px 13px auto; }
+  .art span { width: 18px; height: 18px; }
+  .art span:first-child, .art span:last-child { border-radius: 3px 9px; }
+}

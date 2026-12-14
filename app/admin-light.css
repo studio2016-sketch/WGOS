@@ -434,15 +434,6 @@ body:has(.admin){background-image:none!important}
  --shortcut-fill:#e9efdf;--shortcut-text:#40633c;
  background:var(--shortcut-fill)!important;color:var(--shortcut-text)!important;border-color:transparent;
 }
-.admin .efficientHome .efficientActionGrid>a:is([data-workspace="✉"],[data-workspace="◷"],[data-workspace="♧"])>b {
- --shortcut-fill:#e6eef6;--shortcut-text:#355b82;
-}
-.admin .efficientHome .efficientActionGrid>a:is([data-workspace="◇"],[data-workspace="▧"],[data-workspace="showprep"])>b {
- --shortcut-fill:#efe8f2;--shortcut-text:#694577;
-}
-.admin .efficientHome .efficientActionGrid>a:is([data-workspace="▤"],[data-workspace="◎"],[data-workspace="▦"])>b {
- --shortcut-fill:#f4ecdc;--shortcut-text:#80521f;
-}
 @media(max-width:1050px) { .admin .overviewCharts {grid-template-columns:minmax(0,1fr)} }
 @media(max-width:650px) {
  .admin .intelligenceDeck {grid-template-columns:minmax(0,1fr)}
@@ -562,4 +553,59 @@ body:has(.admin){background-image:none!important}
  .admin :is(.contractFinanceWorkspace,.financeExceptionWorkspace) .financeActionRow {
   grid-template-columns:minmax(0,1fr)!important;
  }
+}
+
+/* A stronger visual hierarchy on Overview without changing workspace controls. */
+.admin .efficientHome .ownerWelcome {
+ position:relative;overflow:hidden;isolation:isolate;
+ background:#e9eee2;border:1px solid var(--line);border-radius:17px;
+ padding:clamp(17px,3.5vw,37px);
+}
+.admin .efficientHome .ownerWelcome h1 {
+ font-size:clamp(34px,4vw,58px)!important;line-height:1.08!important;margin:10px 0;
+ overflow-wrap:anywhere;
+}
+.admin .ownerWelcome h1 span {
+ font-style:italic;color:#3c5941;
+ background:linear-gradient(transparent 71%,#c8d9ae 71%,#c8d9ae 92%,transparent 92%);
+}
+.admin .ownerWelcomeActions {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.admin .ownerWelcomeActions>a {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ padding:9px 14px;border:1px solid #aabda2;border-radius:7px;color:#274b36;font-weight:600;
+}
+.admin .ownerWelcomeActions>a:first-child {background:var(--panel)}
+.admin .efficientHome .efficientActionGrid>a {
+ border-radius:13px!important;box-shadow:0 4px 12px #293e300b;
+}
+.admin .efficientHome .efficientActionGrid>a>.workspaceTileIcon {
+ --shortcut-fill:#dce9d0;--shortcut-text:#355b3f;position:relative;overflow:hidden;isolation:isolate;
+ width:44px;height:44px;flex-basis:44px;border-radius:11px;
+}
+.admin .efficientHome .efficientActionGrid>a>.workspaceTileIcon::after {
+ content:"";position:absolute;z-index:-1;right:-6px;bottom:-6px;width:27px;height:27px;
+ border-radius:8px 8px 0 8px;transform:rotate(26deg);background:currentColor;opacity:.15;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="messages"],[data-workspace="calendar"],[data-workspace="people"])>.workspaceTileIcon {
+ --shortcut-fill:#dcecf5;--shortcut-text:#31577d;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="contracts"],[data-workspace="showprep"],[data-workspace="pursuits"])>.workspaceTileIcon {
+ --shortcut-fill:#ebe0f3;--shortcut-text:#674274;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="money"],[data-workspace="inventory"],[data-workspace="marketing"])>.workspaceTileIcon {
+ --shortcut-fill:#f4e4c6;--shortcut-text:#765018;
+}
+.admin .efficientHome .efficientActionGrid>a>span>small {color:#50634e!important}
+.admin .efficientHome #start-here {scroll-margin-top:145px}
+@media(max-width:620px) {
+ .admin .efficientHome .ownerWelcome {align-items:flex-start;flex-direction:column;gap:14px}
+ .admin .efficientHome .ownerWelcomeActions {width:100%}
+ .admin .efficientHome .ownerWelcomeActions .newAction {display:inline-flex!important}
+}
+@media(min-width:360px) and (max-width:620px) {
+ .admin .efficientHome .efficientActionGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin .efficientHome .efficientActionGrid>a {
+  flex-direction:column;align-items:flex-start;position:relative;gap:9px!important;
+ }
+ .admin .efficientHome .efficientActionGrid>a>i {position:absolute;right:10px;top:13px}
 }

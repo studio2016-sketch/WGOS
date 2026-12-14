@@ -1,6 +1,7 @@
 "use client";
 import {FormEvent,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
+import styles from "./login.module.css";
 
 export default function Login(){
  const router=useRouter();
@@ -71,26 +72,33 @@ export default function Login(){
   }
  }
 
- return <main className="admin"><section className="principle" style={{maxWidth:720,margin:"10vh auto"}}>
-  <p className="eyebrow">WGOS · SECURE ACCESS</p><h1>Command Center Access</h1>
-  <p>Sign in with your authorized WGOS identity. Authentication is provided by Neon Auth; WGOS authorization is separately enforced by the app-user role table.</p>
-  {message&&<p role="status" aria-live="polite">{message}</p>}
-  {error&&<p role="alert">{error}</p>}
-  <p>First time here or forgot your password? Enter your email, then select “Email Password Setup Link”. Open the link in that email to set your password.</p>
-  <form onSubmit={signIn} style={{display:"grid",gap:14,marginTop:28}}>
-   <label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-   <label>Password<input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
-   <button className="primary" disabled={busy}>{busy?"Working…":"Sign In →"}</button>
-  </form>
-  <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12}}>
-   <button type="button" disabled={busy} onClick={sendOtp}>Send Verification Code</button>
-   <button type="button" disabled={busy} onClick={reset}>Email Password Setup Link</button>
-  </div>
-  {showOtp&&<form onSubmit={verifyOtp} style={{display:"grid",gap:12,marginTop:20}}>
-   <label>6-digit verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>
-   <button className="primary" disabled={busy}>{busy?"Verifying…":"Verify Email →"}</button>
-  </form>}
+ return <main className={"admin "+styles.page}>
+  <div className={styles.layout}>
+   <header className={styles.brand}>
+    <span className={styles.wordmark}>WGOS</span>
+    <h1>Williams Global<br/><em>Operating System</em></h1>
+    <div className={styles.art} aria-hidden="true"><span/><span/><span/></div>
+   </header>
+   <section className={styles.signIn} aria-labelledby="sign-in-heading">
+    <h2 id="sign-in-heading">Sign in</h2>
+    {message&&<p role="status" aria-live="polite">{message}</p>}
+    {error&&<p role="alert">{error}</p>}
+    <form onSubmit={signIn} className={styles.form}>
+     <label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+     <label>Password<input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
+     <button className="primary" disabled={busy}>{busy?"Working…":"Sign In →"}</button>
+    </form>
+    <div className={styles.actions}>
+     <button type="button" disabled={busy} onClick={sendOtp}>Send Verification Code</button>
+     <button type="button" disabled={busy} onClick={reset}>Email Password Setup Link</button>
+    </div>
+    {showOtp&&<form onSubmit={verifyOtp} className={styles.form}>
+     <label>6-digit verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>
+     <button className="primary" disabled={busy}>{busy?"Verifying…":"Verify Email →"}</button>
+    </form>}
 
-  <p className="privateNote">Creating an Auth account alone does not grant WGOS access. Your assigned WGOS role and brand memberships determine exactly which command areas and businesses you can access. Master-only financial, legal, and system controls remain protected.</p>
- </section></main>
+    <p className="privateNote">First time here or forgot your password? Enter your email and request a password setup link.</p>
+   </section>
+  </div>
+ </main>
 }
