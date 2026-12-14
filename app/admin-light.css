@@ -448,3 +448,57 @@ body:has(.admin){background-image:none!important}
  .admin .intelligenceDeck {grid-template-columns:minmax(0,1fr)}
  .admin .overviewCharts {gap:12px}
 }
+
+/* Light workspace panels for scheduling, finances, projects and equipment. */
+.admin :is(.calendarWorkspace .calendarTitle,.equipmentWorkspace>.workspaceTitle,.expenseWorkspace>.attentionIntro) {
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;box-shadow:none!important;padding:0 0 12px!important;margin:0 0 12px!important;
+}
+.admin .expenseWorkspace>.attentionIntro::after {display:none}
+.admin :is(.calendarWorkspace .calendarTitle,.equipmentWorkspace>.workspaceTitle,.expenseWorkspace>.attentionIntro) h2 {
+ color:var(--text)!important;margin:0!important;line-height:1.2!important;
+}
+.admin .expenseWorkspace>.attentionIntro p {margin:6px 0 0;color:var(--muted)!important}
+.admin .calendarWorkspace .viewSwitch button {color:var(--text)!important;font-size:14px!important}
+.admin .calendarWorkspace .viewSwitch button.active {color:#355c37!important}
+.admin .calendarWorkspace .calendarEvent {background:var(--panel2)!important;border:1px solid var(--line)!important;min-width:0}
+.admin .calendarWorkspace .calendarEvent time {color:#49664a;font-size:12px;letter-spacing:0}
+.admin .calendarWorkspace .calendarEvent strong {font-size:18px;overflow-wrap:anywhere}
+.admin .calendarWorkspace .calendarEvent.compact strong {font-size:11px;overflow-wrap:normal}
+.admin .calendarWorkspace .calendarEvent.compact time {font-size:10px}
+.admin .calendarWorkspace .calendarStatus {color:var(--muted)!important;font-size:11px}
+.admin .calendarWorkspace .calendarStatus.cancelled {color:#883e34!important}
+.admin .calendarWorkspace .calendarStatus.complete {color:#356747!important}
+.admin .calendarWorkspace .monthGrid {border-color:var(--line)}
+.admin .calendarWorkspace .monthDay {min-width:0}
+.admin .calendarWorkspace .monthDay>span {color:var(--text)}
+.admin .calendarWorkspace .weekday {color:var(--muted)!important;border-color:var(--line)}
+.admin .calendarWorkspace .monthToolbar {grid-template-columns:44px minmax(0,1fr) 44px}
+.admin .calendarCreate label {font-size:14px!important;letter-spacing:0!important;text-transform:none}
+.admin .accountingWorkspace {padding:18px;min-width:0}
+.admin .accountingProfile {min-width:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.admin :is(.accountingProfileSummary,.accountingProfileForm) {display:grid;gap:10px;min-width:0}
+.admin .accountingProfileSummary {grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));overflow-wrap:anywhere}
+.admin .accountingProfileForm {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:10px}
+.admin .accountingProfileForm>* {min-width:0;width:100%;box-sizing:border-box}
+.admin .projectShowcase>.workspaceTitle {padding:16px;margin-bottom:0}
+.admin .operationsCanvasEmpty {grid-column:1/-1}
+.admin .operationsCanvas>.projectEmpty {
+ background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:22px!important;
+}
+.admin .projectEmpty :is(h2,p) {margin:0 0 6px}
+.admin .projectEmpty a {display:inline-flex;align-items:center;min-height:44px;color:#315e43;text-decoration:underline;text-underline-offset:3px}
+.admin #new-project {scroll-margin-top:136px}
+.admin .equipmentWorkspace :is(.resourceSignals span,.equipmentPulse button) {
+ min-width:0;background:var(--panel)!important;border:1px solid var(--line)!important;
+ border-radius:10px!important;font-size:12px!important;letter-spacing:.02em!important;color:var(--muted)!important;overflow-wrap:anywhere;
+}
+.admin .equipmentWorkspace :is(.resourceSignals b,.equipmentPulse strong) {color:var(--text)!important;font:600 23px/1.3 Arial,sans-serif!important}
+.admin .equipmentWorkspace .equipmentPulse button {min-height:78px;padding:11px!important}
+.admin .equipmentWorkspace .equipmentPulse button.active {background:#e7efdc!important;border-color:#8ca780!important}
+.admin .equipmentWorkspace .equipmentPulse small {font-size:11px!important;letter-spacing:.02em!important}
+@media(max-width:600px) {
+ .admin .calendarWorkspace .monthDay {padding:3px 2px}
+ .admin .calendarWorkspace .calendarEvent.compact {padding:3px 2px}
+ .admin .calendarWorkspace .calendarEvent.compact small {font-size:10px!important}
+}

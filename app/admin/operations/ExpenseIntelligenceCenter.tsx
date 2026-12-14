@@ -12,9 +12,9 @@ export default function ExpenseIntelligenceCenter({data}:{data:any}){
  async function submit(e:any){e.preventDefault();const b:any=Object.fromEntries(new FormData(e.currentTarget).entries());b.action=mode;b.brandId=brand;for(const k of ["reimbursable","billableToClient"])b[k]=Boolean(b[k]);if(await send(b))e.currentTarget.reset();}
  if(!data.brands.length)return null;
  return <section className="adminPanel financeWorkspace expenseWorkspace" style={{padding:18}}>
-  <div className="attentionIntro"><p className="eyebrow">EXPENSE INTELLIGENCE</p><h2>Receipts, mileage, reimbursements, budgets and cash flow</h2><p>Capture operational spend once, approve it in WGOS, tie it to the right contract/project, and route the accounting result to the correct entity.</p></div>
-  <select value={brand} onChange={e=>setBrand(e.target.value)} style={{margin:"12px 0"}}>{data.brands.map((b:any)=><option key={b.id} value={b.id}>{b.name}</option>)}</select>
-  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,marginBottom:16}}>
+  <div className="attentionIntro"><h2>Expenses and cash flow</h2><p>Track receipts, mileage and reimbursements by business.</p></div>
+  <select aria-label="Expense business" value={brand} onChange={e=>setBrand(e.target.value)} style={{margin:"12px 0"}}>{data.brands.map((b:any)=><option key={b.id} value={b.id}>{b.name}</option>)}</select>
+  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,150px),1fr))",gap:10,marginBottom:16}}>
    <article><small>EXPENSE CLAIMS</small><strong style={{display:"block",fontSize:"1.4rem"}}>{usd(expenseTotal)}</strong><span>{claims.length} claims</span></article>
    <article><small>MILEAGE</small><strong style={{display:"block",fontSize:"1.4rem"}}>{usd(mileageTotal)}</strong><span>{mileage.length} trips</span></article>
    <article><small>AWAITING APPROVAL</small><strong style={{display:"block",fontSize:"1.4rem"}}>{pending}</strong></article>
@@ -26,7 +26,7 @@ export default function ExpenseIntelligenceCenter({data}:{data:any}){
    {mileage.length>0&&<div><h3>Mileage claims</h3>{mileage.slice(0,12).map((x:any)=><div key={x.id} style={{display:"grid",gridTemplateColumns:"1fr auto",gap:8,padding:"9px 0",borderBottom:"1px solid rgba(255,255,255,.06)"}}><div><strong>{x.origin||"Trip"} → {x.destination||"Destination"}</strong><small style={{display:"block"}}>{Number(x.miles||0).toFixed(1)} mi · {usd(x.reimbursement_cents)} · {x.business_purpose}</small></div><select value={x.status} onChange={e=>send({action:"claim-status",brandId:brand,kind:"mileage",id:x.id,status:e.target.value})}><option>DRAFT</option><option>SUBMITTED</option><option>APPROVED</option><option>REJECTED</option><option>SCHEDULED</option><option>REIMBURSED</option><option>VOID</option></select></div>)}</div>}
   </div>}
 
-  {forecast.length>0&&<div style={{marginBottom:16}}><h3>Cash-flow forecast</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8}}>{forecast.slice(0,12).map((x:any)=><article key={x.forecast_date} style={{padding:10,border:"1px solid rgba(255,255,255,.06)",borderRadius:10}}><small>{x.forecast_date}</small><strong style={{display:"block"}}>{usd(x.net_cents)}</strong><span>{usd(x.inflow_cents)} in · {usd(x.outflow_cents)} out</span></article>)}</div></div>}
+  {forecast.length>0&&<div style={{marginBottom:16}}><h3>Cash-flow forecast</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,150px),1fr))",gap:8}}>{forecast.slice(0,12).map((x:any)=><article key={x.forecast_date} style={{padding:10,border:"1px solid rgba(255,255,255,.06)",borderRadius:10}}><small>{x.forecast_date}</small><strong style={{display:"block"}}>{usd(x.net_cents)}</strong><span>{usd(x.inflow_cents)} in · {usd(x.outflow_cents)} out</span></article>)}</div></div>}
 
   {bank.length>0&&<div style={{marginBottom:16}}><h3>Bank match inbox</h3>{bank.slice(0,10).map((x:any)=><div key={x.id} style={{display:"grid",gridTemplateColumns:"1fr auto",gap:8,padding:"8px 0",borderBottom:"1px solid rgba(255,255,255,.06)"}}><span>{x.posted_date} · {x.description} · {usd(x.amount_cents)} · {x.direction}</span>{x.status!=="MATCHED"&&<button onClick={()=>send({action:"bank-match",brandId:brand,id:x.id})}>Ignore</button>}</div>)}</div>}
 
@@ -42,7 +42,7 @@ export default function ExpenseIntelligenceCenter({data}:{data:any}){
    {error&&<p>{error}</p>}<button className="newAction" type="submit">Save</button>
   </form>
 
-  {(budgets.length>0||rules.length>0)&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:12,marginTop:16}}>
+  {(budgets.length>0||rules.length>0)&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:12,marginTop:16}}>
    <div><h3>Budgets</h3>{budgets.map((x:any)=><p key={x.id}>{x.category} · {usd(x.budget_cents)} · warn {x.warning_pct}%{x.hard_stop_pct?" · escalate "+x.hard_stop_pct+"%":""}</p>)}</div>
    <div><h3>Approval rules</h3>{rules.map((x:any)=><p key={x.id}>{x.category||"All spend"} over {usd(x.threshold_cents)} → {x.approver_name||"assigned approver"}</p>)}</div>
   </div>}
