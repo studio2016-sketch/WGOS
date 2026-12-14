@@ -1,6 +1,12 @@
 # R101–R110 development candidate
 
-This branch integrates selected modules from draft #63 (c282b51) with main at 91e070a. The [earlier ledger](R101-R110.md) is historical. Keep the candidate disabled until independent review and acceptance. No production certification is recorded.
+This branch integrates selected modules from draft #63 (c282b51) with main at 91e070a. The [earlier ledger](R101-R110.md) is historical. The web release was merged in #73 at bdb7168. Production migration 052 and owner-only access for six commercial businesses were approved and activated on 2026-12-14. Hosted previews remain on hold.
+
+## Acceptance record
+
+The temporary Neon migration branch and production schema checks passed. Read-only database checks returned all six scoped reports with balanced invoice coverage counts. Signed-out requests to the report API returned 403. Production sign-in and identity checks succeeded, but a successful owner report API request has yet to be verified. A page request alone can represent prefetching.
+
+For the owner walkthrough, start at /enterprise. If sign-in is required, the fixed return destination sends an authenticated owner back to the briefing. Confirm the six approved options, switch businesses, ask a pipeline question and check for the three internal review controls without creating a review. Verify that switching businesses clears the conversation. Record the result without including account or financial data. The synthetic browser suite covers this flow separately.
 
 | Revision | Implementation | Remaining evidence |
 | --- | --- | --- |
@@ -37,7 +43,7 @@ npx playwright install chromium
 npm run acceptance:enterprise
 ```
 
-Alternatively set CHROMIUM_PATH to an installed Chromium executable. The acceptance runner uses ports 3491, 3492 and 3493. The portfolio test submits the actual login form against synthetic Auth, skips the unrelated admin landing page and opens six business reports in a second tab. For the Linux Swift 6.1 client check, start node tests/enterprise/local-server.cjs on its default port in a separate terminal.
+Alternatively set CHROMIUM_PATH to an installed Chromium executable. The acceptance runner uses ports 3491, 3492 and 3493. The portfolio test submits the actual login form against synthetic Auth, checks that the owner returns to the requested briefing and opens six business reports in a second tab. For the Linux Swift 6.1 client check, start node tests/enterprise/local-server.cjs on its default port in a separate terminal.
 
 ```sh
 swiftc -frontend -parse ios/WGOS/*.swift

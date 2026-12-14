@@ -4,14 +4,27 @@ const assert = require("node:assert/strict");
 // Next.js uses localhost for the login origin in the local production build.
 const origin = "http://localhost:" + (process.argv[2] || 3493);
 
+async function checkDefaultLanding(browser, user, path) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(12000);
+  // Both the owner and the fixture's brand manager normally land on Admin.
+  // Intercept only that page because its unrelated tables are outside this fixture.
+  await page.route(origin + "/admin**", route => route.fulfill({
+    contentType: "text/html", body: "<main>Admin landing</main>"
+  }));
+  await page.goto(origin + path);
+  await page.getByLabel("Email", { exact: true }).fill(user + "@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("fixture-demo");
+  const landing = page.waitForRequest(req => new URL(req.url()).pathname === "/admin");
+  await page.getByRole("button", { name: /Sign In/ }).click();
+  await landing;
+  await page.close();
+}
+
 async function checkPortfolio(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   context.setDefaultTimeout(12000);
   const login = await context.newPage();
-  // The fixture models enterprise reporting only. Skip the unrelated admin landing page.
-  await login.route(origin + "/admin**", route => route.fulfill({
-    contentType: "text/html", body: "<main>Fixture landing page</main>"
-  }));
   await login.goto(origin + "/enterprise");
   assert.equal(new URL(login.url()).pathname, "/login");
   await login.getByLabel("Email", { exact: true }).fill("owner@example.test");
@@ -19,8 +32,8 @@ async function checkPortfolio(browser, width) {
   const response = login.waitForResponse(origin + "/api/auth/sign-in/email");
   await login.getByRole("button", { name: /Sign In/ }).click();
   assert.equal((await response).status(), 200);
-  const identity = await login.request.get(origin + "/api/me");
-  assert.equal((await identity.json()).user.role, "OWNER");
+  await login.waitForURL(origin + "/enterprise");
+  await login.getByText("Payment comparison", { exact: true }).waitFor();
 
   const page = await context.newPage();
   await page.goto(origin + "/enterprise");
@@ -51,6 +64,10 @@ async function checkPortfolio(browser, width) {
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
+    await checkDefaultLanding(browser, "owner", "/login");
+    await checkDefaultLanding(browser, "owner", "/login?from=https%3A%2F%2Fexample.test");
+    await checkDefaultLanding(browser, "member", "/enterprise");
+    console.log("PASS: ordinary login, unknown destination and non-owner routing");
     for (const width of [390, 1280]) await checkPortfolio(browser, width);
   } finally {
     await browser.close();
