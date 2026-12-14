@@ -375,8 +375,6 @@ body:has(.admin){background-image:none!important}
 
 /* Overview charts and workspace shortcuts use the same palette as the rest of WGOS. */
 .admin .overviewCharts {
- --chart-sage:#527951;--chart-teal:#317b72;--chart-blue:#4c7199;
- --chart-violet:#765581;--chart-amber:#9d6428;
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin:20px 0;
 }
 .admin .overviewChart {
@@ -633,3 +631,17 @@ body:has(.admin){background-image:none!important}
 .admin.communicationsPage .conversationHead h2 {
  font-size:clamp(23px,2.5vw,31px)!important;
 }
+
+/* Reuse the Overview chart palette for compact counts in other workflows. */
+.admin .overviewChart {
+ --chart-sage:#527951;--chart-teal:#317b72;--chart-blue:#4c7199;
+ --chart-violet:#765581;--chart-amber:#9d6428;
+}
+.admin .countBarPanel {margin-bottom:14px}
+.admin .countBarPanel h2 {margin:0 0 4px}
+.admin .countBarNote {margin:4px 0 8px;font-size:13px;line-height:1.45}
+.admin .countBarRows li {padding:7px 0;display:grid;gap:4px}
+.admin .calendarCountBars {padding:10px 12px;background:var(--panel2)}
+
+.admin .equipmentWorkspace .equipmentPulse.overviewChart {background:transparent;border:0;padding:0}
+.admin .equipmentWorkspace .equipmentPulse .overviewChartTrack {margin-top:6px}
