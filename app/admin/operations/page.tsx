@@ -1,3 +1,4 @@
+import CountBars from "../CountBars";
 import Link from "next/link";
 import {getOperationsBoard,getOperationsReferenceData,listOperationsProjects} from "../../../lib/operations-board";
 import NewProjectForm from "./NewProjectForm";
@@ -54,7 +55,6 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
  const doneTasks=projects.reduce((n:number,p:any)=>n+Number(p.done_count||0),0);
  const blockedTasks=projects.reduce((n:number,p:any)=>n+Number(p.blocked_count||0),0);
  const overdueTasks=projects.reduce((n:number,p:any)=>n+Number(p.overdue_count||0),0);
- const portfolioProgress=totalTasks?Math.round(doneTasks/totalTasks*100):0;
  const deliveryDecisions=projects.filter((p:any)=>Number(p.blocked_count||0)>0||Number(p.overdue_count||0)>0).sort((a:any,b:any)=>(Number(b.blocked_count||0)+Number(b.overdue_count||0))-(Number(a.blocked_count||0)+Number(a.overdue_count||0)));
  let board:any=selectedId?await safeLoad(getOperationsBoard(String(selectedId),access.identity.auth_user_id,access.isGlobal),null):null;
  if(!board&&projects.length&&selectedId!==projects[0].id){
@@ -65,11 +65,20 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
  return <main className="admin">
   <AdminNav active="work" brands={brands} brand={selectedBrand}/>
   <header className="adminHead commandHero">
-   <div><p className="eyebrow">WGOS · OPERATIONS</p><h1>Delivery Command</h1><p>Projects, deliverables, dependencies, ownership, approvals and deadlines in one native workspace.</p><div className="heroSignals"><span>● {projects.length} PROJECTS</span><span>◈ {blockedTasks} BLOCKED</span><span>↗ {portfolioProgress}% COMPLETE</span></div></div>
+   <div><p className="eyebrow">WGOS · OPERATIONS</p><h1>Delivery Command</h1><p>Projects, deliverables, dependencies, ownership, approvals and deadlines in one native workspace.</p></div>
    <div className="adminActions" id="new-project"><Link href={selectedBrand?"/admin?brand="+encodeURIComponent(selectedBrand):"/admin"}>Commercial Command →</Link><NewProjectForm key={selectedBrand} selectedBrand={selectedBrand} brands={brands} users={users}/></div>
   </header>
 
-  <section className="opsPulse"><article><small>ACTIVE PROJECTS</small><strong>{projects.length}</strong><span>current portfolio</span></article><article><small>PORTFOLIO PROGRESS</small><strong>{portfolioProgress}%</strong><span>{doneTasks} of {totalTasks} tasks complete</span></article><article><small>BLOCKED</small><strong>{blockedTasks}</strong><span>{blockedTasks?"needs intervention":"clear"}</span></article><article><small>OVERDUE</small><strong>{overdueTasks}</strong><span>{overdueTasks?"needs movement":"on schedule"}</span></article></section>
+  <section className="adminPanel overviewChart countBarPanel" aria-labelledby="delivery-counts">
+   <h2 id="delivery-counts">Delivery progress</h2>
+   <p className="countBarNote">{projects.length} {projects.length===1?"project":"projects"} · {totalTasks} {totalTasks===1?"task":"tasks"}</p>
+   {totalTasks===0?<p>No tasks in this view.</p>:<CountBars label="Project task counts" total={totalTasks} rows={[
+    {label:"Complete",value:doneTasks,tone:"sage"},
+    {label:"Blocked",value:blockedTasks,tone:"amber"},
+    {label:"Overdue",value:overdueTasks,tone:"violet"}
+   ]}/>}
+   {blockedTasks>0&&overdueTasks>0&&<p className="countBarNote">A blocked task can also be overdue.</p>}
+  </section>
 
   <section className="adminPanel deliveryDecisionQueue"><div className="attentionIntro"><p className="eyebrow">DELIVERY AUTOPILOT · EXCEPTIONS</p><h2>{deliveryDecisions.length?deliveryDecisions.length+" project"+(deliveryDecisions.length===1?"":"s")+" need intervention":"Delivery is operating cleanly"}</h2><p>{deliveryDecisions.length?"WGOS is suppressing routine delivery noise and surfacing the projects with blocked or overdue work.":"No blocked or overdue project work is currently competing for executive attention."}</p></div><div className="deliveryDecisionList">{deliveryDecisions.slice(0,5).map((p:any)=><Link key={"decision-"+p.id} href={"/admin/operations?project="+encodeURIComponent(p.id)+(selectedBrand?"&brand="+encodeURIComponent(selectedBrand):"")} className="deliveryDecisionItem"><span>{p.brand_name}</span><strong>{p.title}</strong><small>{Number(p.blocked_count||0)} blocked · {Number(p.overdue_count||0)} overdue</small><b>Resolve →</b></Link>)}</div></section>
 
