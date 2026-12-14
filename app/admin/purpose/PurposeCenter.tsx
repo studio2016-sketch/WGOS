@@ -56,7 +56,7 @@ export default function PurposeCenter({ data, initialBrand = "" }: { data: any; 
         )}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, marginTop: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: 10, marginTop: 16 }}>
         <article><small>PURPOSE STATUS</small><strong style={{ display: "block", fontSize: "1.35rem" }}>{profile.status || "DRAFT"}</strong><span>version {profile.version || 1}</span></article>
         <article><small>ACTIVE PRIORITIES</small><strong style={{ display: "block", fontSize: "1.35rem" }}>{priorities.filter((x: any) => x.status === "ACTIVE").length}</strong></article>
         <article><small>ALIGNED DECISIONS</small><strong style={{ display: "block", fontSize: "1.35rem" }}>{alignedCount}</strong></article>
@@ -82,7 +82,7 @@ export default function PurposeCenter({ data, initialBrand = "" }: { data: any; 
         <textarea name="definitionOfExcellence" defaultValue={profile.definition_of_excellence || ""} placeholder="What does excellence mean here?" />
         <input name="northStarMetric" defaultValue={profile.north_star_metric || ""} placeholder="North-star metric" />
         <input name="planningHorizon" defaultValue={profile.planning_horizon || ""} placeholder="Planning horizon, e.g. 3 years" />
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,170px),1fr))", gap: 8 }}>
           <label>Minimum alignment score<input name="minimumAlignmentScore" type="number" min="0" max="100" defaultValue={profile.minimum_alignment_score ?? 65} /></label>
           <label>Override threshold<input name="overrideBelowScore" type="number" min="0" max="100" defaultValue={profile.override_below_score ?? 45} /></label>
           <label>Status<select name="status" defaultValue={profile.status || "DRAFT"}><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select></label>
@@ -133,13 +133,13 @@ export default function PurposeCenter({ data, initialBrand = "" }: { data: any; 
       }} style={{ display: "grid", gap: 8 }}>
         <input name="title" required placeholder="Strategic priority" />
         <textarea name="description" placeholder="Why this matters" />
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: 8 }}>
           <input name="weight" type="number" min="1" max="100" defaultValue="10" placeholder="Weight" />
           <input name="priority" type="number" defaultValue="100" placeholder="Order" />
           <select name="status"><option>ACTIVE</option><option>PLANNED</option><option>PAUSED</option></select>
         </div>
         <input name="successMetric" placeholder="Success metric" />
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: 8 }}>
           <input name="targetValue" inputMode="decimal" placeholder="Target value" />
           <input name="currentValue" inputMode="decimal" placeholder="Current value" />
           <input name="targetDate" type="date" />
@@ -169,7 +169,7 @@ export default function PurposeCenter({ data, initialBrand = "" }: { data: any; 
         <input name="criterionKey" required placeholder="criterion_key" />
         <input name="title" required placeholder="Criterion title" />
         <textarea name="description" placeholder="How should this be judged?" />
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,150px),1fr))", gap: 8 }}>
           <input name="weight" type="number" min="1" max="100" defaultValue="10" />
           <input name="minimumScore" type="number" min="0" max="100" defaultValue="0" />
           <input name="priority" type="number" defaultValue="100" />
