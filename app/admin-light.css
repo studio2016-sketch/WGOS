@@ -609,3 +609,27 @@ body:has(.admin){background-image:none!important}
  }
  .admin .efficientHome .efficientActionGrid>a>i {position:absolute;right:10px;top:13px}
 }
+
+/* Display headings carry more weight while control and body text keep their rhythm. */
+.admin :is(.ownerWelcome h1,.communicationsHeading h1),
+.admin.calendarPage .adminHead h1 {
+ font-weight:700!important;
+ letter-spacing:-.04em!important;
+ line-height:1.08!important;
+ color:#192e23!important;
+}
+.admin.communicationsPage .communicationsHeading h1,
+.admin.calendarPage .adminHead h1 {
+ font-size:clamp(34px,4vw,52px)!important;
+ overflow-wrap:anywhere;
+}
+.admin.communicationsPage :is(.conversationHead,.conversationListHead) h2,
+.admin.calendarPage .calendarTitle h2,
+.admin .efficientHome :is(.efficientSectionHead,.overviewChartHead) h2 {
+ font-weight:700!important;
+ letter-spacing:-.026em!important;
+ color:#21382b!important;
+}
+.admin.communicationsPage .conversationHead h2 {
+ font-size:clamp(23px,2.5vw,31px)!important;
+}
