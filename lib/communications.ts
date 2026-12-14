@@ -5,10 +5,44 @@ import {sendGoogleEmail,getGoogleGmailThread,googleManagementConfigured} from ".
 const channels=new Set(["EMAIL","SMS","PHONE","PORTAL","OTHER"]);
 const directions=new Set(["INBOUND","OUTBOUND"]);
 
-export async function listCommunicationThreads(brandId?:string,trash=false){
+export async function listCommunicationThreads(brandId?:string,trash=false,allowedBrandIds?:string[]){
  const sql=db();
- if(brandId)return sql`SELECT t.*,b.name brand_name,o.name organization_name,c.email contact_email,trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,x.sender_name,x.reply_to_email,m.direction recent_direction,m.body_ref recent_body,m.occurred_at recent_at FROM wgos.communication_threads t JOIN wgos.brands b ON b.id=t.brand_id LEFT JOIN wgos.organizations o ON o.id=t.organization_id LEFT JOIN wgos.contacts c ON c.id=t.contact_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id LEFT JOIN LATERAL(SELECT direction,body_ref,occurred_at FROM wgos.communication_messages x WHERE x.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1)m ON true WHERE t.brand_id=${brandId} AND (t.status='DELETED')=${trash} ORDER BY t.updated_at DESC`;
- return sql`SELECT t.*,b.name brand_name,o.name organization_name,c.email contact_email,trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,x.sender_name,x.reply_to_email,m.direction recent_direction,m.body_ref recent_body,m.occurred_at recent_at FROM wgos.communication_threads t JOIN wgos.brands b ON b.id=t.brand_id LEFT JOIN wgos.organizations o ON o.id=t.organization_id LEFT JOIN wgos.contacts c ON c.id=t.contact_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id LEFT JOIN LATERAL(SELECT direction,body_ref,occurred_at FROM wgos.communication_messages cm WHERE cm.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1)m ON true WHERE (t.status='DELETED')=${trash} ORDER BY t.updated_at DESC`;
+ return sql`
+  SELECT t.*, b.name brand_name, o.name organization_name,
+   c.email contact_email, trim(concat_ws(' ',c.first_name,c.last_name)) contact_name,
+   c.phone contact_phone, i.contact_name inquiry_name, i.contact_email inquiry_email,
+   i.phone inquiry_phone, i.event_date inquiry_event_date,
+   i.accommodations inquiry_accommodations, i.budget inquiry_budget,
+   x.sender_name, x.reply_to_email,
+   m.direction recent_direction, m.body_ref recent_body, m.occurred_at recent_at
+  FROM wgos.communication_threads t
+  JOIN wgos.brands b ON b.id=t.brand_id
+  LEFT JOIN wgos.organizations o ON o.id=t.organization_id
+  LEFT JOIN wgos.contacts c ON c.id=t.contact_id
+  LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=t.brand_id
+  LEFT JOIN LATERAL (
+   SELECT direction,body_ref,occurred_at FROM wgos.communication_messages cm
+   WHERE cm.thread_id=t.id ORDER BY occurred_at DESC LIMIT 1
+  ) m ON true
+  LEFT JOIN LATERAL (
+   SELECT p.contact_name,p.contact_email,
+    CASE WHEN jsonb_typeof(p.discovery->'phone')='string' THEN p.discovery->>'phone' END phone,
+    p.target_date::text event_date,
+    CASE WHEN jsonb_typeof(p.discovery->'accommodations')='string' THEN p.discovery->>'accommodations' END accommodations,
+    CASE WHEN jsonb_typeof(p.discovery->'budget')='string' THEN p.discovery->>'budget' END budget
+   FROM wgos.communication_messages cm
+   JOIN wgos.opportunities p ON p.id=CASE
+    WHEN cm.metadata->>'opportunityId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    THEN (cm.metadata->>'opportunityId')::uuid END
+   WHERE cm.thread_id=t.id AND cm.direction='INBOUND' AND cm.metadata->>'source'='PUBLIC_WEB_INQUIRY'
+     AND p.brand_id=t.brand_id AND p.source='PUBLIC_WEB_INQUIRY'
+   ORDER BY cm.occurred_at,cm.id LIMIT 1
+  ) i ON true
+  WHERE (t.status='DELETED')=${trash}
+    AND (${brandId??null}::text IS NULL OR t.brand_id=${brandId??null})
+    AND (${allowedBrandIds??null}::text[] IS NULL OR t.brand_id=ANY(${allowedBrandIds??null}::text[]))
+  ORDER BY t.updated_at DESC
+ `;
 }
 
 // A deleted conversation remains recoverable; its messages and linked business records stay intact.
