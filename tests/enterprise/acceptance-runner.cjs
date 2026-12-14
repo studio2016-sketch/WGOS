@@ -3,7 +3,7 @@ const { once } = require("node:events");
 const { setTimeout: delay } = require("node:timers/promises");
 
 async function run(suite, port) {
-  const server = spawn(process.execPath, ["tests/enterprise/local-server.cjs", port], { stdio: "inherit" });
+  const server = spawn(process.execPath, ["tests/enterprise/local-server.cjs", port, suite], { stdio: "inherit" });
   const stopped = once(server, "exit");
   try {
     for (let i = 0; i < 100; i++) {
@@ -25,7 +25,7 @@ async function run(suite, port) {
     await stopped;
   }
 }
-run("http", "3491").then(() => run("browser", "3492")).catch(error => {
+run("http", "3491").then(() => run("browser", "3492")).then(() => run("portfolio", "3493")).catch(error => {
   console.error(error);
   process.exitCode = 1;
 });

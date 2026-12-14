@@ -37,7 +37,7 @@ npx playwright install chromium
 npm run acceptance:enterprise
 ```
 
-Alternatively set CHROMIUM_PATH to an installed Chromium executable. The acceptance runner uses ports 3491 and 3492. For the Linux Swift 6.1 client check, start node tests/enterprise/local-server.cjs on its default port in a separate terminal.
+Alternatively set CHROMIUM_PATH to an installed Chromium executable. The acceptance runner uses ports 3491, 3492 and 3493. The portfolio test submits the actual login form against synthetic Auth, skips the unrelated admin landing page and opens six business reports in a second tab. For the Linux Swift 6.1 client check, start node tests/enterprise/local-server.cjs on its default port in a separate terminal.
 
 ```sh
 swiftc -frontend -parse ios/WGOS/*.swift
