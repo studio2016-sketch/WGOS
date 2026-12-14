@@ -3,6 +3,7 @@ import Link from "next/link";
 import {studioPursuitBrand,contractPursuitHref,festivalBrand,festivalHref} from "../../lib/workspace-links";
 import WorkspaceIcon from "./WorkspaceIcon";
 import styles from "./jermaine-brand.module.css";
+import OverviewCharts,{pipelineHref} from "./OverviewCharts";
 
 type OwnerDashboardProps = {
   identity:any;
@@ -15,6 +16,8 @@ type OwnerDashboardProps = {
   notifications:any[];
   decisionSignals:any[];
   selectedBrand?:string;
+  pipelineAvailable:boolean;
+  deliveryAvailable:boolean;
 };
 
 function money(value:number){
@@ -25,7 +28,7 @@ function q(selectedBrand?:string){
 }
 
 export default function OwnerDashboard({
-  identity,brands,opportunities,proposals,projects,agreements,threads,notifications,decisionSignals,selectedBrand
+  identity,brands,opportunities,proposals,projects,agreements,threads,notifications,decisionSignals,selectedBrand,pipelineAvailable,deliveryAvailable
 }:OwnerDashboardProps){
   if(selectedBrand) threads=threads.filter(t=>t.brand_id===selectedBrand);
   const hour=Number(new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Chicago"}).format());
@@ -134,9 +137,8 @@ export default function OwnerDashboard({
       </div>
       <Link href={"/admin"+query+"#commercial-forms"} className="newAction">＋ New lead</Link>
     </div>
-    <ExecutiveBriefing brands={brands} selectedBrand={selectedBrand} role={identity.role}/>
     <div className="efficientMetrics" aria-label="Current business records">
-      <Link href={"/admin"+query+"#commercial"}><small>OPEN PIPELINE · ESTIMATE</small><strong>{money(pipelineValue)}</strong><span>{openOpportunities.length} opportunit{openOpportunities.length===1?"y":"ies"}{unvalued?" · "+unvalued+" without a value":""}</span></Link>
+      <Link href={pipelineHref(selectedBrand)}><small>OPEN PIPELINE · ESTIMATE</small><strong>{money(pipelineValue)}</strong><span>{openOpportunities.length} opportunit{openOpportunities.length===1?"y":"ies"}{unvalued?" · "+unvalued+" without a value":""}</span></Link>
       <Link href={"/admin/operations"+query}><small>ACTIVE DELIVERY</small><strong>{activeProjects.length}</strong><span>{blockedProjects.length} blocked projects</span></Link>
       <Link href={"/admin/communications"+query}><small>CLIENT FOLLOW-UP</small><strong>{waitingThreads.length}</strong><span>conversations with latest reply inbound</span></Link>
       <Link href={"/admin"+query+"#commercial-lifecycle"}><small>PROPOSAL REVIEW</small><strong>{ownerReviewProposals.length}</strong><span>{clientProposals.length} proposal{clientProposals.length===1?"":"s"} with clients</span></Link>
@@ -145,7 +147,10 @@ export default function OwnerDashboard({
       <div className="efficientAttentionList">{attention.map((a:any,i:number)=><Link key={i} href={a.href}><span className={"attentionBadge "+a.tone}>{a.eyebrow}</span><span><strong>{a.title}</strong><small>{a.detail}</small></span><b aria-hidden="true">→</b></Link>)}</div>
       {totalAttention>attention.length&&<p className="efficientNote">Showing {attention.length} priorit{attention.length===1?"y":"ies"}. Use the counts above to review each queue.</p>}
     </article>
-    <article id="start-here" className="efficientActions"><div className="efficientSectionHead"><div><p className="eyebrow">YOUR WORKSPACES</p><h2>What do you need to do?</h2></div><span>Every action keeps your selected business in view.</span></div><div className="efficientActionGrid">{shortcuts.map(a=><Link key={a.label} href={a.href}><b aria-hidden="true"><WorkspaceIcon name={a.label==="Contract Pursuit"?"pursuits":a.label.includes("calendar")?"calendar":a.label.includes("client")?"messages":a.label.includes("proposal")?"contracts":a.label.includes("People")?"people":a.label.includes("Money")?"money":a.label.includes("Marketing")?"marketing":a.label.includes("Inventory")?"inventory":a.label.includes("Equipment")?"resources":a.label.includes("Contract")?"contracts":a.label.includes("lead")?"clients":a.label.includes("TradeOS")||a.label.includes("search")?"arrow":"work"}/></b><span><strong>{a.label}</strong><small>{a.detail}</small></span><i aria-hidden="true"><WorkspaceIcon name="arrow" size={16}/></i></Link>)}</div></article>
+    <OverviewCharts opportunities={openOpportunities} projects={activeProjects} brands={brands} selectedBrand={selectedBrand}
+     pipelineAvailable={pipelineAvailable} deliveryAvailable={deliveryAvailable}/>
+    <ExecutiveBriefing brands={brands} selectedBrand={selectedBrand} role={identity.role}/>
+    <article id="start-here" className="efficientActions"><div className="efficientSectionHead"><h2>Workspaces</h2></div><div className="efficientActionGrid">{shortcuts.map(a=><Link key={a.label} href={a.href} data-workspace={a.icon}><b aria-hidden="true"><WorkspaceIcon name={a.label==="Contract Pursuit"?"pursuits":a.label.includes("calendar")?"calendar":a.label.includes("client")?"messages":a.label.includes("proposal")?"contracts":a.label.includes("People")?"people":a.label.includes("Money")?"money":a.label.includes("Marketing")?"marketing":a.label.includes("Inventory")?"inventory":a.label.includes("Equipment")?"resources":a.label.includes("Contract")?"contracts":a.label.includes("lead")?"clients":a.label.includes("TradeOS")||a.label.includes("search")?"arrow":"work"}/></b><span><strong>{a.label}</strong><small>{a.detail}</small></span><i aria-hidden="true"><WorkspaceIcon name="arrow" size={16}/></i></Link>)}</div></article>
     <p className="efficientNote">Pipeline is estimated opportunity value. Review actual payments and expenses in <Link href={"/admin/operations"+query+"#finance"}>Money</Link>.</p>
   </section>;
 }

@@ -372,3 +372,79 @@ body:has(.admin){background-image:none!important}
 .admin .relationshipWorkspace .recordCard :is(.relationshipBrief,.relationshipHealth,.nextBest,.timelineEvent) :is(p,span,em,time) {
  color:var(--muted)!important;
 }
+
+/* Overview charts and workspace shortcuts use the same palette as the rest of WGOS. */
+.admin .overviewCharts {
+ --chart-sage:#527951;--chart-teal:#317b72;--chart-blue:#4c7199;
+ --chart-violet:#765581;--chart-amber:#9d6428;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin:20px 0;
+}
+.admin .overviewChart {
+ min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,24px);
+}
+.admin .overviewChartHead {
+ display:flex;align-items:flex-start;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-bottom:10px;
+}
+.admin .overviewChartHead h2 {font-size:clamp(21px,2.3vw,26px)!important;margin:0}
+.admin .overviewChartHead p {margin:3px 0 0;line-height:1.4;font-size:14px}
+.admin :is(.overviewChartHead,.overviewStageFilter) a {
+ display:inline-flex;align-items:center;gap:5px;min-height:44px;
+ font-size:13px;font-weight:600;color:#315e43;text-decoration:underline;text-underline-offset:3px;
+}
+.admin .overviewChartRows,.admin .overviewChartLegend {list-style:none;margin:0;padding:0}
+.admin .overviewChartRows li+li {border-top:1px solid var(--line)}
+.admin .overviewChartRows a {
+ display:grid;gap:5px;min-height:44px;padding:8px 7px;outline-offset:1px;border-radius:6px;
+}
+.admin .overviewChartRows a:hover {background:var(--panel2)}
+.admin .overviewChartRows :is(a,summary):focus-visible,.admin .overviewChartExtra summary:focus-visible {
+ outline:2px solid #356747;outline-offset:2px;
+}
+.admin .overviewChartRowHead {
+ display:flex;justify-content:space-between;align-items:start;gap:12px;
+ font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;
+}
+.admin .overviewChartRowHead strong {font-variant-numeric:tabular-nums}
+.admin .overviewChartTrack {display:flex;height:8px;background:#edf1e7;border-radius:5px;overflow:hidden}
+.admin .overviewChartTrack>span {flex:0 0 auto}
+.admin .overviewChart [data-tone="sage"] {background:var(--chart-sage)}
+.admin .overviewChart [data-tone="teal"] {background:var(--chart-teal)}
+.admin .overviewChart [data-tone="blue"] {background:var(--chart-blue)}
+.admin .overviewChart [data-tone="violet"] {background:var(--chart-violet)}
+.admin .overviewChart [data-tone="amber"] {background:var(--chart-amber)}
+.admin .overviewChartLegend {display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 5px;padding:0 7px}
+.admin .overviewChartLegend li {display:flex;align-items:center;gap:5px;font-size:12px}
+.admin .overviewChartLegend span {width:9px;height:9px;border-radius:2px}
+.admin .overviewChartExtra summary {min-height:44px;padding:10px 7px;font-size:14px;color:#315e43;cursor:pointer}
+.admin .overviewStageFilter {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;
+ background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-top:12px;
+}
+.admin .overviewStageFilter span {display:flex;gap:8px;flex-wrap:wrap}
+.admin .commandColumns #commercial {min-width:0;scroll-margin-top:140px}
+.admin .intelligenceDeck {grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin .intelligenceDeck .aiCard {grid-column:auto}
+.admin .efficientHome .efficientActionGrid {gap:10px}
+.admin .efficientHome .efficientActionGrid>a {
+ min-height:76px!important;border:1px solid var(--line)!important;border-radius:9px!important;
+ background:var(--panel)!important;padding:12px!important;gap:10px;
+}
+.admin .efficientHome .efficientActionGrid>a:hover {background:var(--panel2)!important;border-color:#a9bc94!important}
+.admin .efficientHome .efficientActionGrid>a>b {
+ --shortcut-fill:#e9efdf;--shortcut-text:#40633c;
+ background:var(--shortcut-fill)!important;color:var(--shortcut-text)!important;border-color:transparent;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="✉"],[data-workspace="◷"],[data-workspace="♧"])>b {
+ --shortcut-fill:#e6eef6;--shortcut-text:#355b82;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="◇"],[data-workspace="▧"],[data-workspace="showprep"])>b {
+ --shortcut-fill:#efe8f2;--shortcut-text:#694577;
+}
+.admin .efficientHome .efficientActionGrid>a:is([data-workspace="▤"],[data-workspace="◎"],[data-workspace="▦"])>b {
+ --shortcut-fill:#f4ecdc;--shortcut-text:#80521f;
+}
+@media(max-width:1050px) { .admin .overviewCharts {grid-template-columns:minmax(0,1fr)} }
+@media(max-width:650px) {
+ .admin .intelligenceDeck {grid-template-columns:minmax(0,1fr)}
+ .admin .overviewCharts {gap:12px}
+}
