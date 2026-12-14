@@ -84,11 +84,11 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
    <strong>Operating rule:</strong> routine work moves here. Executive attention is reserved for approvals, exceptions, blocked dependencies and consequential decisions.
   </section>
 
-  <section className="projectShowcase"><div className="workspaceTitle"><div><p className="eyebrow">ACTIVE DELIVERY</p><h2>Project Portfolio</h2><p className="muted">Visual health across current work. Open a project below for full delivery control.</p></div></div><div className="projectGallery">{projects.slice(0,6).map((p:any)=>{const total=Number(p.task_count||0),done=Number(p.done_count||0),progress=total?Math.round(done/total*100):0,risk=Number(p.blocked_count||0)+Number(p.overdue_count||0);return <Link key={"gallery-"+p.id} href={"/admin/operations?project="+encodeURIComponent(p.id)+(selectedBrand?"&brand="+encodeURIComponent(selectedBrand):"")} className={"projectVisual "+(String(p.id)===String(selectedId)?"active":"")}><div className="projectGlow"/><div className="projectVisualTop"><span>{p.brand_name}</span><em>{p.status}</em></div><div className="projectVisualBody"><small>{risk?risk+" ATTENTION":"ON TRACK"}</small><h3>{p.title}</h3><p>{total} tasks · {done} complete</p></div><div className="projectProgress"><i style={{width:progress+"%"}}/><span>{progress}%</span></div></Link>})}</div></section><div className="operationsLayout">
-   <aside className="adminPanel projectRail">
+  {projects.length>0&&<section className="projectShowcase"><div className="workspaceTitle"><div><p className="eyebrow">ACTIVE DELIVERY</p><h2>Project Portfolio</h2><p className="muted">Visual health across current work. Open a project below for full delivery control.</p></div></div><div className="projectGallery">{projects.slice(0,6).map((p:any)=>{const total=Number(p.task_count||0),done=Number(p.done_count||0),progress=total?Math.round(done/total*100):0,risk=Number(p.blocked_count||0)+Number(p.overdue_count||0);return <Link key={"gallery-"+p.id} href={"/admin/operations?project="+encodeURIComponent(p.id)+(selectedBrand?"&brand="+encodeURIComponent(selectedBrand):"")} className={"projectVisual "+(String(p.id)===String(selectedId)?"active":"")}><div className="projectGlow"/><div className="projectVisualTop"><span>{p.brand_name}</span><em>{p.status}</em></div><div className="projectVisualBody"><small>{risk?risk+" ATTENTION":"ON TRACK"}</small><h3>{p.title}</h3><p>{total} tasks · {done} complete</p></div><div className="projectProgress"><i style={{width:progress+"%"}}/><span>{progress}%</span></div></Link>})}</div></section>}
+  <div className="operationsLayout">
+   {projects.length>0&&<aside className="adminPanel projectRail">
     <p className="eyebrow">PROJECTS</p>
     <div style={{display:"grid",gap:8}}>
-     {projects.length===0&&<p className="muted">No projects yet. Create the first internal or client project above.</p>}
      {projects.map(p=>{
       const total=Number(p.task_count||0),done=Number(p.done_count||0);
       const progress=total?Math.round(done/total*100):0;
@@ -102,10 +102,10 @@ export default async function OperationsPage({searchParams}:{searchParams:Promis
       </Link>;
      })}
     </div>
-   </aside>
+   </aside>}
 
-   <section className="operationsCanvas">
-    {!board?<div className="adminPanel"><div className="emptyAttention"><h2>Create a project to begin.</h2><p>WGOS projects can be internal initiatives or automatically activated from paid client work.</p></div></div>:
+   <section className={projects.length?"operationsCanvas":"operationsCanvas operationsCanvasEmpty"}>
+    {!board?<div className="adminPanel projectEmpty"><h2>{projects.length?"Project details unavailable":"No projects yet"}</h2>{projects.length?<p>Select a project from the list to open its details.</p>:<><p>Create a project for internal or client work.</p><a href="#new-project">Go to New Project ↑</a></>}</div>:
      <div style={{display:"grid",gap:18}}>
       <OperationsBoardClient initialProject={board.project as any} initialTasks={board.tasks as any[]} dependencies={board.dependencies as any[]} users={board.users as any[]} initialComments={board.comments as any[]} initialTaskId={query.task||""}/>
       <RecurringRules projectId={String(board.project.id)} users={board.users as any[]} initial={board.recurringRules as any[]}/>
