@@ -60,7 +60,7 @@ export default function CommunicationWorkspace({threads,messages,brands,organiza
    <aside className="adminPanel communicationRail" id="conversation-list" aria-labelledby="conversation-list-heading">
     <header className="conversationListHead">
      <h2 id="conversation-list-heading">{trash?"Deleted conversations":"Conversations"}</h2>
-     <p>{threads.length} total{!trash&&waiting.length>0?" · "+waiting.length+" need a reply":""}</p>
+     <p>{threads.length} total{!trash&&waiting.length>0?" · "+waiting.length+" awaiting reply":""}</p>
     </header>
     <div className="threadList">
      {inbox.map(t=><button key={t.id} className={String(t.id)===String(selected?.id)?"threadSelect active":"threadSelect"}
