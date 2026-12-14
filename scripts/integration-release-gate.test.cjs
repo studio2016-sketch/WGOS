@@ -1,0 +1,13 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {assertIntegrationReleaseGate: check} = require('./integration-release-gate.cjs');
+const blocked = /WGOS_INTEGRATION_DEPLOYMENT_BLOCKED/;
+test('offline local build allowed',()=>{check({});check({WGOS_ENVIRONMENT:'local'})});
+test('normal production config remains unchanged',()=>check({VERCEL:'1',VERCEL_ENV:'production',VERCEL_TARGET_ENV:'production'}));
+test('preview blocked regardless of credentials',()=>{for(const env of [{VERCEL_ENV:'preview'},{VERCEL_ENV:'preview',BLOB_READ_WRITE_TOKEN:'secret-fixture'}])assert.throws(()=>check(env),blocked)});
+test('custom staging blocked',()=>assert.throws(()=>check({VERCEL_ENV:'preview',VERCEL_TARGET_ENV:'staging'}),blocked));
+test('conflicting targets blocked',()=>assert.throws(()=>check({VERCEL_ENV:'preview',VERCEL_TARGET_ENV:'production'}),blocked));
+test('unclassified hosted runtime blocked',()=>assert.throws(()=>check({VERCEL:'1'}),blocked));
+test('explicit recovery blocked even with production target',()=>assert.throws(()=>check({VERCEL_ENV:'production',WGOS_ENVIRONMENT:'recovery'}),blocked));
+test('explicit staging blocked outside hosting',()=>assert.throws(()=>check({WGOS_ENVIRONMENT:'staging'}),blocked));
+test('secret values never included in gate error',()=>assert.throws(()=>check({VERCEL_ENV:'preview',DATABASE_URL:'private-fixture'}),e=>blocked.test(e.message)&&!e.message.includes('private-fixture')));
