@@ -28,7 +28,7 @@ export default function CommunicationWorkspace({threads,messages,brands,organiza
   const isEmail=action==="send";
   const body=readMessage();
   if(!body)return;
-  if(isEmail&&!selected.contact_email?.trim()){
+  if(isEmail&&!selected.reply_email?.trim()){
    setComposerError("This conversation needs a contact email before you can send a reply.");
    return;
   }

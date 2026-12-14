@@ -1,11 +1,8 @@
 type InquiryContact = {
  contact_name?:string|null;
- contact_email?:string|null;
+ reply_email?:string|null;
  contact_phone?:string|null;
  organization_name?:string|null;
- inquiry_name?:string|null;
- inquiry_email?:string|null;
- inquiry_phone?:string|null;
  inquiry_event_date?:string|null;
  inquiry_accommodations?:string|null;
  inquiry_budget?:string|null;
@@ -13,9 +10,9 @@ type InquiryContact = {
 
 export default function InquiryContactDetails({thread,compact=false}:{thread:InquiryContact;compact?:boolean}){
  const contact=[
-  ["Name",thread.inquiry_name?.trim()||thread.contact_name?.trim()],
-  ["Email",thread.inquiry_email?.trim()||thread.contact_email?.trim()],
-  ["Phone",thread.inquiry_phone?.trim()||thread.contact_phone?.trim()],
+  ["Name",thread.contact_name?.trim()],
+  ["Email",thread.reply_email?.trim()],
+  ["Phone",thread.contact_phone?.trim()],
  ];
  const fields=[
   ...contact,

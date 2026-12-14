@@ -5,7 +5,7 @@ import {createHash} from "crypto";
 import {searchAttribution} from "./search-attribution";
 
 const clean=(v:unknown,max=1000)=>String(v??"").trim().slice(0,max);
-const emailOk=(v:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const emailOk=(v:string)=>/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v);
 const dateOk=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 
 const artistBudgets = new Map<string,string[]>([
@@ -20,12 +20,14 @@ export async function submitPublicInquiry(input:{
  title?:string;message?:string;details?:Record<string,unknown>;honeypot?:string;
 }){
  const sql=db();
- const brandId=clean(input.brandId,80),name=clean(input.name,160),email=clean(input.email,240).toLowerCase();
+ const brandId=clean(input.brandId,80),submittedName=clean(input.name,160),email=clean(input.email,240).toLowerCase();
  const phone=clean(input.phone,80),organizationName=clean(input.organizationName,180),message=clean(input.message,6000);
  if(clean(input.honeypot,200))return {received:true,discarded:true};
  if(!brandId)throw new Error("A business is required.");
- const parts=name.split(/\s+/).filter(Boolean);
+ const parts=submittedName.split(/\s+/).filter(Boolean);
  const identity=validateContact(input.firstName??parts[0],input.lastName??parts.slice(1).join(" "),email);
+ if(!emailOk(email))throw new Error("A valid email address is required.");
+ const name=submittedName||clean(`${identity.first} ${identity.last}`,160);
 
  const detailsForHash=input.details&&typeof input.details==="object"?input.details:{};
  const budgets=artistBudgets.get(brandId);
@@ -97,8 +99,8 @@ export async function submitPublicInquiry(input:{
   const key=clean(k,80);if(!key)continue;
   details[key]=typeof v==="string"?clean(v,1200):v;
  }
+ if(phone)details.phone=phone;
  if(budgets){
-  details.phone=phone;
   details.eventDate=rawDetails.eventDate;
   details.accommodations=rawDetails.accommodations;
   details.budget=rawDetails.budget;
@@ -126,7 +128,8 @@ export async function submitPublicInquiry(input:{
  await sql`INSERT INTO wgos.communication_messages(
   thread_id,direction,sender_ref,recipient_refs,body_ref,occurred_at,metadata)
  VALUES(${threadId}::uuid,'INBOUND',${email},${JSON.stringify([brand.public_domain])}::jsonb,
-  ${inquiryBody},now(),jsonb_build_object('source','PUBLIC_WEB_INQUIRY','opportunityId',${opportunityId}::text))`;
+  ${inquiryBody},now(),jsonb_build_object('source','PUBLIC_WEB_INQUIRY','opportunityId',${opportunityId}::text,
+   'inquiryContact',${JSON.stringify({name,email,phone:phone||null})}::jsonb))`;
 
  await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload)
  VALUES(${brandId},'OWNER','IN_APP','NEW_WEB_INQUIRY','PENDING',
