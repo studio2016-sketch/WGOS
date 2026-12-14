@@ -1,0 +1,101 @@
+"use client";
+import {useEffect,useState} from "react";
+import {dollars,labels,type Briefing,type Adapter} from "../../lib/enterprise/briefing";
+import styles from "./workspace.module.css";
+
+async function request(brand:string,body?:object,signal?:AbortSignal){
+ const r=await fetch("/api/enterprise"+(brand?"?brand="+encodeURIComponent(brand):""),{
+  signal,cache:"no-store",method:body?"POST":"GET",
+  ...(body?{headers:{"Content-Type":"application/json","x-wgos-enterprise":"1"},body:JSON.stringify(body)}:{})
+ });
+ if(!r.ok)throw Error(r.status===409?"The evidence or decision changed. Reload before reviewing.":"Report unavailable. Check your session and business access.");
+ return r.json();
+}
+export default function Workspace(){
+ const [brands,setBrands]=useState<{id:string;name:string}[]>([]);
+ const [id,select]=useState("");
+ const [notice,setNotice]=useState("Loading businesses…");
+ useEffect(()=>{
+  const controller=new AbortController();
+  request("",undefined,controller.signal).then(({brands})=>{
+   setBrands(brands);select(brands[0]?.id??"");setNotice(brands.length?"":"No eligible businesses configured.");
+  }).catch(e=>{if(!controller.signal.aborted)setNotice(e.message)});
+  return ()=>controller.abort();
+ },[]);
+ return <main className={styles.root}>
+  <header><div><small>WGOS / OWNER</small><h1>Executive briefing</h1></div>
+  {brands.length>0&&<label>Business <select value={id} onChange={e=>select(e.target.value)}>
+   {brands.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
+  </select></label>}</header>
+  {notice&&<p role="status">{notice}</p>}
+  {id&&<Report key={id} id={id}/>}
+ </main>;
+}
+function Report({id}:{id:string}){
+ const [data,setData]=useState<Briefing>();
+ const [error,setError]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [question,setQuestion]=useState("");
+ const [topic,setTopic]=useState<Adapter>();
+ const [turns,setTurns]=useState<{q:string;a:string}[]>([]);
+ useEffect(()=>{
+  const c=new AbortController();
+  request(id,undefined,c.signal).then(setData).catch(e=>{if(!c.signal.aborted)setError(e.message)});
+  return ()=>c.abort();
+ },[id]);
+ async function act(body:Record<string,string>){
+  setBusy(true);setError("");
+  try{
+   const response=await request(id,body);
+   if(body.action==="ASK"){
+    setTurns(t=>[...t.slice(-4),{q:body.question,a:response.text}]);setTopic(response.topic);setQuestion("");
+   }else setData(await request(id));
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+ if(!data||error)return <section role="status">{error||"Loading report…"} {error&&<button onClick={()=>location.reload()}>Reload</button>}</section>;
+ const {report,grants,reviews,digests}=data;
+ const {counts}=report.operations;
+ const {coverage}=report;
+ return <>
+  <div className={styles.metrics}>{Object.entries(counts).map(([key,n])=>
+   <div key={key}><small>{key.replaceAll("_"," ")}</small><strong>{n}</strong></div>)}</div>
+  <section><small>FINANCIAL EVIDENCE</small><h2>Invoice records</h2>
+   <p>All statuses included. Amounts describe invoice records only. Bank settlement and profit remain unverified.</p>
+   {report.invoices.groups.length?<div className={styles.scroll}><table><thead><tr>
+    {["Currency","Records","Recorded","Due","Evidence"].map(x=><th key={x}>{x}</th>)}
+   </tr></thead><tbody>{report.invoices.groups.map(g=><tr key={g.currency}>
+    <th>{g.currency}</th><td>{g.invoiceRecords}</td><td>{dollars(g.recordedTotalCents)}</td>
+    <td>{dollars(g.recordedDueCents)}</td><td>{g.amountStatus.toLowerCase().replaceAll("_"," ")}</td>
+   </tr>)}</tbody></table></div>:<p>No invoices recorded.</p>}
+   <h3>Payment comparison</h3><p>{coverage.matched} matched · {coverage.different} different · {coverage.unverified} unverified</p>
+   <p>Matches compare invoice reductions with same-currency payments on one signed agreement snapshot. Ambiguous links and refunds need review.</p>
+  </section>
+  <div className={styles.columns}>
+   <section><small>READ ONLY</small><h2>Ask about this business</h2>
+    <p>Ask about invoices, payments, opportunities, projects or approvals. Answers use the latest saved records.</p>
+    <div aria-live="polite">{turns.map((t,i)=><div key={i}><b>{t.q}</b><p>{t.a}</p></div>)}</div>
+    <form onSubmit={e=>{e.preventDefault();void act({action:"ASK",question,previous:topic??""})}}>
+     <input aria-label="Question" maxLength={500} value={question} onChange={e=>setQuestion(e.target.value)} disabled={busy} placeholder="How many payments match?"/>
+     <button disabled={busy||!question.trim()}>Ask</button>
+    </form>
+   </section>
+   <section><small>INTERNAL ONLY</small><h2>Owner reviews</h2>
+    <p>Decisions record your assessment of this snapshot. They never move funds, contact clients or publish changes.</p>
+    {!grants.length&&<p>Review permissions are disabled for this business.</p>}
+    {grants.map(adapter=>{
+     const digest=digests[adapter];
+     const current=reviews.find(r=>r.adapter===adapter&&r.digest===digest);
+     return <div key={adapter} className={styles.review}>
+      <b>{labels[adapter]}</b>
+      {current?.decision?<span>{current.decision==="ACCEPT"?"Accepted":"Rejected"}</span>:
+       (current?["ACCEPT","REJECT"]:["OPEN"]).map(action=>
+        <button key={action} disabled={busy} onClick={()=>act({action,adapter,digest,id:current?.id??""})}>{action==="OPEN"?"Start review":action==="ACCEPT"?"Accept":"Reject"}</button>)}
+     </div>;
+    })}
+    {reviews.length>0&&<details><summary>Review history</summary>{reviews.map(r=><p key={r.id}>
+     {labels[r.adapter]} · {new Date(r.opened_at).toLocaleDateString()} · {r.decision??(r.digest===digests[r.adapter]?"Pending":"Superseded")}
+    </p>)}</details>}
+   </section>
+  </div>
+ </>;
+}

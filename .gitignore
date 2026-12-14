@@ -3,3 +3,6 @@ node_modules/
 .env
 .env.local
 .vercel/
+ios/WGOS/Info.plist
+ios/WGOS.xcodeproj/
+ios/DerivedData/

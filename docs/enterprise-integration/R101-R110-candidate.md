@@ -1,0 +1,54 @@
+# R101–R110 development candidate
+
+This branch integrates selected modules from draft #63 (c282b51) with main at 91e070a. The [earlier ledger](R101-R110.md) is historical. Keep the candidate disabled until independent review and acceptance. No production certification is recorded.
+
+| Revision | Implementation | Remaining evidence |
+| --- | --- | --- |
+| R101 | Next.js App Router, Neon Auth session, existing text brand IDs, governance checks and hosted preview hold | Independent role, dependency and resource isolation review including #43 |
+| R102 | One PostgreSQL report statement checks owner and brand and reads operations and invoices. The people directory scopes memberships in SQL. | Isolated Neon integration with real session expiry and revocation |
+| R103 | Group invoice records by currency and compare eligible USD records through agreements, proposals and payments. Withhold unsupported totals. Ambiguous links and refund activity remain unverified. | Finance review of edge cases and provider sandbox comparison |
+| R104 | GET /api/enterprise lists available brands. A single brand query parameter selects the report. JSON POST requires the x-wgos-enterprise header set to 1. | Verify proxy origin, cookies, CORS and denial cases under real Auth |
+| R105 | /enterprise provides business selection, operational counts, recorded invoice totals, comparison coverage, Q&A and reviews | Owner accessibility and usability sign-off |
+| R106 | OPEN stores an internal evidence snapshot. ACCEPT and REJECT are terminal for that owner, business, adapter and digest. The server regenerates evidence and checks access on write. | Audit migration privileges, retention and concurrency under load |
+| R107 | Per-business grants for finance, operations and pipeline reviews | External execution is outside these grants |
+| R108 | ASK uses local rules for report questions and follow-ups. No model service receives data. | General natural-language AI remains outside this implementation |
+| R109 | iOS 17 SwiftUI app with ephemeral sessions and confirmation for internal decisions | Xcode build, simulator, signed device and authentication acceptance |
+| R110 | Local PostgreSQL, Next.js HTTP, Chromium and Swift client acceptance harnesses | Real-service and production acceptance remain open |
+
+## Access and data boundaries
+
+- The feature is off unless WGOS_ENTERPRISE_ENABLED equals true. An existing active OWNER is required. Missing, inactive and other users are denied. The enterprise lookup never provisions or reactivates an identity.
+- WGOS_EXECUTIVE_COMMERCIAL_BRAND_IDS is a server-managed JSON array of approved commercial IDs. Only include reviewed commercial entities. Exclude private trading, nonprofit and third-party entities. The database additionally requires CONTROLLED and claimed ownership. Unlisted businesses are unavailable. Commercial classification depends on the configured list.
+- Owners can read scoped reports and ask questions. Review history and decisions require separate WGOS_ENTERPRISE_REVIEW_GRANTS, a JSON object mapping approved IDs to arrays of adapter names. Omit grants for read-only access. Reviews are personal to the actor. A decision records the displayed evidence and cannot cause payments, publication, messages or provider changes.
+- Use an exact trusted WGOS_ENTERPRISE_ORIGIN including scheme and any port behind a reverse proxy. Use separate DATABASE_URL and NEON_AUTH_BASE_URL for isolated integration. Apply database/migrations/052-enterprise-review.sql there before granting reviews. Restrict the application role to required reads, inserts and decision updates.
+- Invoice values cover recorded statuses. A match is an internal comparison only. Bank settlement, profit and cash flow cannot be inferred.
+
+## Reproduce locally
+
+Use Node 24 in a credential-free checkout with no environment files. The fixture launcher binds loopback and supplies synthetic identity and SQL providers with fresh PGlite databases. It rejects unexpected fetch destinations.
+
+```sh
+npm ci
+npm run test:enterprise
+node --test --test-isolation=none scripts/integration-release-gate.test.cjs
+npm run build -- --webpack
+npx tsc --noEmit --incremental false
+npx playwright install chromium
+npm run acceptance:enterprise
+```
+
+Alternatively set CHROMIUM_PATH to an installed Chromium executable. The acceptance runner uses ports 3491 and 3492. For the Linux Swift 6.1 client check, start node tests/enterprise/local-server.cjs on its default port in a separate terminal.
+
+```sh
+swiftc -frontend -parse ios/WGOS/*.swift
+swiftc ios/WGOS/Client.swift ios/Acceptance.swift -o /tmp/wgos-native
+/tmp/wgos-native
+```
+
+On macOS run XcodeGen from ios and build the WGOS scheme for an iOS simulator as in .github/workflows/enterprise-ios.yml. Set WGOS_HOST to the approved isolated HTTPS host before any interactive testing. The default host is wgos.app.
+
+## Release hold and rollback
+
+Local checks use synthetic records. A read-only EXPLAIN against the existing schema checked the report plan without executing the report. The migration was exercised only in local fixtures. No hosted preview is authorized. Isolate database, Auth, Blob storage and provider credentials, disable outbound integrations and review the build hold before staging. Verify revoked sessions, tenant isolation, actual provider sandbox evidence, financial exceptions, migration rollback and device behavior. Require independent security review and owner sign-off before deployment.
+
+To suspend enterprise access, disable the feature and remove grants in the affected environment, restart the app and verify the API returns 404. Preserve review records for audit. Revert the application release separately if needed. Review the global people-directory and currency checks separately because the enterprise switch does not disable them.

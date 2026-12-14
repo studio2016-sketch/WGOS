@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {composeExecutiveSnapshot,parseCommercialScope} from "../../lib/enterprise/executive-compose.mjs";
+const row={brand_id:"a",project_records:"1",non_archived_opportunities:"2",approval_records:"0",workflow_run_records:"0",invoice_records:"3"};
+const deps={getOwner:async()=>({actorId:"owner"}),configuredScope:'["a"]',sql:async(parts,...params)=>{assert.deepEqual(params,["a","owner"]);return [row]}};
+test("authorized composition",async()=>assert.equal((await composeExecutiveSnapshot(deps,"a")).counts.project_records,"1"));
+test("missing configuration denies without lookup",async()=>assert.equal(await composeExecutiveSnapshot({...deps,configuredScope:undefined,getOwner:()=>{throw Error("unexpected")}},"a"),null));
+test("unapproved brand denied",async()=>assert.equal(await composeExecutiveSnapshot({...deps,getOwner:()=>{throw Error("unexpected")}},"b"),null));
+test("unauthorized identity denies without query",async()=>assert.equal(await composeExecutiveSnapshot({...deps,getOwner:async()=>null,sql:()=>{throw Error("unexpected")}},"a"),null));
+test("database authorization revocation denies",async()=>assert.equal(await composeExecutiveSnapshot({...deps,sql:async()=>[]},"a"),null));
+test("wrong brand result fails closed",async()=>assert.rejects(composeExecutiveSnapshot({...deps,sql:async()=>[{...row,brand_id:"b"}]},"a")));
+test("database failure propagates",async()=>assert.rejects(composeExecutiveSnapshot({...deps,sql:async()=>{throw Error("offline")}},"a")));
+test("malformed or duplicate policy rejected",()=>{for(const raw of ["bad","{}",'["a","a"]','[""]','[1]'])assert.throws(()=>parseCommercialScope(raw))});

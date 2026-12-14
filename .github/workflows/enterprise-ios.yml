@@ -1,0 +1,21 @@
+name: Enterprise iOS verification
+on:
+  push:
+    branches: [codex/r101-110]
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build SwiftUI without signing or distribution
+        working-directory: ios
+        run: |
+          set -eu
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project WGOS.xcodeproj -scheme WGOS -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
