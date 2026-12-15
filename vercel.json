@@ -12,7 +12,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "codex/r101-110": false
+      "codex/r101-110": false,
+      "codex/owner-session-checks": false
     }
   }
 }

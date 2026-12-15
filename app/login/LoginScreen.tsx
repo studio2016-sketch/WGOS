@@ -3,7 +3,7 @@ import {FormEvent,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import styles from "./login.module.css";
 
-export default function LoginScreen({authConfigured,isPreview}:{authConfigured:boolean;isPreview:boolean}){
+export default function LoginScreen({authConfigured,isPreview,returnToEnterprise}:{authConfigured:boolean;isPreview:boolean;returnToEnterprise:boolean}){
  const router=useRouter();
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
@@ -25,6 +25,11 @@ export default function LoginScreen({authConfigured,isPreview}:{authConfigured:b
    const me=await fetch("/api/me",{cache:"no-store"});
    let who:any={};try{who=await me.json()}catch{}
    const role=String(who?.user?.role||"");
+   // A full navigation discards any pre-login redirect cached by the app router.
+   if(returnToEnterprise && role==="OWNER" && who?.authenticated===true){
+    window.location.replace("/enterprise");
+    return;
+   }
    const ownerWorkspace=Boolean(who?.user?.ownerWorkspace);
    router.replace(["OWNER","ADMIN"].includes(role)||ownerWorkspace?"/admin":"/work");
    router.refresh();
