@@ -27,8 +27,11 @@ final class OwnerWalkthrough: XCTestCase {
       XCTAssertFalse(app.staticTexts["reply"].exists)
       if !question.isHittable { app.swipeUp() }
       question.tap()
-      question.typeText("Pipeline")
+      // Dismiss the keyboard before reaching for the next row on smaller viewports.
+      question.typeText("Pipeline\n")
+      XCTAssertEqual(question.value as? String, "Pipeline", app.debugDescription)
       let ask = app.buttons["Ask"]
+      XCTAssertTrue(ask.wait(for: \.isEnabled, toEqual: true, timeout: 5))
       if !ask.isHittable { app.swipeUp() }
       ask.tap()
       let reply = app.staticTexts["reply"]
