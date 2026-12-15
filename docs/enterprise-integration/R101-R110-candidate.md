@@ -19,7 +19,7 @@ For the separate UI walkthrough, switch businesses, ask a pipeline question and 
 | R105 | /enterprise provides business selection, operational counts, recorded invoice totals, comparison coverage, Q&A and reviews | Owner accessibility and usability sign-off |
 | R106 | OPEN stores an internal evidence snapshot. ACCEPT and REJECT are terminal for that owner, business, adapter and digest. The server regenerates evidence and checks access on write. | Audit migration privileges, retention and concurrency under load |
 | R107 | Per-business grants for finance, operations and pipeline reviews | External execution is outside these grants |
-| R108 | ASK uses local rules for report questions and follow-ups. No model service receives data. | General natural-language AI remains outside this implementation |
+| R108 | ASK supports local summaries, exception review and follow-ups. Optional OpenAI classification selects a report topic. | Live provider acceptance and spending controls before enabling classification |
 | R109 | iOS 17 SwiftUI app with ephemeral sessions and confirmation for internal decisions | Xcode build, simulator, signed device and authentication acceptance |
 | R110 | Local PostgreSQL, Next.js HTTP, Chromium and Swift client acceptance harnesses | Real-service and production acceptance remain open |
 
@@ -30,6 +30,16 @@ For the separate UI walkthrough, switch businesses, ask a pipeline question and 
 - Owners can read scoped reports and ask questions. Review history and decisions require separate WGOS_ENTERPRISE_REVIEW_GRANTS, a JSON object mapping approved IDs to arrays of adapter names. Omit grants for read-only access. Reviews are personal to the actor. A decision records the displayed evidence and cannot cause payments, publication, messages or provider changes.
 - Use an exact trusted WGOS_ENTERPRISE_ORIGIN including scheme and any port behind a reverse proxy. Use separate DATABASE_URL and NEON_AUTH_BASE_URL for isolated integration. Apply database/migrations/052-enterprise-review.sql there before granting reviews. Restrict the application role to required reads, inserts and decision updates.
 - Invoice values cover recorded statuses. A match is an internal comparison only. Bank settlement, profit and cash flow cannot be inferred.
+
+## Executive questions
+
+Questions use the selected report. Try “Give me a briefing”, “What needs attention?” and “Why?” to explain invoice comparisons. Pipeline counts include unarchived closed opportunities. Review priorities are based on recorded comparison differences and verification gaps. An answer cannot establish actual profit, settlement, trends or results for an arbitrary date range. The assistant cannot record decisions.
+
+The default path is local. Optional topic classification requires both WGOS_ENTERPRISE_AI_ENABLED=true and a dedicated WGOS_ENTERPRISE_OPENAI_KEY in the server environment. Keep it off until provider use, data handling and billing are approved. Never place the key in a client bundle. Removing the flag and redeploying restores local-only operation.
+
+When enabled, the owner must select the OpenAI option for each question. The web and iOS clients clear the selection on submission. The server sends the current question verbatim and the previous validated topic, if any, to the OpenAI Responses API with storage disabled. Anything typed into the question can be transmitted. Do not include private information. The server does not append report data, account IDs, conversation transcripts or business names. Provider retention policies still apply.
+
+The model can select one of six predefined topics. WGOS generates the final text and figures locally. Invalid or unavailable responses fall back to local matching. The automated portfolio check never opts in. Synthetic HTTP and browser fixtures simulate provider success and failure without a live API key. They do not measure real model accuracy.
 
 ## Reproduce locally
 

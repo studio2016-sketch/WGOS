@@ -71,12 +71,27 @@ async function checkPortfolio(browser, width) {
     assert.ok(posts.every(([,action]) => action === "ASK"));
   }
   console.log("PASS: " + width + "px read-only business check");
+  const consent = page.getByRole("checkbox", {name:/OpenAI/});
+  assert.equal(await consent.isChecked(), false);
+  await consent.check();
+  await page.getByRole("textbox", {name:"Question", exact:true}).fill("Where should I focus?");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await page.getByText("Topic interpreted by OpenAI").waitFor();
+  await page.getByText(/invoices need a closer look/).waitFor();
+  assert.equal(await consent.isChecked(), false);
+  await consent.check();
+  await page.getByRole("textbox", {name:"Question", exact:true}).fill("Give me an overview");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await page.getByText(/Model unavailable/).waitFor();
+  assert.equal(await consent.isChecked(), false);
+  await page.reload();
+  await comparison.waitFor();
   for (const id of ids) {
     await selector.selectOption(id);
     await comparison.waitFor();
     assert.equal(await page.getByRole("button", { name: "Start review" }).count(), 3);
     assert.equal(await reply.count(), 0);
-    await page.getByLabel("Question").fill("What is the pipeline?");
+    await page.getByRole("textbox", {name:"Question", exact:true}).fill("What is the pipeline?");
     await page.getByRole("button", { name: "Ask" }).click();
     await reply.waitFor();
   }

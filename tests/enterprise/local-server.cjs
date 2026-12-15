@@ -11,6 +11,7 @@ const child=spawn(process.execPath,["--require","./tests/enterprise/local-provid
  WGOS_EXECUTIVE_COMMERCIAL_BRAND_IDS:JSON.stringify([...approved,...(portfolio?[]:["empty"]),"uncontrolled"]),
  WGOS_ENTERPRISE_REVIEW_GRANTS:JSON.stringify(grants),WGOS_ENTERPRISE_ENABLED:"true",
  WGOS_ENTERPRISE_ORIGIN:(portfolio?"http://localhost:":"http://127.0.0.1:")+port,
+ WGOS_ENTERPRISE_AI_ENABLED:portfolio?"true":"false",WGOS_ENTERPRISE_OPENAI_KEY:"fixture-only",
  FIXTURE_PORTFOLIO:portfolio?"1":"0"}
 });
 for(const sig of ["SIGTERM","SIGINT"])process.on(sig,()=>child.kill(sig));
