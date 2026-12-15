@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {dollars,labels,type Briefing,type Adapter} from "../../lib/enterprise/briefing";
 import styles from "./workspace.module.css";
 
@@ -27,6 +27,7 @@ export default function Workspace(){
   {brands.length>0&&<label>Business <select value={id} onChange={e=>select(e.target.value)}>
    {brands.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
   </select></label>}</header>
+  {brands.length>0&&<BriefingCheck brands={brands}/>}
   {notice&&<p role="status">{notice}</p>}
   {id&&<Report key={id} id={id}/>}
  </main>;
@@ -98,4 +99,68 @@ function Report({id}:{id:string}){
    </section>
   </div>
  </>;
+}
+
+type Business = {id:string;name:string};
+type CheckResult = {name:string;status:string};
+
+async function checkBusiness(id:string,signal:AbortSignal):Promise<string>{
+ const {report}:Briefing=await request(id,undefined,signal);
+ if(report.brandId!==id||report.operations.brandId!==id||report.invoices.brandId!==id)
+  return "Business mismatch";
+ const {invoice_records,non_archived_opportunities}=report.operations.counts;
+ const {matched,different,unverified}=report.coverage;
+ const counts=[invoice_records,non_archived_opportunities,matched,different,unverified];
+ if(!counts.every(n=>typeof n==="string"&&/^\d+$/.test(n))||
+    BigInt(invoice_records)!==BigInt(matched)+BigInt(different)+BigInt(unverified))
+  return "Check invoice counts";
+ const reply=await request(id,{action:"ASK",question:"What is the pipeline?"},signal);
+ if(reply.brandId!==id||reply.topic!=="pipeline")return "Unexpected answer";
+ if(!reply.text.startsWith(non_archived_opportunities+" non-archived opportunities."))
+  return "Pipeline count changed or differs";
+ return "Passed";
+}
+
+function BriefingCheck({brands}:{brands:Business[]}){
+ const active=useRef<AbortController|null>(null);
+ const [running,setRunning]=useState(false);
+ const [results,setResults]=useState<CheckResult[]>([]);
+ useEffect(()=>()=>{active.current?.abort();active.current=null},[]);
+
+ async function run(){
+  if(active.current)return;
+  const controller=new AbortController();
+  active.current=controller;
+  setRunning(true);
+  setResults([]);
+  try{
+   for(const {id,name} of brands){
+    let status:string;
+    try{
+     const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]);
+     status=await checkBusiness(id,signal);
+    }catch{
+     status="Unavailable · check session and retry";
+    }
+    if(controller.signal.aborted)break;
+    setResults(previous=>[...previous,{name,status}]);
+   }
+  }finally{
+   if(active.current===controller){
+    active.current=null;
+    setRunning(false);
+   }
+  }
+ }
+
+ const passed=results.filter(r=>r.status==="Passed").length;
+ return <details className={styles.check}>
+  <summary>Verify business reports</summary>
+  <p>Check invoice counts and compare each pipeline answer with its report. This won’t start a review or record a decision.</p>
+  {running?<button onClick={()=>active.current?.abort()}>Stop check</button>:
+    <button onClick={run}>Check all {brands.length} businesses</button>}
+  <div role="status">{running?`Checking business ${Math.min(results.length+1,brands.length)} of ${brands.length}…`:
+    results.length>0&&`${passed} of ${brands.length} passed${results.length<brands.length?" · stopped":""}`}</div>
+  {results.length>0&&<ul>{results.map((r,i)=><li key={brands[i].id}><span>{r.name}</span><strong>{r.status}</strong></li>)}</ul>}
+ </details>;
 }

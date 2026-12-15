@@ -4,9 +4,11 @@ This branch integrates selected modules from draft #63 (c282b51) with main at 91
 
 ## Acceptance record
 
-The temporary Neon migration branch and production schema checks passed. Read-only database checks returned all six scoped reports with balanced invoice coverage counts. Signed-out requests to the report API returned 403. Production sign-in and identity checks succeeded, but a successful owner report API request has yet to be verified. A page request alone can represent prefetching.
+The temporary Neon migration branch and production schema checks passed. Read-only database checks returned all six scoped reports with balanced invoice coverage counts. Signed-out requests to the report API returned 403. Following #74, production owner requests succeeded. Aggregated request logs do not establish which businesses returned an answer because questions and reviews use the same endpoint.
 
-For the owner walkthrough, start at /enterprise. If sign-in is required, the fixed return destination sends an authenticated owner back to the briefing. Confirm the six approved options, switch businesses, ask a pipeline question and check for the three internal review controls without creating a review. Verify that switching businesses clears the conversation. Record the result without including account or financial data. The synthetic browser suite covers this flow separately.
+For the owner walkthrough, start at /enterprise. If sign-in is required, the fixed return destination sends an authenticated owner back to the briefing. Confirm that all six approved businesses are listed. Expand **Verify business reports** and choose **Check all 6 businesses**. The check runs sequentially for the current list, using the existing report and ASK requests. It compares the report and answer business IDs, the invoice count against the payment comparison buckets, and the pipeline answer against the opportunity count. A count change between reads can cause a mismatch. Retry before investigating a discrepancy. Stop cancels the remaining checks. Only the current tab displays the results, and reloading clears them. A pass applies to the displayed list only. It does not certify the source transactions or bank settlement.
+
+For the separate UI walkthrough, switch businesses, ask a pipeline question and check for the three internal review controls without creating a review. Verify that switching businesses clears the conversation. Record the result without including account or financial data. The synthetic browser suite covers this flow separately.
 
 | Revision | Implementation | Remaining evidence |
 | --- | --- | --- |
