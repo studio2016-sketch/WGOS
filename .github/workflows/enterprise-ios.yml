@@ -8,8 +8,29 @@ on:
 permissions:
   contents: read
 jobs:
+  client-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the Swift client against the loopback fixture
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          swiftc WGOS/Client.swift SimulatorClientCheck.swift -o "$RUNNER_TEMP/client-check"
+          python3 simulator_fixture.py &
+          fixture=$!
+          trap 'kill "$fixture" || true' EXIT
+          for attempt in {1..20}; do
+            kill -0 "$fixture"
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3489/api/enterprise)" = 403 ]; then break; fi
+            sleep 1
+          done
+          "$RUNNER_TEMP/client-check"
   simulator-build:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
