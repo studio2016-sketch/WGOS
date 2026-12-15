@@ -20,3 +20,9 @@
 .review b{margin-right:auto}
 .root summary{cursor:pointer}
 @media(max-width:800px){.columns{display:block}.metrics{grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.metrics>div{margin-top:0}.metrics>div:last-child{grid-column:1/-1}.root header{align-items:start}}
+.check{margin-top:18px}
+.check summary{font-weight:650;color:#17644d}
+.check[open]{background:white;padding:18px;border:1px solid var(--line);border-radius:14px}
+.check [role=status]:not(:empty){margin-top:12px;font-weight:650}
+.check ul{list-style:none;margin:10px 0 0;padding:0}
+.check li{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0}

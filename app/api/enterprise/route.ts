@@ -45,7 +45,7 @@ async function handle(req:Request){
    if(!input||typeof input!=="object"||Array.isArray(input))return json({error:"INVALID_INPUT"},400);
    if(input.action==="ASK"){
     if(typeof input.question!=="string"||!input.question.trim()||input.question.length>500)return json({error:"INVALID_QUESTION"},400);
-    return json(answer(report,input.question,adapters.find(a=>a===input.previous)));
+    return json({brandId:report.brandId,...answer(report,input.question,adapters.find(a=>a===input.previous))});
    }
    if(!grants.some(x=>x===input.adapter))return json({error:"REVIEW_NOT_GRANTED"},403);
    if(!await review(sql,owner.actorId,report,grants,input))return json({error:"RELOAD_REPORT"},409);

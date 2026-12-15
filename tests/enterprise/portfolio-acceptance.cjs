@@ -43,6 +43,34 @@ async function checkPortfolio(browser, width) {
   assert.deepEqual(ids, ["a", "demo1", "demo2", "demo3", "demo4", "demo5"]);
   const comparison = page.getByText("Payment comparison", { exact: true });
   const reply = page.getByText(/includes any closed/);
+  await comparison.waitFor();
+  await page.getByText("Verify business reports", { exact: true }).click();
+  const run = page.getByRole("button", {name: "Check all 6 businesses"});
+  const posts = [];
+  page.on("request", req => {
+    if (req.method() === "POST" && new URL(req.url()).pathname === "/api/enterprise")
+      posts.push([new URL(req.url()).searchParams.get("brand"), req.postDataJSON().action]);
+  });
+  await run.click();
+  await page.getByText("6 of 6 passed", {exact:true}).waitFor({timeout:45000});
+  assert.deepEqual(posts, ids.map(id => [id, "ASK"]));
+  assert.equal(await reply.count(), 0);
+  assert.equal(await selector.inputValue(), ids[0]);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (width === 1280) {
+    // A response from the wrong business must fail even if the counts coincide.
+    const target = origin + "/api/enterprise?brand=demo2";
+    await page.route(target, async route => {
+      if (route.request().method() === "GET") return route.continue();
+      await route.fulfill({json: {brandId:"demo3",topic:"pipeline",text:"0 non-archived opportunities."}});
+    });
+    await run.click();
+    await page.getByText("5 of 6 passed", {exact:true}).waitFor({timeout:45000});
+    await page.getByText("Unexpected answer", {exact:true}).waitFor();
+    await page.unroute(target);
+    assert.ok(posts.every(([,action]) => action === "ASK"));
+  }
+  console.log("PASS: " + width + "px read-only business check");
   for (const id of ids) {
     await selector.selectOption(id);
     await comparison.waitFor();
