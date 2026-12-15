@@ -24,12 +24,15 @@ struct Review: Decodable, Identifiable {
   let decision: String?
 }
 struct Briefing: Decodable {
+  let modelAvailable: Bool?
   let report: Report
   let reviews: [Review]
   let grants: [String]
   let digests: [String: String]
 }
 struct Reply: Decodable {
+  let brandId: String
+  let mode: String?
   let text: String
   let topic: String?
 }
@@ -111,11 +114,13 @@ final class Client {
     guard result.report.brandId == id else { throw Failure.invalid }
     return result
   }
-  func ask(_ question: String, brand: String, previous: String?) async throws -> Reply {
+  func ask(_ question: String, brand: String, previous: String?, useModel: Bool = false) async throws -> Reply {
     let data = try await request(
       "api/enterprise", brand: brand,
-      body: ["action": "ASK", "question": question, "previous": previous ?? ""])
-    return try JSONDecoder().decode(Reply.self, from: data)
+      body: ["action": "ASK", "question": question, "previous": previous ?? "", "useModel": useModel])
+    let reply = try JSONDecoder().decode(Reply.self, from: data)
+    guard reply.brandId == brand else { throw Failure.invalid }
+    return reply
   }
   func review(brand: String, adapter: String, digest: String, id: String, action: String)
     async throws

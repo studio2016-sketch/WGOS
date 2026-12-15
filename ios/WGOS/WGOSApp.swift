@@ -66,6 +66,7 @@ struct Business: View {
   let brand: Brand
   @State private var data: Briefing?
   @State private var question = ""
+  @State private var useModel = false
   @State private var reply: Reply?
   @State private var status = ""
   @State private var busy = false
@@ -106,13 +107,18 @@ struct Business: View {
           Text("Settlement and profit remain unverified.").font(.caption)
         }
         Section("Ask about this business") {
-          TextField("Question", text: $question)
+          TextField("Question", text: $question).disabled(busy)
+          if data.modelAvailable == true {
+            Toggle("Send this question and the previous topic to OpenAI. Leave out sensitive details.", isOn: $useModel).disabled(busy)
+          }
           Button("Ask") {
+            let requested = useModel && data.modelAvailable == true
+            useModel = false
             busy = true
             Task {
               defer { busy = false }
               do {
-                reply = try await client.ask(question, brand: brand.id, previous: reply?.topic)
+                reply = try await client.ask(question, brand: brand.id, previous: reply?.topic, useModel: requested)
                 question = ""
                 status = ""
               } catch {
@@ -121,7 +127,11 @@ struct Business: View {
               }
             }
           }.disabled(question.isEmpty || question.count > 500 || busy)
-          if let reply { Text(reply.text) }
+          if let reply {
+            Text(reply.text)
+            if reply.mode == "model" { Text("Topic interpreted by OpenAI").font(.caption) }
+            if reply.mode == "fallback" { Text("Model unavailable. Answered locally.").font(.caption) }
+          }
         }
         ForEach(data.grants, id: \.self) { adapter in
           Section(adapter.capitalized + " review") {

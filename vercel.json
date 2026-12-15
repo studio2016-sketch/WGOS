@@ -14,7 +14,8 @@
     "deploymentEnabled": {
       "codex/r101-110": false,
       "codex/owner-session-checks": false,
-      "codex/briefing-check": false
+      "codex/briefing-check": false,
+      "codex/executive-questions": false
     }
   }
 }

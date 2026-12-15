@@ -2,7 +2,8 @@ import {currentExistingOwner} from "../../../lib/authz";
 import {db} from "../../../lib/db";
 import {composeExecutiveReport} from "../../../lib/enterprise/executive-report.mjs";
 import {parseCommercialScope} from "../../../lib/enterprise/executive-compose.mjs";
-import {answer,adapters} from "../../../lib/enterprise/briefing";
+import {classify,modelAvailable} from "../../../lib/enterprise/question-model";
+import {answer,adapters,limitation} from "../../../lib/enterprise/briefing";
 import {digest,permissions,history,review} from "../../../lib/enterprise/review-store";
 
 export const dynamic="force-dynamic";
@@ -45,7 +46,11 @@ async function handle(req:Request){
    if(!input||typeof input!=="object"||Array.isArray(input))return json({error:"INVALID_INPUT"},400);
    if(input.action==="ASK"){
     if(typeof input.question!=="string"||!input.question.trim()||input.question.length>500)return json({error:"INVALID_QUESTION"},400);
-    return json({brandId:report.brandId,...answer(report,input.question,adapters.find(a=>a===input.previous))});
+    const previous=adapters.find(a=>a===input.previous);
+    const requested=input.useModel===true&&!limitation(input.question);
+    const intent=requested?await classify(input.question,previous):undefined;
+    return json({brandId:report.brandId,mode:intent?"model":requested?"fallback":"local",
+     ...answer(report,input.question,previous,intent)});
    }
    if(!grants.some(x=>x===input.adapter))return json({error:"REVIEW_NOT_GRANTED"},403);
    if(!await review(sql,owner.actorId,report,grants,input))return json({error:"RELOAD_REPORT"},409);
@@ -53,7 +58,7 @@ async function handle(req:Request){
   }
   const reviews=grants.length?(await history(sql,owner.actorId,brand)).filter(r=>grants.includes(r.adapter)):[];
   const digests=Object.fromEntries(adapters.map(a=>[a,digest(report,a)]));
-  return json({report,reviews,grants,digests});
+  return json({report,reviews,grants,digests,modelAvailable:modelAvailable()});
  }catch{return json({error:"REPORT_UNAVAILABLE"},503)}
 }
 export const GET=handle;

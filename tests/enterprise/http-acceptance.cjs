@@ -31,6 +31,11 @@ async function main(){
  assert.match((await ask("What is our profit?")).text,/no verified/);
  assert.equal((await send(owner,"a",{action:"OPEN",adapter:"unknown"})).status,403);
  assert.equal((await send(owner,"a",{action:"ASK",question:"x".repeat(501)})).status,400);
+ assert.equal(data.modelAvailable,false);
+ const fallback=await send(owner,"a",{action:"ASK",question:"Give me an overview",useModel:true}).then(r=>r.json());
+ assert.equal(fallback.mode,"fallback");
+ assert.equal(fallback.brandId,"a");
+ assert.match(fallback.text,/Payment comparison/);
  const request={action:"OPEN",adapter:"finance",digest:data.digests.finance};
  assert.equal((await send(owner,"empty",request)).status,403);
  assert.equal((await send(owner,"a",request,{origin:"https://other.example.test"})).status,403);

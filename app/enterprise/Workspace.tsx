@@ -37,8 +37,9 @@ function Report({id}:{id:string}){
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  const [question,setQuestion]=useState("");
+ const [useModel,setUseModel]=useState(false);
  const [topic,setTopic]=useState<Adapter>();
- const [turns,setTurns]=useState<{q:string;a:string}[]>([]);
+ const [turns,setTurns]=useState<{q:string;a:string;mode:string}[]>([]);
  useEffect(()=>{
   const c=new AbortController();
   request(id,undefined,c.signal).then(setData).catch(e=>{if(!c.signal.aborted)setError(e.message)});
@@ -47,9 +48,12 @@ function Report({id}:{id:string}){
  async function act(body:Record<string,string>){
   setBusy(true);setError("");
   try{
-   const response=await request(id,body);
+   const ask=body.action==="ASK";
+   if(ask)setUseModel(false);
+   const response=await request(id,ask?{...body,useModel:useModel&&data?.modelAvailable===true}:body);
    if(body.action==="ASK"){
-    setTurns(t=>[...t.slice(-4),{q:body.question,a:response.text}]);setTopic(response.topic);setQuestion("");
+    if(response.brandId!==id)throw Error("Answer unavailable for this business.");
+    setTurns(t=>[...t.slice(-4),{q:body.question??"",a:response.text,mode:response.mode}]);setTopic(response.topic);setQuestion("");
    }else setData(await request(id));
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
@@ -73,8 +77,12 @@ function Report({id}:{id:string}){
   </section>
   <div className={styles.columns}>
    <section><small>READ ONLY</small><h2>Ask about this business</h2>
-    <p>Ask about invoices, payments, opportunities, projects or approvals. Answers use the latest saved records.</p>
-    <div aria-live="polite">{turns.map((t,i)=><div key={i}><b>{t.q}</b><p>{t.a}</p></div>)}</div>
+    <p>Try “Give me an overview” or “What needs attention?” Answers use the latest saved records.</p>
+    <div aria-live="polite">{turns.map((t,i)=><div key={i}><b>{t.q}</b><p>{t.a}</p>
+     {t.mode==="model"&&<small>Topic interpreted by OpenAI</small>}
+     {t.mode==="fallback"&&<small>Model unavailable · answered locally</small>}</div>)}</div>
+    {data.modelAvailable&&<label><input type="checkbox" checked={useModel} disabled={busy}
+      onChange={e=>setUseModel(e.target.checked)}/> Send this question and the previous topic to OpenAI for interpretation. Leave out sensitive details.</label>}
     <form onSubmit={e=>{e.preventDefault();void act({action:"ASK",question,previous:topic??""})}}>
      <input aria-label="Question" maxLength={500} value={question} onChange={e=>setQuestion(e.target.value)} disabled={busy} placeholder="How many payments match?"/>
      <button disabled={busy||!question.trim()}>Ask</button>

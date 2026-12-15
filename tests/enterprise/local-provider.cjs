@@ -17,6 +17,14 @@ global.fetch=async function(input,init){
  const req=new Request(input,init);
  const url=new URL(req.url);
  if(url.hostname==="127.0.0.1")return original(input,init);
+ if(url.href==="https://api.openai.com/v1/responses"){
+  const body=await req.json();
+  const {question}=JSON.parse(body.input);
+  if(question!=="Where should I focus?")return Response.json({},{status:503});
+  return Response.json({status:"completed",output:[{type:"message",content:[
+   {type:"output_text",text:JSON.stringify({topic:"attention"})}
+  ]}]});
+ }
  if(url.hostname==="identity.example.test"){
   if(url.pathname==="/sign-in/email"){
    const {email,password}=await req.json();
