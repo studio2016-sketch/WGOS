@@ -107,7 +107,19 @@ export async function sendCommunicationEmail(input:{threadId:string;body:string;
  const recipient=t.reply_email;
  if(!recipient)throw new Error("A contact email is required before sending.");
  let threadId=t.external_thread_ref?String(t.external_thread_ref):null,inReplyTo="",references="";if(threadId){try{const remote:any=await getGoogleGmailThread(threadId);const msgs=Array.isArray(remote?.messages)?remote.messages:[];const latest=msgs[msgs.length-1];inReplyTo=gmailHeader(latest,"Message-ID");references=[gmailHeader(latest,"References"),inReplyTo].filter(Boolean).join(" ");}catch{}}
- const result=await sendGoogleEmail({to:recipient,subject:String(t.subject||"Message from "+t.brand_name),body,fromName:t.sender_name||t.brand_name,replyTo:t.reply_to_email||null,threadId,inReplyTo:inReplyTo||null,references:references||null});
+ // The sender is selected from the authorized thread’s brand, never from the request body.
+ const fromAddress=t.brand_id==="charmin"?"booking@charmingreene.com":undefined;
+ const result=await sendGoogleEmail({
+  to:recipient,
+  subject:String(t.subject||"Message from "+t.brand_name),
+  body,
+  fromName:t.sender_name||t.brand_name,
+  fromAddress,
+  replyTo:fromAddress||t.reply_to_email||null,
+  threadId,
+  inReplyTo:inReplyTo||null,
+  references:references||null,
+ });
  const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,metadata) VALUES(${input.threadId}::uuid,'OUTBOUND',${input.actor},${JSON.stringify([recipient])}::jsonb,${body},${result.messageId},${JSON.stringify({provider:"GOOGLE_GMAIL",gmailThreadId:result.threadId})}::jsonb) RETURNING *`;
  await sql`UPDATE wgos.communication_threads SET external_thread_ref=COALESCE(external_thread_ref,${result.threadId}),updated_at=now(),status='OPEN' WHERE id=${input.threadId}::uuid AND status<>'DELETED'`;
  await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_EMAIL_SENT','communication_thread',${input.threadId},jsonb_build_object('messageId',${result.messageId}::text,'recipient',${recipient}::text))`;return inserted[0];
