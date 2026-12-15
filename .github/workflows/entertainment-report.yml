@@ -1,0 +1,30 @@
+name: Entertainment reporting checks
+on:
+  pull_request:
+    paths:
+      - 'lib/entertainment-report*'
+      - 'app/admin/seo/**'
+      - 'tests/entertainment/**'
+      - '.github/workflows/entertainment-report.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lib/entertainment-report*'
+      - 'app/admin/seo/**'
+      - 'tests/entertainment/**'
+      - '.github/workflows/entertainment-report.yml'
+permissions:
+  contents: read
+jobs:
+  report-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: node --experimental-strip-types --test tests/entertainment/report.test.mjs
