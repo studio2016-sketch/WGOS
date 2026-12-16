@@ -26,3 +26,17 @@ targets:
           UIApplicationSupportsMultipleScenes: false
     scheme:
       gatherCoverageData: false
+      testTargets:
+        - WGOSUITests
+  WGOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [WGOSUITests]
+    dependencies:
+      - target: WGOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.wgos.enterprise.uitests
+        TEST_TARGET_NAME: WGOS
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"

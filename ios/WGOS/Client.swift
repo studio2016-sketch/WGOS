@@ -60,7 +60,7 @@ final class Client {
   private let base: URL
   private let session: URLSession
   init() {
-    #if os(Linux)
+    #if os(Linux) || (targetEnvironment(simulator) && WGOS_UI_TEST)
       base = URL(string: "http://127.0.0.1:3489")!
     #else
       let host = Bundle.main.object(forInfoDictionaryKey: "WGOSHost") as? String ?? "wgos.app"

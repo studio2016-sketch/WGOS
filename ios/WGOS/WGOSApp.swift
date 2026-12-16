@@ -37,9 +37,9 @@ struct Home: View {
         }
       } else {
         Form {
-          TextField("Email", text: $email).textContentType(.username)
+          TextField("Email", text: $email).accessibilityIdentifier("email").textContentType(.username)
             .textInputAutocapitalization(.never).keyboardType(.emailAddress)
-          SecureField("Password", text: $password).textContentType(.password)
+          SecureField("Password", text: $password).accessibilityIdentifier("password").textContentType(.password)
           Button("Sign in") {
             busy = true
             failed = false
@@ -55,7 +55,12 @@ struct Home: View {
             }
           }.disabled(email.isEmpty || password.isEmpty || busy)
           if failed { Text("Unable to load the owner workspace. Check access and connectivity.") }
-        }.navigationTitle("WGOS")
+        }
+        #if targetEnvironment(simulator) && WGOS_UI_TEST
+          .navigationTitle("WGOS Fixture")
+        #else
+          .navigationTitle("WGOS")
+        #endif
       }
     }
   }
@@ -107,7 +112,7 @@ struct Business: View {
           Text("Settlement and profit remain unverified.").font(.caption)
         }
         Section("Ask about this business") {
-          TextField("Question", text: $question).disabled(busy)
+          TextField("Question", text: $question).accessibilityIdentifier("question").disabled(busy)
           if data.modelAvailable == true {
             Toggle("Send this question and the previous topic to OpenAI. Leave out sensitive details.", isOn: $useModel).disabled(busy)
           }
@@ -128,7 +133,7 @@ struct Business: View {
             }
           }.disabled(question.isEmpty || question.count > 500 || busy)
           if let reply {
-            Text(reply.text)
+            Text(reply.text).accessibilityIdentifier("reply")
             if reply.mode == "model" { Text("Topic interpreted by OpenAI").font(.caption) }
             if reply.mode == "fallback" { Text("Model unavailable. Answered locally.").font(.caption) }
           }
