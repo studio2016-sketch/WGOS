@@ -65,12 +65,33 @@ export async function cancelGoogleCalendarEvent(externalId:string){
 
 function b64url(value:string){return Buffer.from(value,"utf8").toString("base64").replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function headerSafe(value:unknown){return String(value??"").replace(/[\r\n]+/g," ").trim();}
-export async function sendGoogleEmail(input:{to:string;subject:string;body:string;fromName?:string|null;replyTo?:string|null;threadId?:string|null;inReplyTo?:string|null;references?:string|null}){
+type GmailSendAs = {
+ sendAsEmail: string;
+ isPrimary?: boolean;
+ verificationStatus?: string;
+};
+
+export async function sendGoogleEmail(input:{to:string;subject:string;body:string;fromName?:string|null;fromAddress?:string;replyTo?:string|null;threadId?:string|null;inReplyTo?:string|null;references?:string|null}){
  const token=await accessToken("GOOGLE_REFRESH_TOKEN_MGMT");
  const account=headerSafe(process.env.GOOGLE_GMAIL_ACCOUNT||"");if(!account)throw new Error("GOOGLE_GMAIL_ACCOUNT is not configured");
+ let fromAddress=account;
+ if(input.fromAddress){
+  let identities: {sendAs?: GmailSendAs[]};
+  try{
+   identities=await googleJson("https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs",token);
+  }catch{
+   throw new Error("WGOS could not verify the Gmail sending address. Check the Google Workspace connection before retrying.");
+  }
+  const approved=identities.sendAs?.find(identity=>
+   identity.sendAsEmail.toLowerCase()===input.fromAddress?.toLowerCase()
+   && (identity.isPrimary||identity.verificationStatus==="accepted")
+  );
+  if(!approved)throw new Error(`Add and verify ${input.fromAddress} under Gmail’s Send mail as settings before sending this reply.`);
+  fromAddress=headerSafe(approved.sendAsEmail);
+ }
  const lines=[
   "To: "+headerSafe(input.to),
-  "From: "+(input.fromName?headerSafe(input.fromName)+" <"+account+">":account),
+  "From: "+(input.fromName?headerSafe(input.fromName)+" <"+fromAddress+">":fromAddress),
   input.replyTo?"Reply-To: "+headerSafe(input.replyTo):"",
   input.inReplyTo?"In-Reply-To: "+headerSafe(input.inReplyTo):"",
   input.references?"References: "+headerSafe(input.references):"",
