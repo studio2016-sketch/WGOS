@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {reviewProjectEconomics,minimumQuoteCents} from "../../lib/enterprise/profit-review.mjs";
+const good={"id":"p1","brandId":"synthetic","currency":"USD","externalCollectedCents":"1000000","refundsCents":"50000","directPaidCents":"400000","allocatedOverheadPaidCents":"150000","plannedCashContributionCents":"500000","laborMinutes":"2400","equipmentMinutes":"1200","evidenceRef":"fixture","settlementReconciled":true,"costCoverageVerified":true,"externalRevenueVerified":true,"periodClosed":true,"duplicateCostsExcluded":true};
+const quote={"costCents":"600000","targetMarginBps":3000,"variableFeeBps":300,"costCoverageVerified":true,"currency":"USD"};
+test("baseline",()=>{const [r]=reviewProjectEconomics("synthetic",[good]);assert.equal(r.cashContributionCents,"400000");assert.equal(r.cashPerLaborHourCents,"10000");assert.equal(r.cashPerEquipmentHourCents,"20000");assert.equal(r.accountingProfitCents,null);assert.equal(r.distributableCashCents,null);assert.ok(r.alerts.includes("BELOW_PLAN_90_PERCENT"));assert.equal(r.externalExecution,false);});
+for(const [name,patch,reason] of [["unreconciled",{"settlementReconciled":false},"INCOMPLETE_EVIDENCE"],["missing costs",{"directPaidCents":null},"INVALID_OR_MISSING_AMOUNTS"],["unverified overhead",{"costCoverageVerified":false},"INCOMPLETE_EVIDENCE"],["intercompany",{"externalRevenueVerified":false},"INCOMPLETE_EVIDENCE"],["open period",{"periodClosed":false},"INCOMPLETE_EVIDENCE"],["duplicate costs",{"duplicateCostsExcluded":false},"INCOMPLETE_EVIDENCE"],["currency",{"currency":"EUR"},"UNSUPPORTED_CURRENCY"],["refund anomaly",{"refundsCents":"1000001"},"REFUNDS_EXCEED_COLLECTIONS"],["negative input",{"laborMinutes":"-1"},"INVALID_OR_MISSING_AMOUNTS"]])test(name,()=>{const [r]=reviewProjectEconomics("synthetic",[{...good,...patch}]);assert.equal(r.status,"HOLD");assert.ok(r.reasons.includes(reason));assert.equal(r.cashContributionCents,null);assert.equal(r.externalExecution,false);});
+test("duplicate",()=>assert.throws(()=>reviewProjectEconomics("synthetic",[good,good])));
+test("cross brand",()=>assert.throws(()=>reviewProjectEconomics("synthetic",[{...good,brandId:"other"}])));
+test("loss",()=>assert.ok(reviewProjectEconomics("synthetic",[{...good,directPaidCents:"900000"}])[0].alerts.includes("NEGATIVE_CASH_CONTRIBUTION")));
+test("zero hours",()=>assert.equal(reviewProjectEconomics("synthetic",[{...good,laborMinutes:"0"}])[0].cashPerLaborHourCents,null));
+test("price floor rounds up",()=>assert.equal(minimumQuoteCents(quote).minimumQuoteCents,"895523"));
+test("invalid margin and fees",()=>assert.throws(()=>minimumQuoteCents({...quote,targetMarginBps:9700})));
+test("unverified costs",()=>assert.throws(()=>minimumQuoteCents({...quote,costCoverageVerified:false})));
