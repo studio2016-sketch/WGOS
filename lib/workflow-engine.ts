@@ -1,6 +1,7 @@
 import "server-only";
 import {db} from "./db";
 import {claimWorkflowEvent} from "./workflow-claim.mjs";
+import {claimAuthorizedWorkflowEvent} from "./enterprise/workflow-authorization.mjs";
 import {verifyWorkflowTarget} from "./workflow-scope.mjs";
 import {activateProjectFromAgreement,createAgreementFromAcceptedProposal} from "./commercial-lifecycle";
 
@@ -9,7 +10,7 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
  const events:any[]=await sql`SELECT id,brand_id,topic,payload FROM wgos.outbox_events WHERE topic IN ('CLIENT_DECISION','PROPOSAL_ACCEPTED','AGREEMENT_SIGNED','PAYMENT_CONFIRMED') AND status='PENDING' AND next_attempt_at<=now() ORDER BY created_at LIMIT ${limit}`;
  let processed=0,advanced=0,failed=0,skipped=0;
  for(const candidate of events){
-  const event=await claimWorkflowEvent(sql,String(candidate.id));
+  const event=await (process.env.WGOS_WORKFLOW_AUTHORIZATION_ENABLED==="true"?claimAuthorizedWorkflowEvent:claimWorkflowEvent)(sql,String(candidate.id));
   if(!event){skipped++;continue;}
   try{
    await verifyWorkflowTarget(sql,event);
