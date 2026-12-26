@@ -1,0 +1,33 @@
+name: Genesis verified dependency artifact handoff
+on:
+  push:
+    branches: [genesis/g01-mission-policy]
+    paths: [".github/workflows/genesis-dependency-handoff.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: genesis-dependency-candidate
+          run-id: 52020842674
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify and export exact tested manifests
+        run: |
+          python3 - <<'PY'
+          import pathlib, hashlib, base64
+          expected={'package.json':'42f3798b61c4f7b763a12891be245ee16a9efea0c8ac35adf6b014d300d6e5da','package-lock.json':'13bf29d8d82f57758ff769db49d6af56fec305299a0743d16b1ffe8ed07ec869'}
+          for name,digest in expected.items():
+              paths=list(pathlib.Path('candidate').rglob(name))
+              assert len(paths)==1
+              data=paths[0].read_bytes()
+              assert hashlib.sha256(data).hexdigest()==digest
+              encoded=base64.b64encode(data).decode()
+              for i in range(0,len(encoded),1000):
+                  print(f'GENESIS_MANIFEST {name} {i//1000} {encoded[i:i+1000]}')
+          PY

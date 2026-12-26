@@ -1,0 +1,3 @@
+# G09.9E — Verified dependency candidate handoff
+
+Candidate run 52020842674 passed 618 native tests, full build, HTTP/browser/portfolio acceptance and npm audit with zero reported vulnerabilities. Original committed dependencies still report six. Downloaded artifact 17940366947 and reviewed package manifest, lock registry hosts and install-script metadata. Exact SHA256 checks recorded in read-only handoff workflow; export only the two non-secret dependency manifests for controlled commit through GitHub connector. No production changes. No claim that zero audit findings establishes complete security. Genesis-specific authenticated acceptance remains pending.
