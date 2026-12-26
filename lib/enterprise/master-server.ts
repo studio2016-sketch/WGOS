@@ -6,3 +6,9 @@ export async function genesisMasterDirectory(){
  if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false};
  return masterDirectory({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
 }
+
+import {masterBusinessInventory} from "./master-inventory.mjs";
+export async function genesisMasterInventory(){
+ if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false};
+ return masterBusinessInventory({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
+}
