@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {dollars,labels,type Briefing,type Adapter} from "../../lib/enterprise/briefing";
 import styles from "./workspace.module.css";
 
@@ -11,7 +11,7 @@ async function request(brand:string,body?:object,signal?:AbortSignal){
  if(!r.ok)throw Error(r.status===409?"The evidence or decision changed. Reload before reviewing.":"Report unavailable. Check your session and business access.");
  return r.json();
 }
-export default function Workspace(){
+export default function Workspace({masterPanel}:{masterPanel?:ReactNode}){
  const [brands,setBrands]=useState<{id:string;name:string}[]>([]);
  const [id,select]=useState("");
  const [notice,setNotice]=useState("Loading businesses…");
@@ -27,6 +27,7 @@ export default function Workspace(){
   {brands.length>0&&<label>Business <select value={id} onChange={e=>select(e.target.value)}>
    {brands.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}
   </select></label>}</header>
+  {masterPanel}
   {brands.length>0&&<BriefingCheck brands={brands}/>}
   {notice&&<p role="status">{notice}</p>}
   {id&&<Report key={id} id={id}/>}
