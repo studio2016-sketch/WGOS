@@ -1,13 +1,16 @@
 import "server-only";
 import {db} from "./db";
+import {claimWorkflowEvent} from "./workflow-claim.mjs";
 import {verifyWorkflowTarget} from "./workflow-scope.mjs";
 import {activateProjectFromAgreement,createAgreementFromAcceptedProposal} from "./commercial-lifecycle";
 
 export async function processClientDecisionEvents(input:{limit?:number}={}){
  const sql=db(),limit=Math.max(1,Math.min(Number(input.limit||100),250));
  const events:any[]=await sql`SELECT id,brand_id,topic,payload FROM wgos.outbox_events WHERE topic IN ('CLIENT_DECISION','PROPOSAL_ACCEPTED','AGREEMENT_SIGNED','PAYMENT_CONFIRMED') AND status='PENDING' AND next_attempt_at<=now() ORDER BY created_at LIMIT ${limit}`;
- let processed=0,advanced=0,failed=0;
- for(const event of events){
+ let processed=0,advanced=0,failed=0,skipped=0;
+ for(const candidate of events){
+  const event=await claimWorkflowEvent(sql,String(candidate.id));
+  if(!event){skipped++;continue;}
   try{
    await verifyWorkflowTarget(sql,event);
    const payload=event.payload||{},decision=String(payload.decision||""),entityType=String(payload.entity_type||""),entityId=String(payload.entity_id||"");
@@ -73,14 +76,13 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
      }
     }
    }
-   await sql`UPDATE wgos.outbox_events SET status='PROCESSED',processed_at=now(),attempt_count=attempt_count+1,last_error=NULL WHERE id=${event.id}::uuid AND status='PENDING'`;processed++;
+   const completed=await sql`UPDATE wgos.outbox_events SET status='PROCESSED',processed_at=now(),last_error=NULL WHERE id=${event.id}::uuid AND status='PROCESSING' RETURNING id`;if(completed.length!==1)throw Error('WORKFLOW_COMPLETION_UNCONFIRMED');processed++;
   }catch(e){
    failed++;
    const error=e instanceof Error?e.message:"Workflow processing failed";
    const failedRows:any[]=await sql`UPDATE wgos.outbox_events
-    SET attempt_count=attempt_count+1,last_error=${error},next_attempt_at=now()+interval '15 minutes',
-        status=CASE WHEN attempt_count+1>=5 THEN 'FAILED' ELSE 'PENDING' END
-    WHERE id=${event.id}::uuid
+    SET last_error=${error},status='FAILED'
+    WHERE id=${event.id}::uuid AND status='PROCESSING'
     RETURNING id,topic,payload,status,attempt_count`;
    const failedEvent=failedRows[0];
    if(failedEvent?.status==="FAILED"){
@@ -95,5 +97,5 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
    }
   }
  }
- return {seen:events.length,processed,advanced,failed};
+ return {seen:events.length,processed,advanced,failed,skipped};
 }
