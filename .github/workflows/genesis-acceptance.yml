@@ -17,10 +17,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Dependency security report
+        run: npm audit --json > "$RUNNER_TEMP/wgos-npm-audit.json" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-security-report
+          path: ${{ runner.temp }}/wgos-npm-audit.json
       - name: Native enterprise regression
         run: npm run test:enterprise
       - name: Compile application
