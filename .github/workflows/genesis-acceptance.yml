@@ -29,6 +29,8 @@ jobs:
         with:
           name: dependency-security-report
           path: ${{ runner.temp }}/wgos-npm-audit.json
+      - name: Dependency security release gate
+        run: npm audit --audit-level=moderate
       - name: Native enterprise regression
         run: npm run test:enterprise
       - name: Compile application
