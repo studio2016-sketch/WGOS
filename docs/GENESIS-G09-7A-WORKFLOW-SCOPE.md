@@ -1,0 +1,3 @@
+# G09.7A — Workflow scope guard
+
+Existing workflow processor checks proposal, agreement and approved task targets against event brand before dispatch. Additional brand predicates on agreement/payment lookup and task mutation/dependency release. Invalid targets enter existing retry/dead-letter path. No cron changes or production execution. Preflight is not atomic with lifecycle mutations; lifecycle functions still need scoped transactional checks, authenticated event provenance, payment currency/refund reconciliation, worker claims/idempotency and integration tests. Other CLIENT_DECISION events retain existing no-op handling. Tests use synthetic SQL responses; no live mutations.

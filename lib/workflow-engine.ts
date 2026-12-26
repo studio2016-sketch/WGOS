@@ -1,5 +1,6 @@
 import "server-only";
 import {db} from "./db";
+import {verifyWorkflowTarget} from "./workflow-scope.mjs";
 import {activateProjectFromAgreement,createAgreementFromAcceptedProposal} from "./commercial-lifecycle";
 
 export async function processClientDecisionEvents(input:{limit?:number}={}){
@@ -8,6 +9,7 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
  let processed=0,advanced=0,failed=0;
  for(const event of events){
   try{
+   await verifyWorkflowTarget(sql,event);
    const payload=event.payload||{},decision=String(payload.decision||""),entityType=String(payload.entity_type||""),entityId=String(payload.entity_id||"");
    if(event.topic==="PROPOSAL_ACCEPTED"){
     const proposalId=String(payload.proposal_id||"");
@@ -26,7 +28,7 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
     const agreementId=String(payload.agreement_id||"");
     const rows:any[]=await sql`SELECT a.id,p.id proposal_id,p.deposit_amount,
       COALESCE((SELECT sum(pay.amount) FROM wgos.payments pay WHERE pay.proposal_id=p.id AND pay.status IN ('PAID','SUCCEEDED')),0)::numeric paid
-     FROM wgos.agreements a JOIN wgos.proposals p ON p.id=a.proposal_id WHERE a.id=${agreementId}::uuid LIMIT 1`;
+     FROM wgos.agreements a JOIN wgos.proposals p ON p.id=a.proposal_id WHERE a.id=${agreementId}::uuid AND p.brand_id=${event.brand_id} LIMIT 1`;
     const a=rows[0];if(a){
      const deposit=Number(a.deposit_amount||0),paid=Number(a.paid||0);
      if(deposit<=paid){
@@ -47,7 +49,7 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
     const rows:any[]=await sql`SELECT p.id,p.deposit_amount,a.id agreement_id,a.status agreement_status,
       COALESCE((SELECT sum(pay.amount) FROM wgos.payments pay WHERE pay.proposal_id=p.id AND pay.status IN ('PAID','SUCCEEDED')),0)::numeric paid
      FROM wgos.proposals p LEFT JOIN LATERAL(SELECT id,status FROM wgos.agreements aa WHERE aa.proposal_id=p.id ORDER BY aa.created_at DESC LIMIT 1)a ON true
-     WHERE p.id=${proposalId}::uuid LIMIT 1`;
+     WHERE p.id=${proposalId}::uuid AND p.brand_id=${event.brand_id} LIMIT 1`;
     const p=rows[0];if(p&&p.agreement_status==="SIGNED"&&Number(p.paid||0)>=Number(p.deposit_amount||0)){
      const project:any=await activateProjectFromAgreement({agreementId:String(p.agreement_id),actor:"system:workflow"});
      await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload)
@@ -57,15 +59,15 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
     }
    }
    if(event.topic==="CLIENT_DECISION"&&entityType==="task"&&decision==="APPROVED"){
-    const rows:any[]=await sql`UPDATE wgos.tasks SET status='DONE',completed_at=COALESCE(completed_at,now()),updated_at=now() WHERE id=${entityId}::uuid AND requires_approval=true AND status NOT IN ('DONE','CANCELLED') RETURNING id,project_id,title`;
+    const rows:any[]=await sql`UPDATE wgos.tasks SET status='DONE',completed_at=COALESCE(completed_at,now()),updated_at=now() WHERE id=${entityId}::uuid AND EXISTS(SELECT 1 FROM wgos.projects p WHERE p.id=wgos.tasks.project_id AND p.brand_id=${event.brand_id}) AND requires_approval=true AND status NOT IN ('DONE','CANCELLED') RETURNING id,project_id,title`;
     if(rows[0]){
      advanced++;
      await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES('system:workflow','TASK_COMPLETED_BY_CLIENT_APPROVAL','TASK',${entityId},jsonb_build_object('outbox_event_id',${String(event.id)}))`;
-     const deps:any[]=await sql`SELECT d.task_id FROM wgos.task_dependencies d JOIN wgos.tasks t ON t.id=d.task_id WHERE d.depends_on_task_id=${entityId}::uuid AND t.status='WAITING'`;
+     const deps:any[]=await sql`SELECT d.task_id FROM wgos.task_dependencies d JOIN wgos.tasks t ON t.id=d.task_id WHERE d.depends_on_task_id=${entityId}::uuid AND t.status='WAITING' AND EXISTS(SELECT 1 FROM wgos.projects p WHERE p.id=t.project_id AND p.brand_id=${event.brand_id})`;
      for(const d of deps){
       const blockers:any[]=await sql`SELECT count(*)::int AS n FROM wgos.task_dependencies x JOIN wgos.tasks upstream ON upstream.id=x.depends_on_task_id WHERE x.task_id=${d.task_id}::uuid AND upstream.status<>'DONE'`;
       if(Number(blockers[0]?.n||0)===0){
-       await sql`UPDATE wgos.tasks SET status='READY',updated_at=now() WHERE id=${d.task_id}::uuid AND status='WAITING'`;
+       await sql`UPDATE wgos.tasks SET status='READY',updated_at=now() WHERE id=${d.task_id}::uuid AND status='WAITING' AND EXISTS(SELECT 1 FROM wgos.projects p WHERE p.id=wgos.tasks.project_id AND p.brand_id=${event.brand_id})`;
        await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES('system:workflow','TASK_RELEASED_AFTER_DEPENDENCIES','TASK',${String(d.task_id)},jsonb_build_object('trigger_task_id',${entityId}))`;
       }
      }
