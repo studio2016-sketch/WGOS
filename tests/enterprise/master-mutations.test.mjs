@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {setMasterScopeLabel} from "../../lib/enterprise/master-mutations.mjs";
+const good={"scopeId":"fixture","label":"New display","reason":"Correct label","expectedRevision":0};
+function fixture(p){let calls=0;return {calls:()=>calls,deps:{getOwner:async()=>({actorId:p.actor||"master"}),configuredActorId:"master",verifyStepUp:async()=>!p.noStep,sql:async()=>{calls++;if(p.error)throw Error("fixture");return p.conflict?[]:[{id:"audit",scope_id:"fixture",new_revision:p.revision||1}]}}}}
+for(const [n,p,patch,status,count] of [["create",{},{},"UPDATED",1],["update",{"revision":2},{"expectedRevision":1},"UPDATED",1],["ordinary owner",{"actor":"other"},{},"UNAVAILABLE",0],["step up",{"noStep":true},{},"UNAVAILABLE",0],["extra fields",{},{"legalOwner":"other"},"UNAVAILABLE",0],["invalid label",{},{"label":" "},"UNAVAILABLE",0],["negative revision",{},{"expectedRevision":-1},"UNAVAILABLE",0],["stale revision",{"conflict":true},{},"UNAVAILABLE",1],["audit error",{"error":true},{},"UNAVAILABLE",1]])test(n,async()=>{const f=fixture(p),r=await setMasterScopeLabel(f.deps,{...good,...patch});assert.equal(r.status,status);assert.equal(f.calls(),count);});
