@@ -1,0 +1,3 @@
+# G09.6A — Executive packet summary
+
+Adds explicit operation grants for economic, private governance and private sustainability packets. Fixed dispatch through Central Authority; policy binds required economic sections and allowed governance kinds. Scope class must be commercial or private family as appropriate. Summary exposes status, exception count and section count only; no private underlying records or financial figures. No live API, database, UI or execution. Trusted adapters and evidence authentication still required. Tests committed; native Node suite not yet run. Release hold remains.
