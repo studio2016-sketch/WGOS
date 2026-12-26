@@ -1,0 +1,8 @@
+import "server-only";
+import {currentExistingOwner} from "../authz";
+import {db} from "../db";
+import {masterDirectory} from "./master-authority.mjs";
+export async function genesisMasterDirectory(){
+ if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false};
+ return masterDirectory({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
+}
