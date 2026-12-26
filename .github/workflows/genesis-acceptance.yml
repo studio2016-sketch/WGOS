@@ -1,0 +1,31 @@
+name: Genesis isolated acceptance
+on:
+  push:
+    branches: [genesis/g01-mission-policy]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Native enterprise regression
+        run: npm run test:enterprise
+      - name: Compile application
+        run: npm run build
+      - name: Install isolated browser
+        run: npx playwright install --with-deps chromium
+      - name: HTTP and browser acceptance
+        run: npm run acceptance:enterprise
