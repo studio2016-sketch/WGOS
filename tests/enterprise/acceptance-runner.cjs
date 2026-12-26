@@ -25,7 +25,7 @@ async function run(suite, port) {
     await stopped;
   }
 }
-run("http", "3491").then(() => run("browser", "3492")).then(() => run("portfolio", "3493")).catch(error => {
+run("http", "3491").then(() => run("browser", "3492")).then(() => run("portfolio", "3493")).then(() => run("genesis", "3494")).catch(error => {
   console.error(error);
   process.exitCode = 1;
 });

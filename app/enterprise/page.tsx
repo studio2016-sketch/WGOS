@@ -1,12 +1,12 @@
 import {notFound,redirect} from "next/navigation";
-import {currentExistingOwner} from "../../lib/authz";
+import {currentExecutiveOwner} from "../../lib/authz";
 import Workspace from "./Workspace";
 import MasterPanel from "./MasterPanel";
 import {genesisMasterInventory,genesisWorkflowAttention} from "../../lib/enterprise/master-server";
 export const dynamic="force-dynamic";
 export default async function Enterprise(){
  if(process.env.WGOS_ENTERPRISE_ENABLED!=="true")notFound();
- if(!await currentExistingOwner())redirect("/login?from=enterprise");
+ if(!await currentExecutiveOwner())redirect("/login?from=enterprise");
  const inventory=await genesisMasterInventory();
  const attention=inventory.status==="MASTER_INVENTORY_READY"?await genesisWorkflowAttention():null;
  const labels=Object.fromEntries([1,2,3,4].map(n=>["GROUP_"+n,process.env["WGOS_OWNERSHIP_GROUP_"+n+"_LABEL"]||"Ownership group "+n]));

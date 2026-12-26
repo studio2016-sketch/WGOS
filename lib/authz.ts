@@ -15,6 +15,13 @@ export async function currentExistingOwner(){
  const session=await neonSession();
  return readExistingOwner(session,(parts,...params)=>db()(parts,...params));
 }
+// Executive portfolio is global, not a scoped business workspace.
+export async function currentExecutiveOwner(){
+ const owner=await currentExistingOwner();
+ if(!owner)return null;
+ if(process.env.WGOS_STRICT_MASTER_AUTHORITY==="true"&&(!process.env.WGOS_MASTER_ACTOR_ID||owner.actorId!==process.env.WGOS_MASTER_ACTOR_ID))return null;
+ return owner;
+}
 export async function currentIdentity(){
  if(!authConfigured())return null;
  const session:any=await neonSession();
