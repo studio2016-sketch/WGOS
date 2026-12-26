@@ -12,3 +12,9 @@ export async function genesisMasterInventory(){
  if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false};
  return masterBusinessInventory({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
 }
+
+import {masterWorkflowAttention} from "./workflow-attention.mjs";
+export async function genesisWorkflowAttention(){
+ if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false};
+ return masterWorkflowAttention({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
+}
