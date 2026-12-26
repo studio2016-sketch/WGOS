@@ -1,0 +1,3 @@
+# G09.8F — Audit fingerprint checkpoint
+
+Privileged, security-invoker SQL function returns four table counts and SHA-256 digests over fixed-width ordered row hashes (JSONB text, UTF8, UTC). No payload export, no public execute grant, no automatic schedule. Limit 10,000 rows per table; use a consistent transaction snapshot and compatible schema/PostgreSQL version for comparisons. Comparator accepts independently trusted checkpoint and current fingerprint, reports difference not proof of tampering: legitimate append changes digest too. No independent signed/immutable checkpoint storage, inclusion proof, chain, or restore workflow. Privileged operator can forge or replace both if not externally anchored. No production changes.
