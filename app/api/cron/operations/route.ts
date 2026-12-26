@@ -1,5 +1,7 @@
 import {NextResponse} from "next/server";
 import {randomUUID} from "crypto";
+import {db} from "../../../../lib/db";
+import {operationsGate} from "../../../../lib/enterprise/automation-control.mjs";
 import {runDueRecurringTasks} from "../../../../lib/operations-board";
 import {processClientDecisionEvents} from "../../../../lib/workflow-engine";
 import {syncGmailReplies} from "../../../../lib/communications";
@@ -15,6 +17,8 @@ export async function GET(req:Request){
  const auth=req.headers.get("authorization")||"";
  if(!secret||auth!=="Bearer "+secret)
   return NextResponse.json({ran:false,error:"UNAUTHORIZED"},{status:401});
+ const gate=await operationsGate((parts:TemplateStringsArray,...params:any[])=>db()(parts,...params),process.env.WGOS_OPERATIONS_CONTROL_ENABLED==="true");
+ if(!gate.allowed)return NextResponse.json({ran:false,reason:gate.mode},{status:gate.mode==="PAUSED"?200:503,headers:{"Cache-Control":"no-store, private"}});
  const correlationId=randomUUID();
  const jobs=[
   ["recurring",()=>runDueRecurringTasks({actor:null,limit:200})],

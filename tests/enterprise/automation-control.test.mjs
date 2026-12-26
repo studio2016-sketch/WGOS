@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {operationsGate,setOperationsPause} from "../../lib/enterprise/automation-control.mjs";
+const good={"paused":true,"expectedRevision":1,"reason":"Safety review"};
+function fixture(p){let calls=0;return {calls:()=>calls,deps:{getOwner:async()=>({actorId:p.actor||"master"}),configuredActorId:"master",verifyStepUp:async()=>!p.noStep,sql:async()=>{calls++;if(p.error)throw Error("db");return p.conflict?[]:[{id:"audit",paused:true,revision:2}]}}}}
+for(const [n,enabled,rows,allowed,mode] of [["legacy",false,[],true,"LEGACY"],["paused",true,[{"paused":true,"revision":1}],false,"PAUSED"],["enabled",true,[{"paused":false,"revision":2}],true,"ENABLED"],["missing",true,[],false,"UNAVAILABLE"],["invalid",true,[{"paused":"false","revision":2}],false,"UNAVAILABLE"],["error",true,null,false,"UNAVAILABLE"]])test(n,async()=>{const r=await operationsGate(async()=>{if(rows===null)throw Error("db");return rows},enabled);assert.equal(r.allowed,allowed);assert.equal(r.mode,mode);});
+for(const [n,p,patch,status,count] of [["valid",{},{},"UPDATED",1],["ordinary",{"actor":"other"},{},"UNAVAILABLE",0],["step up",{"noStep":true},{},"UNAVAILABLE",0],["stale",{"conflict":true},{},"UNAVAILABLE",1],["audit error",{"error":true},{},"UNAVAILABLE",1],["invalid",{},{"paused":"true"},"UNAVAILABLE",0],["extra",{},{"scopeId":"x"},"UNAVAILABLE",0]])test(n,async()=>{const f=fixture(p),r=await setOperationsPause(f.deps,{...good,...patch});assert.equal(r.status,status);assert.equal(f.calls(),count);});
