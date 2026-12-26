@@ -1,0 +1,3 @@
+# G09.8E — Append-only audit guard
+
+Four Genesis audit tables reject UPDATE, DELETE and TRUNCATE through statement-level ALWAYS triggers, including zero-row statements. Existing INSERT paths unchanged. This protects against normal SQL mutation, not privileged DDL, trigger removal, database restore or forged inserts. No external immutable storage, hash chaining or independent signing yet. Existing audit tables outside Genesis not covered. Staging tests intentionally issue denied zero-row mutations and truncate on empty synthetic tables only; no production changes. Audit retention and correction procedures require review.
