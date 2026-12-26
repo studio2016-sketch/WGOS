@@ -1,0 +1,3 @@
+# G09.9D — Integrated acceptance and dependency candidate
+
+Run 52011388675 at 27e4340 passed 618 native tests, Next build, loopback HTTP/browser/portfolio acceptance (390px and 1280px). Genesis flags remain off in legacy browser fixture. npm audit reports next critical, parse5/postcss/sharp/source-map-js high, semver moderate. Candidate CI resolves next 16.5.3 and parse5 8.1.1 (major), runs non-force audit fix, exports exact manifests and patch, tests and requires audit gate. Candidate changes remain in runner only; no auto commit, no deployment. Review exact lock diff and compatibility before applying. Existing production hold remains.
