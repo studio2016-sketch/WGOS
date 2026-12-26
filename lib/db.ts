@@ -7,3 +7,9 @@ export function db(){
  if(!url)throw new Error("DATABASE_URL is not configured.");
  return neon(url);
 }
+
+export function genesisSchedulerDb(){
+ const url=process.env.WGOS_GENESIS_SCHEDULER_DATABASE_URL;
+ if(!url)throw new Error("Restricted scheduler connection unavailable.");
+ return neon(url);
+}

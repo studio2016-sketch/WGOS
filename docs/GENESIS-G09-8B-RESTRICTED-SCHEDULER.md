@@ -1,0 +1,3 @@
+# G09.8B — Restricted scheduler connection
+
+Dedicated scheduler control reader role, no login by default; provision login and secret privately only after review. SQL role creation is a one-time DBA provisioning script, not automatic production migration. Role can read only scheduler control through RLS; no grant to other Genesis tables. Restricted connection checks exact current role and unsafe flags/write privileges, fails closed on missing URL, no fallback. Existing cron jobs still use legacy database connections; this is only the scheduler gate, not full runtime isolation. Stage probe role used to verify default deny. No production changes. Native build and real restricted login pending.
