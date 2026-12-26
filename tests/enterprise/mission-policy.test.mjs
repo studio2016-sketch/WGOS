@@ -6,3 +6,7 @@ const cases=[["eligible",{},null],["protected",{"protectedExposureCents":1},"PRO
 for(const [name,patch,reason] of cases)test(name,()=>{const r=assessMissionCandidate({...good,...patch});assert.equal(r.externalExecution,false);assert.equal(r.status,reason?"HOLD":"EXECUTIVE_REVIEW");if(reason)assert.ok(r.reasons.includes(reason));});
 test("null fails closed",()=>assert.equal(assessMissionCandidate(null).status,"HOLD"));
 test("rules frozen",()=>assert.ok(Object.isFrozen(missionPolicy.rules)));
+
+test("custom policy cannot relax cap",()=>assert.equal(assessMissionCandidate({...good,debtBps:8000},{rules:{propertyMaxDebtBps:9000}}).status,"HOLD"));
+test("malformed policy holds",()=>assert.equal(assessMissionCandidate(good,null).status,"HOLD"));
+test("stricter cap honored",()=>assert.equal(assessMissionCandidate(good,{rules:{propertyMaxDebtBps:4000}}).status,"HOLD"));
