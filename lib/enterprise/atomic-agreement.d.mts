@@ -1,0 +1,1 @@
+export function prepareAgreementAtomically(sql:(parts:TemplateStringsArray,...params:any[])=>Promise<unknown>,proposalId:string,actor:string):Promise<{id:string;proposal_id:string;[key:string]:unknown}>;
