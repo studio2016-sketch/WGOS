@@ -1,4 +1,5 @@
 import "server-only";
+import {recordWorkflowFailure} from "./enterprise/atomic-workflow-failure.mjs";
 import {db} from "./db";
 import {claimWorkflowEvent} from "./workflow-claim.mjs";
 import {claimAuthorizedWorkflowEvent} from "./enterprise/workflow-authorization.mjs";
@@ -81,6 +82,9 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
   }catch(e){
    failed++;
    const error=e instanceof Error?e.message:"Workflow processing failed";
+   if(process.env.WGOS_ATOMIC_WORKFLOW_FAILURE_ENABLED==="true"){
+    await recordWorkflowFailure(sql,String(event.id),String(event.brand_id),error);
+   }else{
    const failedRows:any[]=await sql`UPDATE wgos.outbox_events
     SET last_error=${error},status='FAILED'
     WHERE id=${event.id}::uuid AND status='PROCESSING'
@@ -95,6 +99,7 @@ export async function processClientDecisionEvents(input:{limit?:number}={}){
     await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload)
      VALUES(${event.brand_id},'OWNER','IN_APP','WORKFLOW_FAILED','PENDING',
       jsonb_build_object('outbox_event_id',${String(event.id)},'topic',${String(event.topic)},'error',${error}))`;
+   }
    }
   }
  }
