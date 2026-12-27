@@ -18,3 +18,9 @@ export async function genesisWorkflowAttention(){
  if(process.env.WGOS_GENESIS_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false} as const;
  return masterWorkflowAttention({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
 }
+
+import {masterRecoveryHealth} from "./master-recovery-health.mjs";
+export async function genesisRecoveryHealth(){
+ if(process.env.WGOS_GENESIS_ENABLED!=="true"||process.env.WGOS_GENESIS_RECOVERY_HEALTH_ENABLED!=="true")return {status:"UNAVAILABLE",externalExecution:false} as const;
+ return masterRecoveryHealth({getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params)});
+}

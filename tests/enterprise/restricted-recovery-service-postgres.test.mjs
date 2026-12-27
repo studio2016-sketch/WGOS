@@ -31,7 +31,7 @@ test("restricted recovery caller can execute only controlled functions",async()=
 
  await pg.exec("ALTER TABLE wgos.notification_events DROP CONSTRAINT notification_events_payload_check");
  await pg.exec(readFileSync("database/security/067-genesis-recovery-service.sql","utf8"));
- await pg.exec("CREATE FUNCTION wgos.genesis_reject_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'immutable'; END; $");
+ await pg.exec("CREATE FUNCTION wgos.genesis_reject_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $body$ BEGIN RAISE EXCEPTION 'immutable'; END; $body$");
  await pg.exec(readFileSync("database/security/068-genesis-recovery-health.sql","utf8"));
  for(const table of ["genesis_automation_control","genesis_workflow_grants","genesis_brand_scope","genesis_scopes","genesis_recovery_grants","genesis_notice_recovery"]){
  await pg.exec("ALTER TABLE wgos."+table+" ENABLE ROW LEVEL SECURITY; ALTER TABLE wgos."+table+" FORCE ROW LEVEL SECURITY");
