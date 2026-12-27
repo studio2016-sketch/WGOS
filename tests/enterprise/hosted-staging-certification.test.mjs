@@ -12,7 +12,7 @@ test("hosting diagnostics expose only bounded platform names and no credential v
  const env={VERCEL:"1",VERCEL_ENV:"preview",VERCEL_TARGET_ENV:"staging",VERCEL_PROJECT_ID:policy.projectId,VERCEL_GIT_COMMIT_REF:policy.gitBranch,WGOS_ENVIRONMENT:"staging",DATABASE_URL:"postgresql://fixture:fake@"+policy.databaseHosts[0]+"/wgos_staging?sslmode=require",NEON_AUTH_BASE_URL:policy.authBaseUrl,NEON_AUTH_TRUSTED_ORIGIN:policy.origin,npm_lifecycle_event:"build",INIT_CWD:"/vercel/build"};
  assert.equal(gate.certifyHostedStaging(env).eligible,true);
  const denied=gate.certifyHostedStaging({...env,VERCEL_UNREVIEWED_FLAG:"private-value",VERCEL_OIDC_TOKEN:"private-token",STRIPE_SECRET_KEY:"private-key",CUSTOM_PROVIDER:"private-custom"},["CUSTOM_PROVIDER"]);
- assert.equal(denied.eligible,false);assert.deepEqual(denied.diagnostic,{unknownCount:2,platformCandidates:[]});assert.ok(!JSON.stringify(denied).includes("private"));
+ assert.equal(denied.eligible,false);assert.deepEqual(denied.diagnostic,{unknownCount:2,platformCandidates:[],applicationKeyNames:["STRIPE_SECRET_KEY"],otherReferencedCount:1});assert.ok(!JSON.stringify(denied).includes("private"));
 });
 
 test("platform metadata does not become application configuration; provider keys still fail closed",()=>{
@@ -20,4 +20,10 @@ test("platform metadata does not become application configuration; provider keys
  assert.equal(gate.certifyHostedStaging(env).eligible,true);
  for(const key of ["NEXT_PUBLIC_WGOS_UNKNOWN","RESEND_API_KEY","GOOGLE_REFRESH_TOKEN_MGMT","STRIPE_SECRET_KEY","AWS_ACCESS_KEY_ID","DATABASE_SECONDARY_URL","WGOS_OWNER_INBOUND_ALERTS_ENABLED"])assert.equal(gate.certifyHostedStaging({...env,[key]:"fixture"}).eligible,false);
  assert.equal(gate.certifyHostedStaging({...env,CUSTOM_PROVIDER:"fixture"},["CUSTOM_PROVIDER"]).eligible,false);
+});
+
+test("noncredential cloud metadata is permitted while AWS credentials remain denied",()=>{
+ const env={VERCEL:"1",VERCEL_ENV:"preview",VERCEL_TARGET_ENV:"staging",VERCEL_PROJECT_ID:policy.projectId,VERCEL_GIT_COMMIT_REF:policy.gitBranch,WGOS_ENVIRONMENT:"staging",DATABASE_URL:"postgresql://fixture:fake@"+policy.databaseHosts[0]+"/wgos_staging?sslmode=require",NEON_AUTH_BASE_URL:policy.authBaseUrl,NEON_AUTH_TRUSTED_ORIGIN:policy.origin,AWS_REGION:"us-east-1",AWS_DEFAULT_REGION:"us-east-1",AWS_EXECUTION_ENV:"fixture"};
+ assert.equal(gate.certifyHostedStaging(env).eligible,true);
+ for(const key of ["AWS_ACCESS_KEY_ID","AWS_SECRET_ACCESS_KEY","AWS_SESSION_TOKEN"]){const denied=gate.certifyHostedStaging({...env,[key]:"fixture-private-value"});assert.equal(denied.eligible,false);assert.deepEqual(denied.diagnostic.applicationKeyNames,[key]);assert.ok(!JSON.stringify(denied).includes("fixture-private-value"))}
 });
