@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {PGlite} from "@electric-sql/pglite";
 import {runRestrictedNoticeRecovery} from "../../lib/enterprise/restricted-notice-runtime.mjs";
+import {persistRecoveryHealth} from "../../lib/enterprise/recovery-health.mjs";
 const id="00000000-0000-0000-0000-000000000001";
 test("restricted recovery caller can execute only controlled functions",async()=>{
  const pg=new PGlite();
@@ -30,6 +31,8 @@ test("restricted recovery caller can execute only controlled functions",async()=
 
  await pg.exec("ALTER TABLE wgos.notification_events DROP CONSTRAINT notification_events_payload_check");
  await pg.exec(readFileSync("database/security/067-genesis-recovery-service.sql","utf8"));
+ await pg.exec("CREATE FUNCTION wgos.genesis_reject_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'immutable'; END; $");
+ await pg.exec(readFileSync("database/security/068-genesis-recovery-health.sql","utf8"));
  for(const table of ["genesis_automation_control","genesis_workflow_grants","genesis_brand_scope","genesis_scopes","genesis_recovery_grants","genesis_notice_recovery"]){
  await pg.exec("ALTER TABLE wgos."+table+" ENABLE ROW LEVEL SECURITY; ALTER TABLE wgos."+table+" FORCE ROW LEVEL SECURITY");
  }
@@ -37,6 +40,14 @@ test("restricted recovery caller can execute only controlled functions",async()=
  assert.equal((await runRestrictedNoticeRecovery(sql,{enabled:true})).status,"UNAVAILABLE");
  await pg.exec("SET ROLE wgos_genesis_recovery_caller");
  try{
+ await assert.rejects(()=>pg.query("SELECT * FROM wgos.genesis_recovery_health"));
+ const start={component:"genesis_notice_recovery",runId:id,phase:"STARTED",status:"STARTED"};
+ const finish={...start,phase:"FINISHED",status:"COMPLETE",durationMs:5,examined:1,restored:1,held:0,httpStatus:200};
+ await assert.rejects(()=>persistRecoveryHealth(sql,finish));
+ await persistRecoveryHealth(sql,start);
+ await assert.rejects(()=>persistRecoveryHealth(sql,start));
+ await persistRecoveryHealth(sql,finish);
+ await assert.rejects(()=>persistRecoveryHealth(sql,finish));
  await assert.rejects(()=>pg.query("SELECT * FROM wgos.outbox_events"));
  await assert.rejects(()=>pg.query("INSERT INTO wgos.notification_events(brand_id) VALUES('a')"));
  assert.equal((await pg.query("SELECT * FROM wgos.recovery_discover(51)")).rows.length,0);
@@ -47,5 +58,7 @@ test("restricted recovery caller can execute only controlled functions",async()=
  assert.deepEqual(await runRestrictedNoticeRecovery(sql,{enabled:true,limit:1}),{status:"COMPLETE",examined:0,restored:0,held:0,externalExecution:false});
  }finally{await pg.exec("RESET ROLE")}
  assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos.notification_events")).rows[0].n,1);
+ assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos.genesis_recovery_health")).rows[0].n,2);
+ await assert.rejects(()=>pg.query("UPDATE wgos.genesis_recovery_health SET status='STARTED'"));
  }finally{await pg.close()}
 });
