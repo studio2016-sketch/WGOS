@@ -1,0 +1,3 @@
+# G09.9R
+
+CI 52078245824 and 52078414041 passed; latest 625 native tests, zero npm findings and full acceptance. Server adapter uses dedicated connection and opt-in flag. Runtime checks exact nonprivileged caller role and no membership in definer role, calls only controlled discover/restore functions, bounded 20 default/50 max, stops on uncertain result. Fixture extended to force RLS and run actual runtime under caller role; CI pending. Old direct-query batch remains unwired. No scheduler, HTTP route, real login, actual staging migration or production changes. Empty batch not proof of health; grant administration and role provisioning remain open.

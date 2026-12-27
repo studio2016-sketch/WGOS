@@ -1,0 +1,1 @@
+export function runRestrictedNoticeRecovery(sql:(parts:TemplateStringsArray,...params:any[])=>Promise<unknown>,options?:{enabled?:boolean;limit?:number}):Promise<{status:string;examined:number;restored:number;held:number;uncertain?:number;externalExecution:false}>;
