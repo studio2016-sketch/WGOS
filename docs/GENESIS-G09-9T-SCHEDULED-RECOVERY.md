@@ -1,0 +1,3 @@
+# G09.9T — Dedicated scheduling entry point
+
+Added isolated GET route with separate minimum 32-character bearer secret, constant-time comparison, opt-in flag, bounded response, no-store, sanitized errors, and restricted recovery server adapter only. No change to existing cron schedule or Vercel deployment hold. No live secret, hosted deployment, scheduler registration or invocation. Tests cover authentication, disabled state, successful invocation and failure handling. Native CI pending. Staging remains paused with no active recovery grants. Proposed cadence five minutes after hosted acceptance and protected authorization; not scheduled.
