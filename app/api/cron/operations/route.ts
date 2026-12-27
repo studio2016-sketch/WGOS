@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {randomUUID} from "crypto";
+import {dispatchOwnerAlerts} from "../../../../lib/owner-inbound-server";
 import {genesisSchedulerDb} from "../../../../lib/db";
 import {restrictedOperationsGate} from "../../../../lib/enterprise/restricted-scheduler.mjs";
 import {runDueRecurringTasks} from "../../../../lib/operations-board";
@@ -26,6 +27,7 @@ export async function GET(req:Request){
   ["discovery",()=>processDiscoveryAutomation({limit:60})],
   ["proposalDrafts",()=>ensureReadyDiscoveryProposalDrafts({limit:20})],
   ["gmail",()=>syncGmailReplies({limit:50})],
+  ...(process.env.WGOS_OWNER_INBOUND_ALERTS_ENABLED==="true"?[["ownerInboundAlerts",()=>dispatchOwnerAlerts()] as const]:[]),
   ...(process.env.WGOS_EXCEPTION_AUTOMATIONS_ENABLED==="true"
    ?[["exceptionWatch",()=>observeOperationalExceptions({limit:100})] as const]
    :[]),
