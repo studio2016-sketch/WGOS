@@ -1,6 +1,7 @@
 import "server-only";
 import {createHmac,timingSafeEqual} from "crypto";
 import {db} from "./db";
+import {reserveStudioDelivery,holdStudioDelivery,acceptStudioDelivery,alertStaleStudioDelivery,deliverySlot,validStudioRecipient,safeStudioDeliveryCode,type StudioAttempt} from "./studio2016-discovery-attempt";
 
 type DiscoveryState={status:string;readiness:number;missing:string[];questions:Array<{key:string;label:string;prompt:string;type?:string;required?:boolean}>;email_sent_at?:string|null;followup_count?:number;last_response_at?:string|null};
 
@@ -118,7 +119,7 @@ export async function processDiscoveryAutomation(input:{limit?:number}={}){
  )
  ORDER BY o.created_at ASC LIMIT ${limit}`;
  let sent=0,reminded=0,skipped=0,failed=0;const errors:string[]=[];
- for(const o of rows){try{
+ for(const o of rows){let studioAttempt:StudioAttempt|null=null;try{
   const d=o.discovery||{},meta=d._discovery||{},assessment=assessDiscovery(d);const created=new Date(o.created_at).getTime(),now=Date.now();
   const sentAt=meta.email_sent_at?new Date(meta.email_sent_at).getTime():0;const followups=Number(meta.followup_count||0);
   let kind:"initial"|"reminder"|null=null;
@@ -128,7 +129,26 @@ export async function processDiscoveryAutomation(input:{limit?:number}={}){
   else if(sentAt&&assessment.status!=="READY_FOR_PROPOSAL"&&followups<1&&now-sentAt>=24*60*60*1000)kind="reminder";
   else if(sentAt&&assessment.status!=="READY_FOR_PROPOSAL"&&followups<2&&now-sentAt>=72*60*60*1000)kind="reminder";
   if(!kind){console.log("DISCOVERY_SKIP",JSON.stringify({id:String(o.id),reason:"not_due",ageMinutes:Math.round((now-created)/60000),sentAt:meta.email_sent_at||null,followups,status:assessment.status,readiness:assessment.readiness}));skipped++;continue;}
-  const prepared=await prepareDiscoveryEmail(String(o.id));if(!prepared){skipped++;continue;}
+  if(o.brand_id==="studio2016"){
+   const slot=deliverySlot(kind,followups);
+   if(slot===null){skipped++;continue;}
+   studioAttempt=await reserveStudioDelivery(sql,{id:String(o.id),brand_id:o.brand_id,contact_email:o.contact_email,discovery:d},slot);
+   if(!studioAttempt){await alertStaleStudioDelivery(sql,String(o.id));skipped++;continue;}
+   if(!validStudioRecipient(o.contact_email)){
+    await holdStudioDelivery(sql,studioAttempt,"INVALID_CONTACT_EMAIL",true);
+    failed++;errors.push("INVALID_CONTACT_EMAIL");continue;
+   }
+   if(studioAttempt.legacyFailure){
+    await holdStudioDelivery(sql,studioAttempt,"HISTORICAL_DELIVERY_REVIEW_REQUIRED");
+    failed++;errors.push("HISTORICAL_DELIVERY_REVIEW_REQUIRED");continue;
+   }
+  }
+  const prepared=await prepareDiscoveryEmail(String(o.id));
+  if(studioAttempt&&(!prepared||prepared.brand_id!=="studio2016"||prepared.contact_email!==o.contact_email||!["NEW","QUALIFYING","DISCOVERY"].includes(prepared.stage))){
+   await holdStudioDelivery(sql,studioAttempt,"DELIVERY_PREPARATION_REVIEW_REQUIRED");
+   failed++;errors.push("DELIVERY_PREPARATION_REVIEW_REQUIRED");continue;
+  }
+  if(!prepared){skipped++;continue;}
   const first=String(o.contact_name||"").trim().split(/\s+/)[0]||"there";
   const subject=kind==="initial"?"A few details will help us design the right Studio2016 approach":"A quick follow-up on your Studio2016 project";
   const intro=kind==="initial"
@@ -136,7 +156,8 @@ export async function processDiscoveryAutomation(input:{limit?:number}={}){
     :`We're following up on your Studio2016 project so we can keep the recommendation moving without making assumptions.`;
   const questionText=prepared.assessment.questions.slice(0,5).map((q:any,i:number)=>`${i+1}. ${q.prompt}`).join("\n");
   const body=`Hi ${first},\n\n${intro}\n\nThe next step is a short discovery pass. You can answer the remaining questions in your private Studio2016 workspace:\n\n${prepared.url}\n\nThe most important items still open are:\n${questionText||"We have the core information needed and will review the project next."}\n\nIf you already have a rider, stage plot, venue drawing, equipment list, schedule, photos, or other technical documents, you can paste share links in the discovery workspace.\n\nWe use this step to make the proposal more accurate, reduce change orders, and make sure our recommendation reflects the outcome you're actually trying to create.\n\nStudio2016\nThe System Behind the Experience.`;
-  const delivery=await deliverViaBrandSite({to:o.contact_email,subject,body,replyTo:prepared.reply_to_email||undefined,kind,opportunityId:String(o.id)});
+  const delivery=await deliverViaBrandSite({to:o.contact_email,subject,body,replyTo:prepared.reply_to_email||undefined,kind,opportunityId:String(o.id),...(studioAttempt?{attemptId:studioAttempt.attemptId}:{})});
+  if(studioAttempt)await acceptStudioDelivery(sql,studioAttempt,delivery.id);
   const threadId=await findThread(sql,String(o.id));
   if(threadId){
    await sql`UPDATE wgos.communication_threads SET channel='EMAIL',updated_at=now() WHERE id=${threadId}::uuid`;
@@ -145,10 +166,16 @@ export async function processDiscoveryAutomation(input:{limit?:number}={}){
   }
   const nextMeta={...meta,status:assessment.status,readiness:assessment.readiness,missing:assessment.missing,questions:assessment.questions,email_sent_at:kind==="initial"?new Date().toISOString():meta.email_sent_at,followup_count:kind==="reminder"?followups+1:followups,last_email_at:new Date().toISOString()};
   const nextDiscovery={...d,_discovery:nextMeta};
-  await sql`UPDATE wgos.opportunities SET discovery=${JSON.stringify(nextDiscovery)}::jsonb,stage=CASE WHEN stage='NEW' THEN 'QUALIFYING' ELSE stage END,updated_at=now() WHERE id=${String(o.id)}::uuid`;
+  if(!studioAttempt)await sql`UPDATE wgos.opportunities SET discovery=${JSON.stringify(nextDiscovery)}::jsonb,stage=CASE WHEN stage='NEW' THEN 'QUALIFYING' ELSE stage END,updated_at=now() WHERE id=${String(o.id)}::uuid`;
   await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES('system:discovery',${kind==="initial"?"DISCOVERY_EMAIL_SENT":"DISCOVERY_REMINDER_SENT"},'opportunity',${String(o.id)},${JSON.stringify({deliveryId:delivery.id||null,readiness:assessment.readiness})}::jsonb)`;
   if(kind==="initial")sent++;else reminded++;
- }catch(e){failed++;const message=e instanceof Error?e.message:"Discovery automation failed";errors.push(message);try{
+ }catch(e){failed++;
+  if(o.brand_id==="studio2016"){
+   const code=safeStudioDeliveryCode(e);errors.push(code);
+   if(studioAttempt)try{await holdStudioDelivery(sql,studioAttempt,code);}catch{errors.push("DELIVERY_STATE_REVIEW_REQUIRED");}
+   continue;
+  }
+  const message=e instanceof Error?e.message:"Discovery automation failed";errors.push(message);try{
   const existing:any[]=await sql`SELECT id FROM wgos.notification_events WHERE brand_id=${o.brand_id} AND event_type='DISCOVERY_AUTOMATION_FAILED' AND payload->>'opportunity_id'=${String(o.id)} AND created_at>now()-interval '6 hours' LIMIT 1`;
   if(!existing[0])await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload) VALUES(${o.brand_id},'OWNER','IN_APP','DISCOVERY_AUTOMATION_FAILED','PENDING',${JSON.stringify({opportunity_id:String(o.id),error:message})}::jsonb)`;
  }catch{}}}
