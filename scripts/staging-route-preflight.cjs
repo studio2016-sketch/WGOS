@@ -1,11 +1,12 @@
 // Offline staging route preflight. Does not lift the existing deployment hold.
 const allowedKeys=new Set(["WGOS_ENVIRONMENT","WGOS_EXECUTIVE_COMMERCIAL_BRAND_IDS","NEON_AUTH_BASE_URL","NEON_AUTH_TRUSTED_ORIGIN","DATABASE_URL","WGOS_ENTERPRISE_ENABLED","WGOS_GENESIS_ENABLED","WGOS_STRICT_MASTER_AUTHORITY","WGOS_MASTER_ACTOR_ID","WGOS_GENESIS_RECOVERY_HEALTH_ENABLED"]);
+function unreviewedStagingKeys(env){return Object.keys(env).filter(key=>env[key]&&!allowedKeys.has(key)).sort()}
 function inspectStagingRoute(env,policy){
  const reject=reason=>({eligible:false,reason});
  if(env.WGOS_ENVIRONMENT!=="staging")return reject("ENVIRONMENT");
  if(!policy?.origin||!policy?.databaseHosts?.length||!policy?.authBaseUrl)return reject("POLICY_INCOMPLETE");
  // Deny unknown application credential/config keys, including new WGOS flags.
- for(const key of Object.keys(env))if(env[key]&&!allowedKeys.has(key))return reject("UNREVIEWED_CONFIGURATION");
+ if(unreviewedStagingKeys(env).length)return reject("UNREVIEWED_CONFIGURATION");
  try{
  const db=new URL(env.DATABASE_URL),auth=new URL(env.NEON_AUTH_BASE_URL),origin=new URL(env.NEON_AUTH_TRUSTED_ORIGIN);
  if(!["postgres:","postgresql:"].includes(db.protocol)||!policy.databaseHosts.includes(db.hostname)||db.port&&db.port!=="5432"||db.pathname!=="/wgos_staging"||db.hash||!db.username||!db.password)return reject("DATABASE_ROUTE");
@@ -15,4 +16,4 @@ function inspectStagingRoute(env,policy){
  return {eligible:true,reason:"ROUTE_MATCH_ONLY"};
  }catch{return reject("INVALID_ROUTE")}
 }
-module.exports={inspectStagingRoute};
+module.exports={inspectStagingRoute,unreviewedStagingKeys};

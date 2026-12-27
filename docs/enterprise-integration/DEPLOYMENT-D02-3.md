@@ -1,0 +1,3 @@
+# D02.3 — First hosted Genesis build
+
+CI 52157546991 passed 633 tests, audit, build and browser fixtures. Vercel accepted exact commit f556f59cd5fdcd8b3665c8e59e7eab9dc3cc4c9f into dedicated staging project (deployment dpl_3o99AbqDywVcWcwVk9oue3g3GsWW). Build failed at UNREVIEWED_CONFIGURATION, after source clone and dependency install. No live release. Added explicit common npm/shell runtime metadata and bounded diagnostic names for conventional platform keys only; unknown credentials remain rejected, no values logged. Retest before next deployment. Persisted open PR inventory and overlap notes. No production changes.

@@ -10,7 +10,10 @@ function assertIntegrationReleaseGate(env = process.env) {
   const policy=require('../config/genesis-staging-route.json');
   if(blocked||env.VERCEL_PROJECT_ID===policy.projectId){
     const result=certifyHostedStaging(env);
-    if(!result.eligible)throw Error('WGOS_INTEGRATION_DEPLOYMENT_BLOCKED: '+result.reason);
+    if(!result.eligible){
+      if(result.diagnostic)console.warn("WGOS_STAGING_CONFIGURATION_DIAGNOSTIC",JSON.stringify(result.diagnostic));
+      throw Error('WGOS_INTEGRATION_DEPLOYMENT_BLOCKED: '+result.reason);
+    }
   }
 }
 module.exports = { assertIntegrationReleaseGate };
