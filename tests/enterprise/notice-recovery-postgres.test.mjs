@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {PGlite} from "@electric-sql/pglite";
 import {restoreMissingFailureNotice} from "../../lib/enterprise/notice-recovery.mjs";
+import {runNoticeRecoveryBatch} from "../../lib/enterprise/notice-recovery-service.mjs";
 const id="00000000-0000-0000-0000-000000000001";
 test("narrow notice recovery is gated, atomic and repeat safe",async()=>{
  const pg=new PGlite();
@@ -44,7 +45,13 @@ test("narrow notice recovery is gated, atomic and repeat safe",async()=>{
  for(const mutation of ["DELETE FROM wgos.genesis_recovery_grants","UPDATE wgos.genesis_recovery_grants SET active=false","UPDATE wgos.genesis_recovery_grants SET valid_through=now()-interval '1 second'","UPDATE wgos.genesis_recovery_grants SET brand_id='b'","UPDATE wgos.genesis_recovery_grants SET approved_by='missing'","UPDATE wgos.genesis_automation_control SET paused=true","UPDATE wgos.genesis_workflow_grants SET active=false","UPDATE wgos.genesis_scopes SET scope_class='CHARITABLE'","UPDATE wgos.outbox_events SET status='PROCESSING'","DELETE FROM wgos.dead_letter_events","INSERT INTO wgos.dead_letter_events SELECT * FROM wgos.dead_letter_events"]){
  await pg.exec("BEGIN;"+mutation);try{assert.equal(await restore(),false,mutation)}finally{await pg.exec("ROLLBACK")}
  }
- assert.equal(await restore(),true);assert.equal(await restore(),false);
+ assert.equal((await runNoticeRecoveryBatch(sql,{enabled:false})).status,"DISABLED");
+ await pg.exec("SET ROLE wgos_genesis_notice_recovery");
+ try{
+ assert.deepEqual(await runNoticeRecoveryBatch(sql,{enabled:true,limit:1}),{status:"COMPLETE",examined:1,restored:1,held:0,externalExecution:false});
+ assert.deepEqual(await runNoticeRecoveryBatch(sql,{enabled:true,limit:1}),{status:"COMPLETE",examined:0,restored:0,held:0,externalExecution:false});
+ }finally{await pg.exec("RESET ROLE")}
+ assert.equal(await restore(),false);
  for(const table of ["notification_events","genesis_notice_recovery"])assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos."+table)).rows[0].n,1);
  assert.equal((await pg.query("SELECT status FROM wgos.outbox_events")).rows[0].status,"FAILED");
  assert.equal(String((await pg.query("SELECT grant_revision FROM wgos.genesis_notice_recovery")).rows[0].grant_revision),"1");
