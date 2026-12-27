@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {PGlite} from "@electric-sql/pglite";
 import {verifyActivationDeposit} from "../../lib/enterprise/activation-deposit.mjs";
+import {activateProjectAtomically} from "../../lib/enterprise/atomic-activation.mjs";
 const agreement="00000000-0000-0000-0000-000000000001";
 test("actual SQL deposit gate rejects unsafe financial evidence",async()=>{
  const pg=new PGlite();
@@ -38,5 +39,25 @@ test("actual SQL deposit gate rejects unsafe financial evidence",async()=>{
  try{assert.equal(await check(),false,mutation)}finally{await pg.exec("ROLLBACK")}
  }
  assert.equal(await check(),true);
+ await pg.exec(`ALTER TABLE wgos.proposals ADD COLUMN organization_id uuid, ADD COLUMN opportunity_id uuid;
+ CREATE TABLE wgos.opportunities(id uuid PRIMARY KEY,brand_id text,title text,owner_subject text,stage text,updated_at timestamptz);
+ CREATE TABLE wgos.projects(id uuid DEFAULT gen_random_uuid(),brand_id text,organization_id uuid,opportunity_id uuid,proposal_id uuid,title text,status text,owner_subject text);
+ CREATE UNIQUE INDEX project_proposal ON wgos.projects(proposal_id) WHERE proposal_id IS NOT NULL;
+ CREATE TABLE wgos.audit_events(actor_subject text,action text,entity_type text,entity_id text,metadata jsonb CHECK(metadata IS NULL));
+ INSERT INTO wgos.opportunities VALUES('00000000-0000-0000-0000-000000000005','a','Test','owner','OPEN',now());
+ UPDATE wgos.proposals SET opportunity_id='00000000-0000-0000-0000-000000000005';`);
+ const activate=()=>activateProjectAtomically(sql,agreement,"a","fixture");
+ await assert.rejects(activate);
+ assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos.projects")).rows[0].n,0);
+ assert.equal((await pg.query("SELECT stage FROM wgos.opportunities")).rows[0].stage,"OPEN");
+ await pg.exec("ALTER TABLE wgos.audit_events DROP CONSTRAINT audit_events_metadata_check");
+ await pg.exec("UPDATE wgos.opportunities SET brand_id='b'");
+ await assert.rejects(activate);
+ await pg.exec("UPDATE wgos.opportunities SET brand_id='a'");
+ const first=await activate(),second=await activate();
+ assert.equal(first.id,second.id);
+ assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos.projects")).rows[0].n,1);
+ assert.equal((await pg.query("SELECT count(*)::int AS n FROM wgos.audit_events")).rows[0].n,1);
+ assert.equal((await pg.query("SELECT stage FROM wgos.opportunities")).rows[0].stage,"WON");
  }finally{await pg.close()}
 });

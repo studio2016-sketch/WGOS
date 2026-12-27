@@ -1,0 +1,1 @@
+export function activateProjectAtomically(sql:(parts:TemplateStringsArray,...params:any[])=>Promise<unknown>,agreementId:string,brandId:string,actor:string):Promise<{id:string;brand_id:string;[key:string]:unknown}>;
