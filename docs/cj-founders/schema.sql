@@ -112,12 +112,12 @@ BEGIN
 END $$;
 CREATE TABLE IF NOT EXISTS wgos.cj_checkout_attempts(actor_hash text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS cj_checkout_actor_time ON wgos.cj_checkout_attempts(actor_hash,created_at);
-CREATE OR REPLACE FUNCTION wgos.cj_allow_checkout(p_actor text) RETURNS boolean LANGUAGE plpgsql AS $
+CREATE OR REPLACE FUNCTION wgos.cj_allow_checkout(p_actor text) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN
  PERFORM pg_advisory_xact_lock(hashtext('wgos.cj_checkout_attempts'));
  IF (SELECT count(*) FROM wgos.cj_checkout_attempts WHERE actor_hash=p_actor AND created_at>now()-interval '15 minutes')>=4
  OR (SELECT count(*) FROM wgos.cj_checkout_attempts WHERE created_at>now()-interval '1 minute')>=30 THEN RETURN false; END IF;
  INSERT INTO wgos.cj_checkout_attempts(actor_hash) VALUES(p_actor);
  RETURN true;
-END $;
+END $$;
 COMMIT;
