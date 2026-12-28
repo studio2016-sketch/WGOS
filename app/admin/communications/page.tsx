@@ -28,6 +28,6 @@ export default async function CommunicationsPage({searchParams}:{searchParams:Pr
   {unavailable&&<p role="status">Some conversations could not be loaded. Please refresh.</p>}
   <CommunicationWorkspace threads={threads} messages={messages} brands={refs.brands}
    organizations={refs.organizations} contacts={refs.contacts||[]} selectedId={selected?.id}
-   focusConversation={Boolean(query.thread&&query.thread===String(selected?.id))} selectedBrand={selectedBrand} trash={trash} ownerResponseEnabled={process.env.WGOS_OWNER_INBOUND_ALERTS_ENABLED==="true"}/>
+   focusConversation={Boolean(query.thread&&query.thread===String(selected?.id))} selectedBrand={selectedBrand} trash={trash} ownerResponseEnabled={process.env.WGOS_OWNER_INBOUND_ALERTS_ENABLED==="true"} ownerDraftEnabled={process.env.WGOS_OWNER_INBOUND_ALERTS_ENABLED==="true"&&process.env.WGOS_OWNER_RESPONSE_DRAFTS_ENABLED==="true"}/>
  </main>;
 }
