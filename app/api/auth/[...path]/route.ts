@@ -41,7 +41,7 @@ async function proxy(req:Request,{params}:{params:Promise<{path:string[]}>}){
  const staging=process.env.WGOS_ENVIRONMENT==="staging";
  const otpRoute=suffix==="email-otp/send-verification-otp"||suffix==="sign-in/email-otp";
  if(!staging&&suffix==="sign-in/email-otp")return NextResponse.json({error:"AUTH_ROUTE_NOT_ALLOWED"},{status:404,headers:{"Cache-Control":"no-store, private"}});
- let body:Buffer|undefined;
+ let body:Awaited<ReturnType<typeof requestBody>>;
  if(staging&&otpRoute){
   const deny=()=>NextResponse.json({error:"STAGING_ENROLLMENT_UNAVAILABLE"},{status:403,headers:{"Cache-Control":"no-store, private"}});
   if(req.method!=="POST"||req.headers.get("origin")!==incomingUrl.origin||incomingUrl.search||req.headers.get("content-type")?.split(";")[0].trim()!=="application/json")return deny();
