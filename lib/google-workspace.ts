@@ -1,4 +1,5 @@
 import "server-only";
+import {verifyGmailSendingAddress} from "./communication-sender.mjs";
 
 const TOKEN_URL="https://oauth2.googleapis.com/token";
 
@@ -65,12 +66,14 @@ export async function cancelGoogleCalendarEvent(externalId:string){
 
 function b64url(value:string){return Buffer.from(value,"utf8").toString("base64").replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function headerSafe(value:unknown){return String(value??"").replace(/[\r\n]+/g," ").trim();}
-export async function sendGoogleEmail(input:{to:string;subject:string;body:string;fromName?:string|null;replyTo?:string|null;threadId?:string|null;inReplyTo?:string|null;references?:string|null}){
+export async function sendGoogleEmail(input:{to:string;subject:string;body:string;fromName?:string|null;fromAddress?:string;replyTo?:string|null;threadId?:string|null;inReplyTo?:string|null;references?:string|null}){
  const token=await accessToken("GOOGLE_REFRESH_TOKEN_MGMT");
  const account=headerSafe(process.env.GOOGLE_GMAIL_ACCOUNT||"");if(!account)throw new Error("GOOGLE_GMAIL_ACCOUNT is not configured");
+ // Existing internal/system emails keep the management identity; customer replies explicitly request a verified alias.
+ const fromAddress=input.fromAddress===undefined?account:await verifyGmailSendingAddress(input.fromAddress,()=>googleJson("https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs",token));
  const lines=[
   "To: "+headerSafe(input.to),
-  "From: "+(input.fromName?headerSafe(input.fromName)+" <"+account+">":account),
+  "From: "+(input.fromName?headerSafe(input.fromName)+" <"+fromAddress+">":fromAddress),
   input.replyTo?"Reply-To: "+headerSafe(input.replyTo):"",
   input.inReplyTo?"In-Reply-To: "+headerSafe(input.inReplyTo):"",
   input.references?"References: "+headerSafe(input.references):"",
