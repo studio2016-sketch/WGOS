@@ -3,7 +3,7 @@ import BrandFilter from './BrandFilter';
 import GlobalSearch from './GlobalSearch';
 import WorkspaceIcon from './WorkspaceIcon';
 import {studioPursuitBrand,contractPursuitHref,festivalBrand,festivalHref} from '../../lib/workspace-links';
-type ActiveKey='home'|'clients'|'work'|'showprep'|'messages'|'calendar'|'people'|'money'|'marketing'|'resources'|'inventory'|'contracts'|'pursuits'|'festivals'|'agents';
+type ActiveKey='invoices'|'home'|'clients'|'work'|'showprep'|'messages'|'calendar'|'people'|'money'|'marketing'|'resources'|'inventory'|'contracts'|'pursuits'|'festivals'|'agents';
 export default function AdminNav({active,brands=[],brand}:{active:ActiveKey;brands?:any[];brand?:string}){
  const q=brand?'?brand='+encodeURIComponent(brand):'';
  const studio=studioPursuitBrand(brands,brand);
@@ -19,6 +19,7 @@ export default function AdminNav({active,brands=[],brand}:{active:ActiveKey;bran
  ...(artists?[{label:'Festival bookings',key:'festivals',href:festivalHref(artists.id),group:'Growth'}]:[]),
  {label:'Marketing',key:'marketing',href:'/admin/marketing'+q,group:'Growth'},
  {label:'Contracts',key:'contracts',href:'/admin'+q+'#contracting',group:'Business'},
+ ...(process.env.WGOS_HOSTED_INVOICE_LINKS_ENABLED==='true'?[{label:'Invoice links',key:'invoices',href:'/admin/invoices'+q,group:'Business'}]:[]),
  {label:'Money',key:'money',href:'/admin/operations'+q+'#finance',group:'Business'},
  {label:'People',key:'people',href:'/admin/people'+q,group:'Business'},
  {label:'Inventory',key:'inventory',href:'/admin/inventory'+q,group:'Business'},
