@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {PGlite} from '@electric-sql/pglite';
-import {parseLine, recordLine, campaignReport} from '../../lib/travel/settlements.ts';
+import {parseLine, recordLine, campaignReport, repeatSignal} from '../../lib/travel/settlements.ts';
 
 const campaignId = '4b947ae2-8c57-4a95-8e40-1521b452fe12';
 const foreignId = '5272ad16-6eea-4c3b-8ec0-8bf072b33875';
@@ -44,13 +44,24 @@ test('Postgres isolates brands, retries and collisions, reporting clicks and cas
     await record({lineReference:'G',kind:'BOOKING_CONFIRMED',amountCents:0,bookingReference:'booking-1'});
     await record({lineReference:'H',businessDate:'2027-03-01',amountCents:9999});
     await record({lineReference:'I',campaignId:null,amountCents:10});
-    await sql`INSERT INTO wgos.growth_events VALUES ('agency',${campaignId},'CLICK','2027-03-02T00:00:00Z'),('agency',${campaignId},'CLICK','2027-03-31T23:59:59Z'),('agency',${campaignId},'CLICK','2027-03-01T23:59:59Z'),('agency',${campaignId},'CLICK','2027-04-01T00:00:00Z'),('agency',${campaignId},'SALE','2027-03-05T12:00:00Z'),('other',${foreignId},'CLICK','2027-03-05T12:00:00Z')`;
+    await sql`INSERT INTO wgos.growth_events VALUES ('agency',${campaignId},'CLICK','2027-03-02T00:00:00Z'),('agency',${campaignId},'CLICK','2027-03-31T23:59:59Z'),('agency',${campaignId},'CLICK','2027-03-01T23:59:59Z'),('agency',${campaignId},'CLICK','2027-04-01T00:00:00Z'),('agency',${campaignId},'WEBSITE_VISIT','2027-03-05T12:00:00Z'),('agency',${campaignId},'SALE','2027-03-05T12:00:00Z'),('other',${foreignId},'CLICK','2027-03-05T12:00:00Z')`;
     const report = await campaignReport(sql,'agency','2027-03-31');
     assert.equal(report.rows.length,2);
-    assert.deepEqual(report.rows[0],{campaign_id:campaignId,campaign_name:'Traveler shares',recorded_clicks:'2',confirmed_booking_references:'1',cancelled_booking_references:'1',commission_received_cents:'3200',commission_reversed_cents:'450',direct_cost_paid_cents:'300',direct_cost_refunded_cents:'50',cash_contribution_cents:'2500'});
+    assert.deepEqual(report.rows[0],{campaign_id:campaignId,campaign_name:'Traveler shares',recorded_clicks:'2',recorded_landings:'1',repeat_signal:'REVIEW_FOR_REPEAT',confirmed_booking_references:'1',cancelled_booking_references:'1',commission_received_cents:'3200',commission_reversed_cents:'450',direct_cost_paid_cents:'300',direct_cost_refunded_cents:'50',cash_contribution_cents:'2500'});
     assert.equal(report.rows[1].campaign_id,null);
     assert.equal(report.rows[1].cash_contribution_cents,'10');
     await assert.rejects(database.exec(`UPDATE wgos.travel_settlement_lines SET campaign_id='${foreignId}' WHERE brand_id='agency'`));
     assert.equal((await campaignReport(sql,'empty','2027-03-31')).rows.length,0);
   } finally { await database.close(); }
+});
+
+
+test('repeat candidates depend on recorded cash and expenses', () => {
+  const row = {campaign_id:campaignId,commission_received_cents:'1000',commission_reversed_cents:'200',direct_cost_paid_cents:'500',cash_contribution_cents:'300',recorded_clicks:'0'};
+  assert.equal(repeatSignal(row),'REVIEW_FOR_REPEAT');
+  assert.equal(repeatSignal({...row,campaign_id:null}),'UNATTRIBUTED');
+  assert.equal(repeatSignal({...row,direct_cost_paid_cents:'0',recorded_clicks:'1000000'}),'AWAIT_RECEIPTS_AND_COSTS');
+  assert.equal(repeatSignal({...row,commission_received_cents:'0'}),'AWAIT_RECEIPTS_AND_COSTS');
+  assert.equal(repeatSignal({...row,commission_reversed_cents:'1000'}),'REVIEW_LOSS_OR_BREAK_EVEN');
+  assert.equal(repeatSignal({...row,cash_contribution_cents:'-1'}),'REVIEW_LOSS_OR_BREAK_EVEN');
 });
