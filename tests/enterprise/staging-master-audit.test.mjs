@@ -10,7 +10,7 @@ test("receipt query pins the actor, exact writer, forced RLS and required mappin
  assert.deepEqual(await appendStagingMasterRead(async(parts,...params)=>{
   assert.deepEqual(params,["fixture-master"]);
   const q=parts.join("");
-  for(const token of ["current_user='wgos_stage_audit_writer'","session_user=current_user","current_database()='wgos_staging'","genesis_staging_audit_owner","genesis_append_only","staging_master_inspection","c.relforcerowsecurity","pg_get_expr","has_column_privilege","RETURNING id"])assert.ok(q.includes(token),token);
+  for(const token of ["current_user='wgos_stage_audit_writer'","session_user=current_user","current_database()='wgos_staging'","genesis_staging_audit_owner","genesis_append_only","staging_master_inspection","c.relforcerowsecurity","pg_get_expr","has_column_privilege","has_any_column_privilege","has_database_privilege","has_sequence_privilege","has_function_privilege","pg_attribute","NOT q.polpermissive","RETURNING id"])assert.ok(q.includes(token),token);
   return [{id}];
  },"fixture-master","fixture-master"),[{id}]);
 });
