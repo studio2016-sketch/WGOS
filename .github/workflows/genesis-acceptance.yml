@@ -1,7 +1,7 @@
 name: Genesis isolated acceptance
 on:
   push:
-    branches: [genesis/g01-mission-policy]
+    branches: [genesis/g01-mission-policy, genesis/d03-6-role-attestation]
   workflow_dispatch:
 permissions:
   contents: read

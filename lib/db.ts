@@ -19,3 +19,11 @@ export function genesisNoticeRecoveryDb(){
  if(!url)throw new Error("Restricted recovery connection unavailable.");
  return neon(url);
 }
+
+// Separate staging-only connection; never fall back to the application reader or admin.
+export function stagingMasterAuditDb(){
+ if(process.env.WGOS_ENVIRONMENT!=="staging")throw new Error("Staging audit connection unavailable.");
+ const url=process.env.WGOS_STAGING_MASTER_AUDIT_DATABASE_URL;
+ if(!url)throw new Error("Staging audit connection unavailable.");
+ return neon(url);
+}
