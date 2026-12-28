@@ -20,14 +20,14 @@ test("owner inbound capture and dispatch isolate brands and hold uncertain sends
  const sql=async(parts,...params)=>(await pg.query(parts.reduce((s,p,i)=>s+(i?"$"+i:"")+p,""),params)).rows;
  const id="00000000-0000-4000-8000-000000000002",thread="00000000-0000-4000-8000-000000000001";
  const calls=[];const send=async x=>{calls.push(x);return {messageId:"provider-1"}};
- assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app",messageId:id}),{sent:1,uncertain:0});
+ assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app",authorizeSend:async()=>true,messageId:id}),{sent:1,uncertain:0});
  assert.equal(calls[0].to,"a@example.test");assert.ok(calls[0].body.includes(thread));
- assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app",messageId:id}),{sent:0,uncertain:0});
+ assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app",authorizeSend:async()=>true,messageId:id}),{sent:0,uncertain:0});
  assert.equal(await chooseOwnerResponse(sql,{threadId:thread,messageId:id,actorId:"b-owner",mode:"AI_DRAFT"}),false);
  assert.equal(await chooseOwnerResponse(sql,{threadId:thread,messageId:id,actorId:"a-owner",mode:"AI_DRAFT"}),true);
  assert.equal(await chooseOwnerResponse(sql,{threadId:thread,messageId:id,actorId:"a-owner",mode:"PERSONAL"}),false);
  await pg.exec(`INSERT INTO wgos.communication_messages(id,thread_id,direction) VALUES('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','INBOUND');`);
- assert.deepEqual(await deliverOwnerAlerts(sql,async()=>{throw Error("provider uncertain")},{enabled:true,origin:"https://wgos.app"}),{sent:0,uncertain:1});
- assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app"}),{sent:0,uncertain:0});
+ assert.deepEqual(await deliverOwnerAlerts(sql,async()=>{throw Error("provider uncertain")},{enabled:true,origin:"https://wgos.app",authorizeSend:async()=>true}),{sent:0,uncertain:1});
+ assert.deepEqual(await deliverOwnerAlerts(sql,send,{enabled:true,origin:"https://wgos.app",authorizeSend:async()=>true}),{sent:0,uncertain:0});
  }finally{await pg.close()}
 });
