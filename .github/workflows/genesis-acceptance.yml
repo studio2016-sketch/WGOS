@@ -33,6 +33,8 @@ jobs:
         run: npm audit --audit-level=moderate
       - name: Native enterprise regression
         run: npm run test:enterprise
+      - name: Entertainment reporting regression
+        run: node --experimental-strip-types --test tests/entertainment/report.test.mjs
       - name: Compile application
         run: npm run build
       - name: Install isolated browser
