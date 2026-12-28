@@ -3,7 +3,7 @@ import {FormEvent,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import styles from "./login.module.css";
 
-export default function LoginScreen({authConfigured,isPreview,returnToEnterprise}:{authConfigured:boolean;isPreview:boolean;returnToEnterprise:boolean}){
+export default function LoginScreen({authConfigured,isPreview,returnToEnterprise,isStaging=false}:{authConfigured:boolean;isPreview:boolean;returnToEnterprise:boolean;isStaging?:boolean}){
  const router=useRouter();
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
@@ -22,6 +22,7 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
   const r=await fetch("/api/auth/sign-in/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password,rememberMe:true})});
   let d:any={};try{d=await r.json()}catch{}
   if(r.ok){
+   if(isStaging){window.location.replace("/enterprise");return;}
    const me=await fetch("/api/me",{cache:"no-store"});
    let who:any={};try{who=await me.json()}catch{}
    const role=String(who?.user?.role||"");
@@ -86,6 +87,7 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
    </header>
    <section className={styles.signIn} aria-labelledby="sign-in-heading">
     <h2 id="sign-in-heading">Sign in</h2>
+    {isStaging&&<p role="status">Isolated WGOS staging. Use your separately provisioned staging account, not your production password.</p>}
     {!authConfigured?<div className={styles.unavailable}>
      <p role="status">{isPreview?"Sign-in is unavailable in this design preview.":"Sign-in is temporarily unavailable. Please try again later."}</p>
      {isPreview&&<a className="newAction" href="https://wgos.app/login">Sign in on WGOS.app →</a>}
@@ -97,16 +99,16 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
      <label>Password<input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
      <button className="primary" disabled={busy}>{busy?"Working…":"Sign In →"}</button>
     </form>
-    <div className={styles.actions}>
+    {!isStaging&&<div className={styles.actions}>
      <button type="button" disabled={busy} onClick={sendOtp}>Send Verification Code</button>
      <button type="button" disabled={busy} onClick={reset}>Email Password Setup Link</button>
-    </div>
-    {showOtp&&<form onSubmit={verifyOtp} className={styles.form}>
+    </div>}
+    {!isStaging&&showOtp&&<form onSubmit={verifyOtp} className={styles.form}>
      <label>6-digit verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>
      <button className="primary" disabled={busy}>{busy?"Verifying…":"Verify Email →"}</button>
     </form>}
 
-    <p className="privateNote">First time here or forgot your password? Enter your email and request a password setup link.</p>
+    <p className="privateNote">{isStaging?"Staging account setup is managed separately. Your live WGOS account is unchanged.":"First time here or forgot your password? Enter your email and request a password setup link."}</p>
     </>}
    </section>
   </div>
