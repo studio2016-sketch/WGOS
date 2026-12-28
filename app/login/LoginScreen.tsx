@@ -9,6 +9,7 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
  const [password,setPassword]=useState("");
  const [otp,setOtp]=useState("");
  const [showOtp,setShowOtp]=useState(false);
+ const [stagingCodeSent,setStagingCodeSent]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
@@ -17,6 +18,25 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
    setMessage("Your password has been set. Sign in with your email and new password.");
  },[]);
 
+ async function sendStagingCode(){
+  if(!email.trim()) {setError("Enter your authorized staging email.");return;}
+  setBusy(true);setError("");setMessage("");setOtp("");
+  try{
+   const r=await fetch("/api/auth/email-otp/send-verification-otp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email.trim(),type:"sign-in"}),signal:AbortSignal.timeout(20000)});
+   if(r.ok){setStagingCodeSent(true);setMessage("Request accepted. Check your authorized staging inbox for the newest sign-in code.");}
+   else setError("Staging code could not be requested. Use the authorized staging email.");
+  }catch{setError("Unable to request a staging code. Try again.")}
+  finally{setBusy(false)}
+ }
+ async function verifyStagingCode(e:FormEvent){
+  e.preventDefault();setBusy(true);setError("");setMessage("");
+  try{
+   const r=await fetch("/api/auth/sign-in/email-otp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email.trim(),otp}),signal:AbortSignal.timeout(20000)});
+   if(r.ok){setOtp("");window.location.replace("/enterprise");return;}
+   setError("The code could not be accepted. Use the newest code or request another.");
+  }catch{setError("Staging sign-in could not complete. Try again.")}
+  finally{setBusy(false)}
+ }
  async function signIn(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");setMessage("");
   const r=await fetch("/api/auth/sign-in/email",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password,rememberMe:true})});
@@ -87,18 +107,23 @@ export default function LoginScreen({authConfigured,isPreview,returnToEnterprise
    </header>
    <section className={styles.signIn} aria-labelledby="sign-in-heading">
     <h2 id="sign-in-heading">Sign in</h2>
-    {isStaging&&<p role="status">Isolated WGOS staging. Use your separately provisioned staging account, not your production password.</p>}
+    {isStaging&&<p role="status">Isolated WGOS staging. Use an emailed sign-in code for your separately provisioned staging account. Never enter your production password here.</p>}
     {!authConfigured?<div className={styles.unavailable}>
      <p role="status">{isPreview?"Sign-in is unavailable in this design preview.":"Sign-in is temporarily unavailable. Please try again later."}</p>
      {isPreview&&<a className="newAction" href="https://wgos.app/login">Sign in on WGOS.app →</a>}
     </div>:<>
     {message&&<p role="status" aria-live="polite">{message}</p>}
     {error&&<p role="alert">{error}</p>}
-    <form onSubmit={signIn} className={styles.form}>
+    {isStaging?<form onSubmit={e=>{if(stagingCodeSent)void verifyStagingCode(e);else{e.preventDefault();void sendStagingCode()}}} className={styles.form}>
+     <label>Staging email<input type="email" autoComplete="email" required value={email} onChange={e=>{setEmail(e.target.value);setStagingCodeSent(false);setOtp("");setMessage("")}}/></label>
+     {stagingCodeSent&&<label>6-digit sign-in code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))}/></label>}
+     <button className="primary" disabled={busy}>{busy?"Working…":stagingCodeSent?"Verify code and sign in →":"Email me a sign-in code →"}</button>
+     {stagingCodeSent&&<button type="button" disabled={busy} onClick={sendStagingCode}>Request a fresh code</button>}
+    </form>:<form onSubmit={signIn} className={styles.form}>
      <label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
      <label>Password<input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
      <button className="primary" disabled={busy}>{busy?"Working…":"Sign In →"}</button>
-    </form>
+    </form>}
     {!isStaging&&<div className={styles.actions}>
      <button type="button" disabled={busy} onClick={sendOtp}>Send Verification Code</button>
      <button type="button" disabled={busy} onClick={reset}>Email Password Setup Link</button>
