@@ -2,6 +2,7 @@ import "server-only";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {db} from "./db";
+import {attestStagingReader} from "./enterprise/staging-db-role.mjs";
 import {readExistingOwner} from "./enterprise/existing-owner.mjs";
 import {platformAuthority} from "./enterprise/platform-authority.mjs";
 export function hasPlatformAuthority(identity:any){return platformAuthority(identity,process.env.WGOS_STRICT_MASTER_AUTHORITY==="true",process.env.WGOS_MASTER_ACTOR_ID);}
@@ -13,7 +14,10 @@ async function neonSession(){if(!AUTH_BASE_URL)return null;const incoming=await 
 export async function currentExistingOwner(){
  if(!authConfigured())return null;
  const session=await neonSession();
- return readExistingOwner(session,(parts,...params)=>db()(parts,...params));
+ if(!session?.user?.id)return null;
+ const sql=db();
+ if(process.env.WGOS_ENVIRONMENT==="staging"&&!await attestStagingReader((parts,...params)=>sql(parts,...params)))return null;
+ return readExistingOwner(session,(parts,...params)=>sql(parts,...params));
 }
 // Executive portfolio is global, not a scoped business workspace.
 export async function currentExecutiveOwner(){

@@ -6,5 +6,6 @@
     "ep-muddy-shape-be66khi2-pooler.c-9.us-east-2.aws.neon.tech"
   ],
   "authBaseUrl": "https://ep-muddy-shape-be66khi2.neonauth.c-9.us-east-2.aws.neon.tech/wgos_staging/auth",
-  "origin": "https://wgos-integration-staging.vercel.app"
+  "origin": "https://wgos-integration-staging.vercel.app",
+  "databaseRole": "wgos_stage_reader"
 }
