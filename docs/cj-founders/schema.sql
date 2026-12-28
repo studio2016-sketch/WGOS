@@ -10,8 +10,9 @@ CREATE TABLE IF NOT EXISTS wgos.cj_founders_products(
 );
 CREATE TABLE IF NOT EXISTS wgos.cj_founders_inventory(
  sku text NOT NULL REFERENCES wgos.cj_founders_products(sku), variant text NOT NULL DEFAULT '',
+ stripe_mode text NOT NULL CHECK(stripe_mode IN ('TEST','LIVE')),
  available_units integer NOT NULL DEFAULT 0 CHECK(available_units>=0), enabled boolean NOT NULL DEFAULT false,
- PRIMARY KEY(sku,variant)
+ PRIMARY KEY(sku,variant,stripe_mode)
 );
 INSERT INTO wgos.cj_founders_products(sku,name,category,description,art,price_cents,members_only,physical,sort_order) VALUES
  ('tee','Signature T-shirt','Apparel','Premium cotton with official artist artwork.','tee',3500,false,true,1),
@@ -27,12 +28,12 @@ INSERT INTO wgos.cj_founders_products(sku,name,category,description,art,price_ce
  ('action-duo','Articulated action figure duo','Private Collectors','Collector-grade poseable figures and instrument accessories.','action',24900,true,true,11),
  ('diorama','Illuminated miniature diorama','Private Collectors','A limited-edition miniature performance environment.','diorama',39900,true,true,12)
  ON CONFLICT(sku) DO NOTHING;
-INSERT INTO wgos.cj_founders_inventory(sku,variant)
- SELECT sku,variant FROM (VALUES ('tee'),('hoodie')) AS s(sku)
- CROSS JOIN (VALUES ('S'),('M'),('L'),('XL'),('2XL'),('3XL')) AS v(variant)
+INSERT INTO wgos.cj_founders_inventory(sku,variant,stripe_mode)
+ SELECT sku,variant,mode FROM (VALUES ('tee'),('hoodie')) AS s(sku)
+ CROSS JOIN (VALUES ('S'),('M'),('L'),('XL'),('2XL'),('3XL')) AS v(variant) CROSS JOIN (VALUES ('TEST'),('LIVE')) AS m(mode)
  ON CONFLICT DO NOTHING;
-INSERT INTO wgos.cj_founders_inventory(sku,variant)
- SELECT sku,'' FROM wgos.cj_founders_products WHERE sku NOT IN ('tee','hoodie') ON CONFLICT DO NOTHING;
+INSERT INTO wgos.cj_founders_inventory(sku,variant,stripe_mode)
+ SELECT sku,'',mode FROM wgos.cj_founders_products CROSS JOIN (VALUES ('TEST'),('LIVE')) AS m(mode) WHERE sku NOT IN ('tee','hoodie') ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS wgos.cj_fan_challenges(
  token_hash text PRIMARY KEY, email text NOT NULL, ip_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
  expires_at timestamptz NOT NULL DEFAULT now()+interval '15 minutes', used_at timestamptz
@@ -85,9 +86,9 @@ BEGIN
   IF quantity NOT BETWEEN 1 AND 5 THEN RAISE EXCEPTION 'INVALID_CART'; END IF;
   SELECT * INTO product FROM wgos.cj_founders_products WHERE sku=item->>'sku' FOR SHARE;
   IF NOT FOUND OR NOT product.enabled OR (product.members_only AND NOT p_member) OR product.stripe_tax_code IS NULL THEN RAISE EXCEPTION 'PRODUCT_UNAVAILABLE'; END IF;
-  SELECT * INTO stock FROM wgos.cj_founders_inventory WHERE sku=product.sku AND variant=COALESCE(item->>'size','') FOR UPDATE;
+  SELECT * INTO stock FROM wgos.cj_founders_inventory WHERE sku=product.sku AND variant=COALESCE(item->>'size','') AND stripe_mode=p_mode FOR UPDATE;
   IF NOT FOUND OR NOT stock.enabled OR stock.available_units<quantity THEN RAISE EXCEPTION 'PRODUCT_UNAVAILABLE'; END IF;
-  UPDATE wgos.cj_founders_inventory SET available_units=available_units-quantity WHERE sku=product.sku AND variant=stock.variant;
+  UPDATE wgos.cj_founders_inventory SET available_units=available_units-quantity WHERE sku=product.sku AND variant=stock.variant AND stripe_mode=p_mode;
   total:=total+product.price_cents*quantity; physical_order:=physical_order OR product.physical;
   contents:=contents||jsonb_build_array(jsonb_build_object('sku',product.sku,'name',product.name,'size',stock.variant,'quantity',quantity,'priceCents',product.price_cents,'taxCode',product.stripe_tax_code,'membersOnly',product.members_only,'physical',product.physical));
  END LOOP;
@@ -104,9 +105,19 @@ BEGIN
  IF NOT FOUND OR ord.state NOT IN ('RESERVED','CHECKOUT_OPEN','REVIEW') THEN RETURN false; END IF;
  FOR item IN SELECT value FROM jsonb_array_elements(ord.cart) ORDER BY value->>'sku',COALESCE(value->>'size','') LOOP
   UPDATE wgos.cj_founders_inventory SET available_units=available_units+(item->>'quantity')::integer
-  WHERE sku=item->>'sku' AND variant=COALESCE(item->>'size','');
+  WHERE sku=item->>'sku' AND variant=COALESCE(item->>'size','') AND stripe_mode=p_mode;
  END LOOP;
  UPDATE wgos.cj_founders_orders SET state='EXPIRED' WHERE id=p_id;
  RETURN true;
 END $$;
+CREATE TABLE IF NOT EXISTS wgos.cj_checkout_attempts(actor_hash text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS cj_checkout_actor_time ON wgos.cj_checkout_attempts(actor_hash,created_at);
+CREATE OR REPLACE FUNCTION wgos.cj_allow_checkout(p_actor text) RETURNS boolean LANGUAGE plpgsql AS $
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtext('wgos.cj_checkout_attempts'));
+ IF (SELECT count(*) FROM wgos.cj_checkout_attempts WHERE actor_hash=p_actor AND created_at>now()-interval '15 minutes')>=4
+ OR (SELECT count(*) FROM wgos.cj_checkout_attempts WHERE created_at>now()-interval '1 minute')>=30 THEN RETURN false; END IF;
+ INSERT INTO wgos.cj_checkout_attempts(actor_hash) VALUES(p_actor);
+ RETURN true;
+END $;
 COMMIT;
