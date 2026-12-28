@@ -48,10 +48,10 @@ async function entitlement(email:string|null){
  const active=subscriptions.some(sub=>sub.status==="active"&&!sub.pause_collection&&sub.items.data.some(item=>planIds().includes(item.price.id)));
  return {active,record,profile,subscriptions};
 }
-async function getCatalog(member:boolean,ready:boolean){
+async function getCatalog(member:boolean,ready:boolean,mode:string|null=null){
  const rows:any[]=await db()`SELECT p.*,COALESCE(array_agg(i.variant ORDER BY i.variant) FILTER(WHERE i.enabled AND i.available_units>0 AND i.variant<>''),ARRAY[]::text[]) AS sizes,
  COALESCE(bool_or(i.enabled AND i.available_units>0),false) AS in_stock
- FROM wgos.cj_founders_products p LEFT JOIN wgos.cj_founders_inventory i ON i.sku=p.sku
+ FROM wgos.cj_founders_products p LEFT JOIN wgos.cj_founders_inventory i ON i.sku=p.sku AND i.stripe_mode=${mode}
  WHERE p.members_only=${member} GROUP BY p.sku ORDER BY p.sort_order`;
  return rows.map(p=>({sku:p.sku,name:p.name,category:p.category,description:p.description,art:p.art,priceCents:p.price_cents,membersOnly:p.members_only,sizes:p.sizes,imagePath:p.image_path||undefined,available:ready&&p.enabled&&p.in_stock&&Boolean(p.stripe_tax_code)}));
 }
@@ -94,7 +94,7 @@ async function status(req:Request){
  if(!e.profile)return json({ok:true,authAvailable:true,signedIn:true,active:false,plans:[]});
  if(!e.active)return json({ok:true,authAvailable:true,signedIn:true,active:false,billingAvailable:Boolean(e.record?.stripe_customer_id),plans:await plans(e.profile.client)});
  const media:any[]=enabled("CJ_MEDIA_ENABLED")?await db()`SELECT id,title,kind FROM wgos.cj_fan_media WHERE published ORDER BY sort_order,id`:[];
- return json({ok:true,authAvailable:true,signedIn:true,active:true,billingAvailable:true,media,products:await getCatalog(true,commerceReady())});
+ return json({ok:true,authAvailable:true,signedIn:true,active:true,billingAvailable:true,media,products:await getCatalog(true,commerceReady(),e.profile.mode)});
 }
 async function subscribe(email:string,body:any){
  if(!subsReady())return fail("Subscriptions are not yet open.",503);
@@ -180,7 +180,7 @@ async function media(req:Request){
 export async function GET(req:Request){
  if(!proxyOK(req))return fail("Unauthorized.",401);
  try{const action=new URL(req.url).searchParams.get("action");
- if(action==="catalog"){let ready=false;if(commerceReady()){try{await stripeProfile();ready=true}catch{}}return json({ok:true,products:await getCatalog(false,ready)})}
+ if(action==="catalog"){let ready=false,mode:string|null=null;if(commerceReady()){try{mode=(await stripeProfile()).mode;ready=true}catch{}}return json({ok:true,products:await getCatalog(false,ready,mode)})}
  if(action==="status")return await status(req);
  if(action==="media")return await media(req);
  return fail("Not found.",404)}catch{return fail("The collection service is temporarily unavailable.",503)}
