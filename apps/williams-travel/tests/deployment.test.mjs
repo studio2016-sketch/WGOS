@@ -24,5 +24,7 @@ test('disabled Vercel functions use no configured credentials or campaign mappin
   assert.equal((await (await flight.POST(request('/api/travel-flights',{origin:'IAH',destination:'LIS',...dates}))).json()).status,'unconfigured');
   const stays=await import('../api/travel-stays.mjs');
   assert.equal((await (await stays.POST(request('/api/travel-stays',{destination:'Lisbon',rooms:1,...dates}))).json()).status,'unconfigured');
+  const car=await import('../api/travel-cars.mjs');
+  assert.equal((await (await car.POST(request('/api/travel-cars',{destination:'LIS',driverAge:30,...dates}))).json()).status,'unconfigured');
   assert.equal(outgoing.mock.callCount(),0);
 });
