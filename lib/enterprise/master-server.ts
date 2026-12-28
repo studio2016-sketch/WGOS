@@ -1,11 +1,16 @@
 import "server-only";
 import {currentExistingOwner} from "../authz";
 import {db,stagingMasterAuditDb} from "../db";
-import {appendStagingMasterRead} from "./staging-master-audit.mjs";
+import {appendStagingMasterRead,appendStagingMasterReadViaCapability} from "./staging-master-audit.mjs";
 function masterDeps(){
  return {getOwner:currentExistingOwner,configuredActorId:process.env.WGOS_MASTER_ACTOR_ID,sql:(parts:TemplateStringsArray,...params:any[])=>db()(parts,...params),
   ...(process.env.WGOS_ENVIRONMENT==="staging"?{auditRead:async(actorId:string)=>{
-   try{const writer=stagingMasterAuditDb();return await appendStagingMasterRead((parts,...params)=>writer(parts,...params),actorId,process.env.WGOS_MASTER_ACTOR_ID)}catch{return []}
+   try{
+    if(process.env.WGOS_STAGING_MASTER_AUDIT_DATABASE_URL){
+     const writer=stagingMasterAuditDb();return await appendStagingMasterRead((parts,...params)=>writer(parts,...params),actorId,process.env.WGOS_MASTER_ACTOR_ID);
+    }
+    const reader=db();return await appendStagingMasterReadViaCapability((parts,...params)=>reader(parts,...params),actorId,process.env.WGOS_MASTER_ACTOR_ID);
+   }catch{return []}
   }}:{})};
 }
 import {masterDirectory} from "./master-authority.mjs";

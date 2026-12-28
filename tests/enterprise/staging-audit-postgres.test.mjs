@@ -60,8 +60,24 @@ test("staging audit SQL denies permission drift and incomplete read evidence",as
   await pg.exec("GRANT SELECT(name) ON wgos.brands TO wgos_stage_audit_writer");
   assert.deepEqual(await as("wgos_stage_audit_writer",append),[]);
   await pg.exec("REVOKE SELECT(name) ON wgos.brands FROM wgos_stage_audit_writer");
+  const receiptDDL=readFileSync(new URL("../../database/verification/d03-6-staging-receipt-function.sql",import.meta.url),"utf8");
+  const body=receiptDDL.split("$receipt$")[1];
+  const install=source=>"CREATE OR REPLACE FUNCTION wgos.genesis_append_staging_receipt(text) RETURNS SETOF uuid LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $receipt$"+source+"$receipt$";
+  await pg.exec("GRANT CREATE ON SCHEMA wgos TO wgos_stage_audit_writer");
+  await pg.exec(install(body));
+  await pg.exec("ALTER FUNCTION wgos.genesis_append_staging_receipt(text) OWNER TO wgos_stage_audit_writer; REVOKE CREATE ON SCHEMA wgos FROM wgos_stage_audit_writer; REVOKE ALL ON FUNCTION wgos.genesis_append_staging_receipt(text) FROM PUBLIC; GRANT EXECUTE ON FUNCTION wgos.genesis_append_staging_receipt(text) TO wgos_stage_reader");
+  assert.equal(await as("wgos_stage_reader",()=>attestStagingReader(adapter(true))),true);
+  assert.deepEqual((await pg.query("SELECT wgos.genesis_append_staging_receipt('master') AS id")).rows,[]);
+  await pg.exec(install(body.replace("current_database()='wgos_staging'","current_database()=current_database()").replace("session_user='wgos_stage_reader'","session_user<>current_user")));
+  assert.equal(await as("wgos_stage_reader",()=>attestStagingReader(adapter(true))),false);
+  assert.equal((await pg.query("SELECT wgos.genesis_append_staging_receipt('master') AS id")).rows.length,1);
+  assert.deepEqual((await pg.query("SELECT wgos.genesis_append_staging_receipt('other') AS id")).rows,[]);
+  await pg.exec("GRANT UPDATE(name) ON wgos.brands TO wgos_stage_audit_writer");
+  assert.deepEqual((await pg.query("SELECT wgos.genesis_append_staging_receipt('master') AS id")).rows,[]);
+  await pg.exec("REVOKE UPDATE(name) ON wgos.brands FROM wgos_stage_audit_writer");
   await pg.exec("CREATE POLICY fixture_restrict ON wgos.genesis_scopes AS RESTRICTIVE FOR SELECT TO wgos_stage_reader USING(false)");
+  assert.deepEqual((await pg.query("SELECT wgos.genesis_append_staging_receipt('master') AS id")).rows,[]);
   assert.deepEqual(await as("wgos_stage_audit_writer",append),[]);
-  assert.equal(Number((await pg.query("SELECT count(*) FROM wgos.genesis_master_audit")).rows[0].count),1);
+  assert.equal(Number((await pg.query("SELECT count(*) FROM wgos.genesis_master_audit")).rows[0].count),2);
  }finally{await pg.close()}
 });
