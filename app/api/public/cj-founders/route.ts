@@ -5,7 +5,7 @@ import {stripeForEnv,stripeModeForEnv} from "../../../../lib/stripe";
 import type Stripe from "stripe";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-const brand="charminJermaine",base="https://www.charminjermaine.com";
+const brand="charminJermaine",base=String(process.env.CJ_PORTAL_SITE_ORIGIN||"https://www.charminjermaine.com").replace(/\/$/,"");
 const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const env=(name:string)=>String(process.env[name]||"").trim();
 const enabled=(name:string)=>env(name)==="true";
@@ -70,19 +70,20 @@ async function requestLink(req:Request,body:any){
  if(!authReady())return fail("Membership sign-in is not yet open.",503);
  const email=String(body.email||"").trim().toLowerCase();
  if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||email.split("@").length!==2)return fail("Enter a valid email address.");
+ const binding=req.headers.get("x-cj-login-binding")||"";if(!validToken(binding))return fail("Open the sign-in page in your browser.",400);
  const t=token(),ipHash=hash(env("CJ_PORTAL_PROXY_SECRET")+":"+String(req.headers.get("x-cj-client-ip")||"unknown").slice(0,80));
- const rows:any[]=await db()`SELECT wgos.cj_issue_challenge(${hash(t)},${email},${ipHash}) AS issued`;
+ const rows:any[]=await db()`SELECT wgos.cj_issue_challenge(${hash(t+":"+binding)},${email},${ipHash}) AS issued`;
  if(!rows[0]?.issued)return json({ok:true});
  const url=base+"/members#access="+t;
  const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env("CJ_RESEND_API_KEY"),"Content-Type":"application/json"},body:JSON.stringify({from:env("CJ_MEMBER_FROM"),to:[email],subject:"Your secure Charmin & Jermaine Inner Circle link",text:"Sign in to the Inner Circle within 15 minutes: "+url+"\nIf you didn't request this, ignore this email.",html:'<p>Welcome to the Charmin &amp; Jermaine Inner Circle.</p><p><a href="'+url+'">Sign in securely</a> (expires in 15 minutes).</p><p>If you did not request this, ignore this email.</p>'}),cache:"no-store"});
  if(!r.ok)return fail("The sign-in service is temporarily unavailable.",503);
  return json({ok:true});
 }
-async function verify(body:any){
+async function verify(req:Request,body:any){
  if(!authReady())return fail("Membership sign-in is not yet open.",503);
- const t=String(body.token||"");if(!validToken(t))return fail("This link is invalid or expired.",401);
+ const t=String(body.token||""),binding=req.headers.get("x-cj-login-binding")||"";if(!validToken(t)||!validToken(binding))return fail("Open the link in the same browser that requested it, or request a new link.",401);
  const s=token();
- const rows:any[]=await db()`WITH claimed AS(UPDATE wgos.cj_fan_challenges SET used_at=now() WHERE token_hash=${hash(t)} AND used_at IS NULL AND expires_at>now() RETURNING email)
+ const rows:any[]=await db()`WITH claimed AS(UPDATE wgos.cj_fan_challenges SET used_at=now() WHERE token_hash=${hash(t+":"+binding)} AND used_at IS NULL AND expires_at>now() RETURNING email)
  INSERT INTO wgos.cj_fan_sessions(token_hash,email) SELECT ${hash(s)},email FROM claimed RETURNING email`;
  if(!rows[0])return fail("This link is invalid, expired, or already used.",401);
  return json({ok:true,session:s});
@@ -189,7 +190,7 @@ export async function POST(req:Request){
  if(!proxyOK(req))return fail("Unauthorized.",401);
  try{const raw=await req.text();if(raw.length>16000)return fail("Request too large.",413);const body=JSON.parse(raw);
  if(body.action==="request-link")return await requestLink(req,body);
- if(body.action==="verify")return await verify(body);
+ if(body.action==="verify")return await verify(req,body);
  if(body.action==="checkout")return await checkout(req,body);
  if(body.action==="logout"){const t=(req.headers.get("authorization")||"").replace(/^Bearer /,"");if(validToken(t))await db()`UPDATE wgos.cj_fan_sessions SET revoked_at=now() WHERE token_hash=${hash(t)}`;return json({ok:true})}
  const email=await emailOf(req);if(!email)return fail("Sign in to continue.",401);
