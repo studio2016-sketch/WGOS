@@ -23,10 +23,10 @@ CREATE TABLE wgos.genesis_staging_audit_principal(
 );
 ALTER TABLE wgos.genesis_staging_audit_principal ENABLE ROW LEVEL SECURITY;
 ALTER TABLE wgos.genesis_staging_audit_principal FORCE ROW LEVEL SECURITY;
-REVOKE ALL ON wgos.genesis_staging_audit_principal FROM PUBLIC;
+REVOKE ALL ON wgos.genesis_staging_audit_principal FROM PUBLIC,wgos_stage_reader;
 CREATE VIEW wgos.genesis_staging_audit_owner WITH (security_barrier=true) AS
  SELECT u.auth_user_id FROM wgos.app_users u JOIN wgos.genesis_staging_audit_principal p ON p.actor_id=u.auth_user_id WHERE u.active AND u.role='OWNER';
-REVOKE ALL ON wgos.genesis_staging_audit_owner FROM PUBLIC;
+REVOKE ALL ON wgos.genesis_staging_audit_owner FROM PUBLIC,wgos_stage_reader;
 GRANT USAGE ON SCHEMA wgos TO wgos_stage_audit_writer;
 GRANT SELECT ON wgos.genesis_staging_audit_owner TO wgos_stage_audit_writer;
 GRANT INSERT(actor_id,action),SELECT(id) ON wgos.genesis_master_audit TO wgos_stage_audit_writer;

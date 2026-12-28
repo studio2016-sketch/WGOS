@@ -29,7 +29,11 @@ test("staging audit SQL denies permission drift and incomplete read evidence",as
   // Reuse the candidate DDL; do not invoke its real staging-only environment guard.
   const start=file.indexOf("CREATE ROLE wgos_stage_audit_writer");
   assert.ok(start>=0);
+  // Reproduce the staging owner default SELECT grant on new tables and views.
+  await pg.exec("ALTER DEFAULT PRIVILEGES IN SCHEMA wgos GRANT SELECT ON TABLES TO wgos_stage_reader");
   await pg.exec(file.slice(start).replace(/COMMIT;\s*$/,""));
+  const lockdown=(await pg.query("SELECT has_any_column_privilege('wgos_stage_reader','wgos.genesis_staging_audit_principal','SELECT,INSERT,UPDATE,REFERENCES') AS principal_access,has_any_column_privilege('wgos_stage_reader','wgos.genesis_staging_audit_owner','SELECT,INSERT,UPDATE,REFERENCES') AS view_access,(SELECT rolcanlogin FROM pg_roles WHERE rolname='wgos_stage_audit_writer') AS writer_login")).rows[0];
+  assert.deepEqual(lockdown,{principal_access:false,view_access:false,writer_login:false});
   await pg.exec("INSERT INTO wgos.genesis_staging_audit_principal(actor_id) VALUES('master')");
   // PGlite uses a local administrative session. Adapt only the database and
   // session identity predicates in this test adapter, never in application SQL.
