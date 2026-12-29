@@ -7,10 +7,12 @@ function needsReply(thread:any){
  return thread.recent_direction==="INBOUND"&&!["CLOSED","ARCHIVED","DELETED"].includes(String(thread.status).toUpperCase());
 }
 
-export default function CommunicationWorkspace({threads,messages,brands,organizations,contacts,selectedId,focusConversation=false,selectedBrand="",trash=false,ownerResponseEnabled=false,ownerDraftEnabled=false}:{threads:any[];messages:any[];brands:any[];organizations:any[];contacts:any[];selectedId?:string;focusConversation?:boolean;selectedBrand?:string;trash?:boolean;ownerResponseEnabled?:boolean;ownerDraftEnabled?:boolean}){
+export default function CommunicationWorkspace({threads,messages,brands,organizations,contacts,selectedId,focusConversation=false,selectedBrand="",trash=false,ownerResponseEnabled=false,ownerDraftEnabled=false,ownerApprovalEnabled=false}:{threads:any[];messages:any[];brands:any[];organizations:any[];contacts:any[];selectedId?:string;focusConversation?:boolean;selectedBrand?:string;trash?:boolean;ownerResponseEnabled?:boolean;ownerDraftEnabled?:boolean;ownerApprovalEnabled?:boolean}){
  const router=useRouter();const conversationRef=useRef<HTMLDivElement>(null);const composerRef=useRef<HTMLTextAreaElement>(null);const [composerError,setComposerError]=useState("");const [confirmDelete,setConfirmDelete]=useState(false);const [busy,setBusy]=useState("");const [note,setNote]=useState("");const [error,setError]=useState("");const [newThread,setNewThread]=useState({brandId:brands[0]?.id||"",channel:"EMAIL",subject:"",organizationId:"",contactId:""});
  const [threadError,setThreadError]=useState("");
  const [prepared,setPrepared]=useState<{threadId:string;messageId:string;body:string;reviewChecks:string[]}|null>(null);
+ const [approvalReview,setApprovalReview]=useState<{threadId:string;messageId:string;body:string;to:string;fromAddress:string;fromName:string;subject:string;reviewHash:string;approvalId:string|null}|null>(null);
+ const [approvalConfirmed,setApprovalConfirmed]=useState(false);
  const selected=threads.find(t=>String(t.id)===String(selectedId))||threads[0];const scopedContacts=contacts.filter((c:any)=>!newThread.organizationId||String(c.organization_id||"")===String(newThread.organizationId));const waiting=threads.filter(needsReply);
  const inbox=trash?threads:[...waiting,...threads.filter(t=>!needsReply(t))];
  useEffect(()=>{setNote("");setConfirmDelete(false);setError("");setComposerError("")},[selectedId,trash]);
@@ -22,7 +24,20 @@ export default function CommunicationWorkspace({threads,messages,brands,organiza
  async function createThread(){setBusy("thread");setThreadError("");try{const response=await fetch("/api/admin/communications",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(newThread)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Unable to create thread");router.push(threadUrl(result.thread.id),{scroll:false});router.refresh();}catch(e){setThreadError(e instanceof Error?e.message:"Unable to create thread");}finally{setBusy("");}}
  const latest=messages.at(-1);
  const currentDraft=prepared&&prepared.threadId===String(selected?.id)&&prepared.messageId===String(latest?.id)&&latest?.direction==="INBOUND"&&!trash?prepared:null;
- useEffect(()=>{setPrepared(null)},[selected?.id,latest?.id,trash]);
+ const currentReview=approvalReview&&currentDraft&&approvalReview.threadId===currentDraft.threadId&&approvalReview.messageId===currentDraft.messageId&&approvalReview.body===currentDraft.body?approvalReview:null;
+ useEffect(()=>{setPrepared(null);setApprovalReview(null);setApprovalConfirmed(false)},[selected?.id,latest?.id,trash]);
+ async function reviewApproval(action:"PREVIEW"|"APPROVE"){
+  if(!ownerApprovalEnabled||!currentDraft||busy||(action==="APPROVE"&&(!currentReview||!approvalConfirmed||currentReview.approvalId)))return;
+  const snapshot=currentDraft;
+  setBusy("approval");setComposerError("");
+  try{
+   const r=await fetch("/api/admin/communications/"+encodeURIComponent(snapshot.threadId)+"/response-approval",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,messageId:snapshot.messageId,body:snapshot.body,...(action==="APPROVE"?{reviewHash:currentReview?.reviewHash,confirmed:true}:{})})});
+   const data=await r.json(),d=data?.review;
+   if(!r.ok||d?.threadId!==snapshot.threadId||d?.messageId!==snapshot.messageId||d?.body!==snapshot.body||d?.externalExecution!==false||d?.providerVerified!==false||!["to","fromAddress","fromName","subject","reviewHash"].every(k=>typeof d?.[k]==="string")||(action==="APPROVE"&&typeof d?.approvalId!=="string"))throw Error("Review unavailable, changed or already approved with different content.");
+   setApprovalReview(d);setApprovalConfirmed(false);
+  }catch(e){setComposerError(e instanceof Error?e.message:"Approval unavailable.");setApprovalReview(null);setApprovalConfirmed(false)}
+  finally{setBusy("")}
+ }
  async function chooseResponse(mode:"PERSONAL"|"AI_DRAFT"){
  if(!selected||latest?.direction!=="INBOUND"||busy||(mode==="AI_DRAFT"&&!ownerDraftEnabled))return;
  setBusy("response");setComposerError("");
@@ -118,16 +133,27 @@ export default function CommunicationWorkspace({threads,messages,brands,organiza
       {ownerResponseEnabled&&latest?.direction==="INBOUND"&&<div><button disabled={Boolean(busy)} onClick={()=>chooseResponse("PERSONAL")}>Respond personally</button>{ownerDraftEnabled&&<button disabled={Boolean(busy)} onClick={()=>chooseResponse("AI_DRAFT")}>Prepare response draft</button>}</div>}
       {currentDraft&&<section className="principle" aria-label="Prepared response for review">
        <h3>Prepared response — review only</h3><p>Rules-based suggestion. Nothing has been sent. This editable draft is separate from the send composer and is not saved automatically.</p>
-       <label>Draft text<textarea rows={8} value={currentDraft.body} onChange={e=>setPrepared({...currentDraft,body:e.target.value})}/></label>
+       <label>Draft text<textarea rows={8} value={currentDraft.body} readOnly={Boolean(currentReview?.approvalId)} onChange={e=>{setPrepared({...currentDraft,body:e.target.value});setApprovalReview(null);setApprovalConfirmed(false)}}/></label>
        <ul>{currentDraft.reviewChecks.map(check=><li key={check}>{check}</li>)}</ul>
-       <button type="button" onClick={()=>setPrepared(null)}>Dismiss draft</button>
+       {ownerApprovalEnabled&&<div>
+        <button type="button" disabled={Boolean(busy)||Boolean(currentReview?.approvalId)} onClick={()=>reviewApproval("PREVIEW")}>Review delivery details</button>
+        {currentReview&&<section aria-label="Delivery approval details">
+         <p><strong>From:</strong> {currentReview.fromName} ({currentReview.fromAddress})</p><p><strong>To:</strong> {currentReview.to}</p><p><strong>Subject:</strong> {currentReview.subject}</p>
+         <p>Business sender is configured but provider verification is still required. Approval records the reviewed text only; it does not send email.</p>
+         {currentReview.approvalId?<p role="status">Approval recorded. Delivery remains disabled. Reference: {currentReview.approvalId}</p>:<>
+          <label><input type="checkbox" checked={approvalConfirmed} onChange={e=>setApprovalConfirmed(e.target.checked)}/> I approve the exact displayed response and delivery details for review.</label>
+          <button type="button" disabled={Boolean(busy)||!approvalConfirmed} onClick={()=>reviewApproval("APPROVE")}>Record approval — do not send</button>
+         </>}
+        </section>}
+       </div>}
+       <button type="button" onClick={()=>{setPrepared(null);setApprovalReview(null);setApprovalConfirmed(false)}}>Dismiss draft</button>
       </section>}
       <label>Message or call note<textarea ref={composerRef} rows={4} value={note} aria-describedby={composerError?"message-composer-error":undefined} onChange={e=>{setNote(e.target.value);setComposerError("")}} placeholder="Write your reply or log a call."/></label>
       {composerError&&<p id="message-composer-error" role="alert">{composerError}</p>}
       <div>
        <button disabled={submittingMessage} onClick={()=>submitMessage("message","INBOUND")}>{busy==="message"?"Saving…":"Log Inbound"}</button>
        <button disabled={submittingMessage} onClick={()=>submitMessage("message","OUTBOUND")}>Log Outbound</button>
-       {String(selected.channel).toUpperCase()==="EMAIL"&&<button className="primary" disabled={submittingMessage} onClick={()=>submitMessage("send")}>{busy==="send"?"Sending…":"Send Email →"}</button>}
+       {String(selected.channel).toUpperCase()==="EMAIL"&&!ownerApprovalEnabled&&<button className="primary" disabled={submittingMessage} onClick={()=>submitMessage("send")}>{busy==="send"?"Sending…":"Send Email →"}</button>}
       </div>
      </div>}
      <footer className="conversationControls">
