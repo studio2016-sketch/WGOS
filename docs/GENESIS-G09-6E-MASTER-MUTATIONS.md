@@ -1,0 +1,3 @@
+# G09.6E — First controlled master mutation
+
+Display labels only; no legal ownership, permissions, automation or financial changes. Explicit master identity, mandatory injected step-up verification, exact request fields, optimistic revision checks, single SQL statement with audit insertion. No public route or real step-up adapter yet. Audit is not immutable against privileged DB users. Staging migration only; no real entity changes. Mock SQL tests do not prove PostgreSQL concurrency or live authentication. Next: test real SQL and integrate trusted step-up, read display labels, inventory and UI.

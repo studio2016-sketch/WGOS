@@ -1,0 +1,3 @@
+# G09.9Q
+
+Prepared one-time DBA provisioning script: nonlogin function owner and execute-only caller, column grants, Genesis RLS policies, fixed search path, PUBLIC execute revoked. SQL functions derived from existing recovery queries. Fixture test exercises actual script and direct access denial. No real role provisioning, login or scheduler. Existing JS batch still uses direct queries and must be switched to controlled functions before use. Staging lacks outbox, dead letter and notification tables; migrations 065/066 cannot be applied there without representative synthetic schema. No production changes. Prior batch CI in progress at start. New CI pending.

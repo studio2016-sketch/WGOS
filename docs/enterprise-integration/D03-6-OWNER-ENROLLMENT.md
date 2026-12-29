@@ -1,0 +1,7 @@
+# D03.6 — approved staging-only owner enrollment
+
+The owner selected their separate staging account address and authorized secure enrollment and acceptance, without changing production credentials. A new managed identity was created on the synthetic staging Auth branch. Identity details are recorded in the authorized staging systems, not public source. Public signup remains disabled.
+
+Candidate: provider email OTP sign-in for the already provisioned identity, using the existing same-origin auth proxy and the provider's rate-limited codes. Only the exact configured active master owner and matching email can request or verify a staging sign-in code through the application. Staging executive access additionally requires an exact master session with provider emailVerified=true, matching local identity and attested restricted database reader. Non-staging password flow is unchanged. No new public signup, password reset, OTP password reset or arbitrary redirect is exposed. Existing inspection and financial holds remain.
+
+Before publishing: review CI, reconcile the new provider ID with the staging app_users record, switch only staging-preview master configuration, and verify the exact deployment metadata and denial routes. User must enter the provider code in the verified staging browser; never collect the code in chat or access it on their behalf. Audit writer remains locked until secure hosted identity verification/commissioning. No real business activity is enabled. Hosted acceptance remains pending.

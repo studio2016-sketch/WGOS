@@ -1,0 +1,11 @@
+INSERT INTO wgos.app_users VALUES('otherowner','otherowner@example.test','Other Owner','OWNER',true);
+CREATE TABLE wgos.genesis_scopes(scope_id text PRIMARY KEY,scope_class text);
+CREATE TABLE wgos.genesis_brand_scope(brand_id text PRIMARY KEY,scope_id text);
+CREATE TABLE wgos.genesis_scope_ownership(scope_id text PRIMARY KEY,group_ref text);
+CREATE TABLE wgos.genesis_scope_display(scope_id text PRIMARY KEY,display_label text,revision integer);
+CREATE TABLE wgos.genesis_master_audit(id uuid DEFAULT gen_random_uuid(),actor_id text,action text);
+CREATE TABLE wgos.outbox_events(id text,brand_id text,topic text,status text);
+INSERT INTO wgos.genesis_scopes VALUES('sa','COMMERCIAL'),('sb','COMMERCIAL'),('se','COMMERCIAL');
+INSERT INTO wgos.genesis_brand_scope VALUES('a','sa'),('b','sb'),('empty','se');
+INSERT INTO wgos.genesis_scope_ownership VALUES('sa','GROUP_1'),('sb','GROUP_2'),('se','GROUP_3');
+INSERT INTO wgos.outbox_events VALUES('e1','a','PROPOSAL_ACCEPTED','FAILED');

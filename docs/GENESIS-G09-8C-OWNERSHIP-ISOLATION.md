@@ -1,0 +1,3 @@
+# G09.8C — Ownership directory isolation
+
+One-time DBA provisioning of five NOLOGIN restricted roles. Four group readers can select only their mapped scope and mapping records; master directory reader can select all including unassigned scopes. No mutation, evidence, finance, or other table grants. No group role membership for application users, no login provisioning, no trusted identity binding. Roles are infrastructure, not application authority. Do not grant group roles to a shared runtime role. Existing owner connection bypasses RLS. Staging tests use synthetic records and SET LOCAL ROLE, then delete fixtures. Production unchanged. Further policies must address business records, protected scope classes, audit, service credentials and application routing.

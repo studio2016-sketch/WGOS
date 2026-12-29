@@ -1,0 +1,3 @@
+# G09.8G — Master step-up receipt boundary
+
+Internal adapter for the existing verifyStepUp dependency. Requires trusted authenticated session and cryptographically verified provider assertion bound to actor, session digest, exact action and canonical request digest, user-verified passkey, max five-minute lifetime. Unique receipt consumed before mutation; failed mutation requires fresh proof. No provider implementation, challenge issuance, passkey enrollment, session binding adapter, native crypto adapter or route. Mock tests do not verify WebAuthn. Provider must enforce origin/RP ID, challenge, credential ownership and replay-safe unique proof ID. Database receipt default deny and append-only; privileged DDL still bypasses. No production changes.

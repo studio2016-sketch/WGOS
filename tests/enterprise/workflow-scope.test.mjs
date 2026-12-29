@@ -1,0 +1,5 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {verifyWorkflowTarget} from "../../lib/workflow-scope.mjs";
+const id="00000000-0000-0000-0000-000000000001";
+for(const [name,topic,payload,valid] of [["proposal","PROPOSAL_ACCEPTED",{"proposal_id":"00000000-0000-0000-0000-000000000001"},true],["payment","PAYMENT_CONFIRMED",{"proposal_id":"00000000-0000-0000-0000-000000000001"},true],["agreement","AGREEMENT_SIGNED",{"agreement_id":"00000000-0000-0000-0000-000000000001"},true],["task","CLIENT_DECISION",{"entity_type":"task","decision":"APPROVED","entity_id":"00000000-0000-0000-0000-000000000001"},true],["bad id","PROPOSAL_ACCEPTED",{"proposal_id":"bad"},false],["unknown","OTHER",{},false]])for(const match of [true,false])test(name+" "+match,async()=>{const run=()=>verifyWorkflowTarget(async(parts,...args)=>{assert.ok(args.includes("brand-a"));assert.ok(parts.join("").includes("brand_id"));return match?[{id}]:[]},{brand_id:"brand-a",topic,payload});if(valid&&match)await run();else await assert.rejects(run);});

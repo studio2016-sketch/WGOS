@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS wgos.genesis_scope_ownership (scope_id text PRIMARY KEY REFERENCES wgos.genesis_scopes(scope_id), group_ref text NOT NULL CHECK(group_ref IN ('GROUP_1','GROUP_2','GROUP_3','GROUP_4')), evidence_ref text NOT NULL CHECK(length(evidence_ref)>0));
+CREATE TABLE IF NOT EXISTS wgos.genesis_master_audit (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), actor_id text NOT NULL REFERENCES wgos.app_users(auth_user_id), action text NOT NULL CHECK(action='DIRECTORY_READ'), recorded_at timestamptz NOT NULL DEFAULT now());
+REVOKE ALL ON wgos.genesis_scope_ownership,wgos.genesis_master_audit FROM PUBLIC;

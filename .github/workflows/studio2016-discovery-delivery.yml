@@ -1,0 +1,31 @@
+name: Studio2016 discovery delivery checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lib/discovery.ts'
+      - 'lib/studio2016-discovery-attempt.ts'
+      - 'tests/enterprise/studio2016-discovery-attempt.test.mjs'
+      - '.github/workflows/studio2016-discovery-delivery.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Isolated discovery delivery tests
+        run: node --experimental-strip-types --test tests/enterprise/studio2016-discovery-attempt.test.mjs
+      - name: Application build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'

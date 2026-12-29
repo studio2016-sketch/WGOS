@@ -1,0 +1,3 @@
+# G09.7D — Scoped workflow delegation
+
+Opt-in atomic claim requires unpaused operations control, current explicit brand/topic grant, active approving owner, mapped active commercial scope. Missing grants leave pending events unclaimed; no default grants seeded. Flag off preserves prior claim path. No grant management endpoint, master binding, evidence authenticity, or downstream transactional authorization; no guarantee of immediate cancellation of in-flight work. Existing cron and other workflows outside this processor unchanged. Staging lacks outbox, so actual SQL claim testing remains pending. Six isolated tests check adapter outcomes and SQL predicates, not database enforcement. No production deployment.

@@ -1,0 +1,3 @@
+# G09.9U
+
+CI 52101965336 passed 626 native tests and full acceptance. Added structured STARTED/FINISHED telemetry with UUID correlation, bounded counts, duration and HTTP status. No raw errors or event/customer identifiers. Authentication failures do not emit run records. Observer failure before invocation prevents execution; after invocation returns 503 with unconfirmed telemetry, not rollback. Route emits JSON console logs; EMITTED does not establish durable retention. No persistent health store, independent missed-run monitor, hosted activation or schedule. New tests pending CI. No production changes.

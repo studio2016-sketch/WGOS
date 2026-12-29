@@ -1,0 +1,3 @@
+# D02.5 — residual hosted configuration rejection
+
+CI 52184297045 passed 635 tests, audit, build and browser fixtures. Third staging deployment dpl_6xyRSHQoLDS9GxFWfzyTCeziMV8J pinned 914d2e2, independently checked 11 project configuration entries, and failed UNREVIEWED_CONFIGURATION with 3 keys (down from 202). Exact names not available in previous diagnostic. Added narrow noncredential AWS and Vercel metadata exceptions and diagnostic conventional application variable names only (no values); AWS credential rejection retained. Hypothesis, not verified cause. PR81/82 integrated separately in dcae0f0; combined CI pending. No production changes. Retry only after acceptance.

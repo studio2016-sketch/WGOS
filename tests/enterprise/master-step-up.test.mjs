@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createStepUpVerifier} from "../../lib/enterprise/master-step-up.mjs";
+const t=1798286400000,request={"expectedRevision":1,"paused":true,"reason":"test"};
+function fixture(p){let used=false,calls=0;return {calls:()=>calls,deps:{getSession:async()=>({actorId:p.sessionActor||"master",sessionId:"session"}),sha256:s=>s==="session"?"a".repeat(64):"b".repeat(64),now:()=>t,verifyProviderProof:async x=>({...x,proofId:"proof",userVerified:true,method:"PASSKEY",verifiedAt:"2026-12-26T11:59:00Z",expiresAt:"2026-12-26T12:04:00Z",...p.proof}),sql:async()=>{calls++;if(used||p.dbFail)return [];used=true;return [{proof_id:"proof"}]}}}}
+const arg={actorId:"master",action:"SET_OPERATIONS_PAUSE",request};
+for(const [name,p,expected] of [["valid",{},true],["other session",{"sessionActor":"other"},false],["wrong action",{"proof":{"action":"SET_DISPLAY_LABEL"}},false],["wrong digest",{"proof":{"requestDigest":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}},false],["not verified",{"proof":{"userVerified":false}},false],["wrong method",{"proof":{"method":"PASSWORD"}},false],["expired",{"proof":{"expiresAt":"2026-12-26T12:00:00Z"}},false],["future",{"proof":{"verifiedAt":"2026-12-26T12:01:00Z"}},false],["too long",{"proof":{"expiresAt":"2026-12-26T12:05:00Z"}},false],["db denied",{"dbFail":true},false]])test(name,async()=>assert.equal(await createStepUpVerifier(fixture(p).deps)(arg),expected));
+test("replay",async()=>{const verify=createStepUpVerifier(fixture({}).deps);assert.equal(await verify(arg),true);assert.equal(await verify(arg),false);});

@@ -1,0 +1,3 @@
+# G09.9L
+
+Prior atomic activation CI 52068309769 passed 620 tests and full acceptance. Atomic agreement CI pending. Opt-in atomic failure recording combines PROCESSING to FAILED transition, unresolved dead letter and owner notification in one statement, with brand predicate and repeat suppression. Generic reason avoids exposing raw provider errors; detailed diagnosis remains a gap. Existing unresolved dead letter retained. No automatic replay, no success notification dedupe across distinct events, no repair of historical partial failures. PGlite rollback and repeat test pending. No production changes.

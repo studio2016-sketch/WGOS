@@ -1,0 +1,3 @@
+# G09.9O
+
+Prior CI 52076140912 passed 624 tests, zero npm findings and full acceptance. Dedicated per-brand RESTORE_FAILURE_NOTICE grant now required alongside existing workflow grant; active approving owner, validity window, exact database role and fixed service actor checked. Receipt stores grant revision. Migration 066 forced RLS, no default grants; not applied. Fixture role uses broad SELECT/INSERT solely for synthetic testing, not production provisioning. No role login, restricted production grants/policies, master-only grant administration, step-up, scheduler or runtime caller. Existing OWNER approver check is not proof of master approval. No production changes. Native CI pending.

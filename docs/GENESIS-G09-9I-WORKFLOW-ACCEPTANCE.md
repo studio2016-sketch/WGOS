@@ -1,0 +1,3 @@
+# G09.9I — Native regression repair and workflow claim acceptance
+
+Run 52028081764: zero npm findings, 611 passed, two module load failures caused by a JavaScript replacement-string dollar/apostrophe expansion in G09.9H. Repaired the source, checked syntax and SQL shape in isolation, retained currency/refund/duplicate guards. Added actual PGlite workflow claim test for nine denial scenarios and overlapping claims. PGlite serializes queries; this is not multi-connection concurrency proof. Native CI pending. No atomic downstream project activation, external settlement, production deployment or permissions changes.

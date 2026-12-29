@@ -1,0 +1,219 @@
+{
+  "asOf": "2026-12-26",
+  "sourceCommit": "ccda8a619620fe41c5565482b029beb4ad7867e9",
+  "registerRecords": 160,
+  "statusCounts": {
+    "SOURCE_RECOVERED_NOT_PRODUCTION_CERTIFIED": 83,
+    "OFFLINE_REFERENCE_RECOVERED_TESTED": 17,
+    "AUDIT_REVIEW_PENDING": 1,
+    "LOCAL_SQL_VERIFIED": 1,
+    "LOCAL_EVIDENCE_VERIFIED": 1,
+    "LOCAL_HTTP_VERIFIED": 1,
+    "LOCAL_BROWSER_VERIFIED": 1,
+    "LOCAL_INTERNAL_REVIEWS_VERIFIED": 1,
+    "LOCAL_REVIEW_ADAPTERS_VERIFIED": 1,
+    "RULE_BASED_QA_VERIFIED": 1,
+    "SWIFT_CLIENT_VERIFIED_XCODE_PENDING": 1,
+    "LOCAL_ACCEPTANCE_ONLY": 1,
+    "ROADMAP_ONLY_OR_EXISTING_CAPABILITY_UNMAPPED": 42,
+    "PERSONNEL_DIRECTORY_LOCAL_POSTGRES_TESTED_PARTIAL_SCOPE": 1,
+    "PARTIAL_HYPOTHETICAL_MODULE_MOCK_TESTED": 7
+  },
+  "productionCertified": 0,
+  "treeTruncated": false,
+  "families": [
+    {
+      "family": "Identity and business governance",
+      "present": [
+        "lib/authz.ts",
+        "lib/db.ts",
+        "app/api/auth/[...path]/route.ts",
+        "app/api/me/route.ts",
+        "docs/COUNCIL-ARCHITECTURE-REVIEW.md"
+      ],
+      "missing": [],
+      "acceptanceGate": "Existing owner identity and scoped authorization; independently verify role matrix, non-provisioning reads, legal entity and commercial restrictions."
+    },
+    {
+      "family": "CRM and relationship graph",
+      "present": [
+        "lib/relationships.ts",
+        "lib/public-inquiry.ts",
+        "app/api/admin/contacts/route.ts",
+        "app/api/admin/organizations/route.ts",
+        "app/api/public/inquiries/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Canonical identity, brand association, duplicate detection, contact consent and tenant isolation."
+    },
+    {
+      "family": "Revenue, discovery and sales",
+      "present": [
+        "lib/discovery.ts",
+        "lib/deal-command.ts",
+        "lib/sales-learning.ts",
+        "lib/sales-methodology.ts",
+        "app/api/admin/opportunities/route.ts",
+        "app/api/public/discovery/[id]/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Test actual lifecycle, current discovery failure controls, qualified pipeline, no unauthorized outreach."
+    },
+    {
+      "family": "Proposals, contracts and signature",
+      "present": [
+        "lib/commercial.ts",
+        "lib/commercial-lifecycle.ts",
+        "lib/contract-execution.ts",
+        "lib/signature-workflow.ts",
+        "lib/signature-completion.ts",
+        "lib/signwell.ts",
+        "app/api/admin/proposals/route.ts",
+        "app/api/webhooks/signwell/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Versioning, brand-specific terms, acceptance, signature evidence, provider sandbox and approval controls."
+    },
+    {
+      "family": "Payments, invoicing and accounting",
+      "present": [
+        "lib/stripe.ts",
+        "lib/stripe-brand.ts",
+        "lib/stripe-checkout.ts",
+        "lib/payment-status.ts",
+        "lib/accounting-routing.ts",
+        "lib/finance-intelligence.ts",
+        "lib/contract-finance.ts",
+        "lib/expense-intelligence.ts",
+        "lib/cash-envelopes.ts",
+        "app/api/webhooks/stripe/[brand]/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Reconcile settled transactions, currency units, provider mapping, cash reserves, cost coverage and actual profit; coordinate PRs 61/62."
+    },
+    {
+      "family": "Client portals and approvals",
+      "present": [
+        "lib/client-portal.ts",
+        "lib/client-decisions.ts",
+        "lib/proposal-access.ts",
+        "lib/agreement-access.ts",
+        "app/api/public/client/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Token isolation, revocation, approval-only visibility and sandbox acceptance."
+    },
+    {
+      "family": "Projects, tasks and workforce",
+      "present": [
+        "lib/operations-board.ts",
+        "lib/resources.ts",
+        "lib/show-prep-template.ts",
+        "app/api/admin/projects/route.ts",
+        "app/api/admin/tasks/[id]/route.ts",
+        "app/api/admin/show-prep/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Project/task orchestration, personnel qualifications/availability, assignment conflicts, compensation preparation; R121–130 branch has no new commits."
+    },
+    {
+      "family": "Calendar and communications",
+      "present": [
+        "lib/calendar.ts",
+        "lib/communications.ts",
+        "lib/google-workspace.ts",
+        "app/api/admin/calendar/route.ts",
+        "app/api/admin/communications/[id]/send/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Calendar synchronization, scoped communications, approved sender and message handling; no external sends during audit."
+    },
+    {
+      "family": "Equipment, inventory and commerce",
+      "present": [
+        "lib/inventory.ts",
+        "lib/inventory-import.ts",
+        "lib/retail-orders.ts",
+        "lib/boutique-settings.ts",
+        "app/api/admin/equipment/route.ts",
+        "app/api/admin/inventory/route.ts",
+        "app/api/retail/checkout-reservation/route.ts",
+        "app/api/retail/stripe-order/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Reconcile quantity, reservation, order idempotency, returns, cost evidence, provider tests and PRs 13/16."
+    },
+    {
+      "family": "Marketing and growth",
+      "present": [
+        "lib/growth-attribution.ts",
+        "lib/growth-metrics.ts",
+        "lib/growth-sources.ts",
+        "lib/marketing-deliverables.ts",
+        "lib/search-attribution.ts",
+        "lib/search-revenue.ts",
+        "app/api/admin/growth-campaigns/route.ts"
+      ],
+      "missing": [],
+      "acceptanceGate": "Brand-specific attribution, contribution and conversion; review-only scenario calculator exists on integration branch; SEO work remains separate."
+    },
+    {
+      "family": "Workflow and automation",
+      "present": [
+        "lib/workflow-engine.ts",
+        "lib/workflow-health.ts",
+        "lib/automation-deadline-watch.ts",
+        "lib/automation-exception-watch.ts",
+        "lib/automation-financial-exceptions.ts",
+        "app/api/cron/operations/route.ts",
+        "docs/AUTOMATION_GOVERNANCE.md"
+      ],
+      "missing": [],
+      "acceptanceGate": "Verify idempotency, authorization, failure containment, retries, dead-letter and disabled feature gates; PRs 15/32/34/42 require reconciliation."
+    },
+    {
+      "family": "Strategic intelligence and AI",
+      "present": [
+        "lib/intelligence.ts",
+        "lib/purpose-engine.ts",
+        "lib/proposal-countermeasure.ts",
+        "app/api/admin/purpose/route.ts",
+        "docs/COUNCIL-ARCHITECTURE-REVIEW.md"
+      ],
+      "missing": [],
+      "acceptanceGate": "R83–100 reference logic must be ported or safely bridged, with parity and evidence tests; existing scenario modules are partial; PRs 5/59 remain review work."
+    },
+    {
+      "family": "Search, export and continuity",
+      "present": [
+        "lib/system-export.ts",
+        "lib/system-health.ts",
+        "lib/workspace-links.ts",
+        "lib/notifications.ts",
+        "lib/scoped-notifications.ts",
+        "app/api/admin/search/route.ts",
+        "app/api/admin/export/route.ts",
+        "docs/PRODUCTION-COMMISSIONING.md"
+      ],
+      "missing": [],
+      "acceptanceGate": "Fresh authorization, backup/restore, export, alert accuracy and operational continuity; PR 36 remains pending."
+    },
+    {
+      "family": "Executive interface and acceptance",
+      "present": [
+        "app/page.tsx",
+        "lib/workspace-links.ts",
+        "docs/BUILD-COMPLETION-MATRIX.md",
+        "docs/ACTIVATION-CHECKLIST.md",
+        "docs/PRODUCTION-COMMISSIONING.md"
+      ],
+      "missing": [],
+      "acceptanceGate": "Existing UI and release documentation; R104–110 authenticated API, web/iOS and end-to-end acceptance not certified; PR 17 to review."
+    }
+  ],
+  "notes": [
+    "Path presence is not functional integration or runtime acceptance.",
+    "Historical register unchanged. Native CI first attempt blocked by Node 22 unsupported test option; Node 24 selected to match historical successful build.",
+    "Six dependency vulnerabilities reported by npm ci; audit details pending. Release hold remains."
+  ]
+}

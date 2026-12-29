@@ -1,0 +1,9 @@
+# D03.6 — installed, inactive staging audit infrastructure
+
+Acceptance run 52225228231 for c11efaaf: 675 enterprise regressions and one entertainment regression passed; zero reported dependency vulnerabilities; application build and isolated HTTP/browser acceptance passed.
+
+The candidate audit DDL was installed transactionally in the separate synthetic WGOS integration staging database after explicit environment, paused automation, disabled merchant and owner-routing, reserved fixture email-domain, and existing RLS checks. The original candidate guard was retained. Verification: 47 WGOS tables, 29 forced-RLS tables, five synthetic inspection SELECT policies, two receipt policies. The receipt writer is NOLOGIN, without elevated role attributes or inherited roles. The approved principal and audit receipt tables remain empty.
+
+Independent direct staging-reader SQL returned the same mapping, scope and recovery-health counts as the staging administrator; the exact reader attestation returned true. This establishes database visibility, not a hosted browser session. Verification also found a default SELECT grant on the new principal table. Explicit REVOKE from the reader on the new principal and owner view was applied in a separately guarded staging transaction; both privileges now test false, while the receipt writer's intended view grant remains. The source receipt and regression now cover that default privilege configuration.
+
+No writer login or credential, real owner enrollment, merchant commissioning, active recovery grant, external communications or production changes. No approval to bypass audit or authentication was inferred. PR 84 remains draft; new regression/CI and separate hosted commissioning remain required. Existing staging deployment is not claimed to include this candidate. Do not rerun the initial DDL on the already provisioned staging database.

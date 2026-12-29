@@ -1,5 +1,7 @@
 import "server-only";
 import {db} from "./db";
+import {resolveCommunicationSender} from "./communication-sender.mjs";
+import {dispatchOwnerAlerts} from "./owner-inbound-server";
 import {sendGoogleEmail,getGoogleGmailThread,googleManagementConfigured} from "./google-workspace";
 
 const channels=new Set(["EMAIL","SMS","PHONE","PORTAL","OTHER"]);
@@ -17,7 +19,7 @@ export async function listCommunicationThreads(brandId?:string,trash:boolean|nul
     THEN NULLIF(btrim(c.phone),'') END) contact_phone,
    i.event_date inquiry_event_date,
    i.accommodations inquiry_accommodations, i.budget inquiry_budget,
-   x.sender_name, x.reply_to_email,
+   x.sender_name, x.sender_email, x.reply_to_email,
    m.direction recent_direction, m.body_ref recent_body, m.occurred_at recent_at
   FROM wgos.communication_threads t
   JOIN wgos.brands b ON b.id=t.brand_id
@@ -95,7 +97,7 @@ export async function addCommunicationMessage(input:{threadId:string;direction:s
  const sql=db();const rows=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,body_ref) SELECT id,${input.direction},${input.actor},${body} FROM wgos.communication_threads WHERE id=${input.threadId}::uuid AND status<>'DELETED' RETURNING *`;
  if(!rows[0])throw new Error("Restore the conversation before adding messages.");
  await sql`UPDATE wgos.communication_threads SET updated_at=now(),status='OPEN' WHERE id=${input.threadId}::uuid AND status<>'DELETED'`;
- await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_MESSAGE_LOGGED','communication_thread',${input.threadId},jsonb_build_object('direction',${input.direction}))`;return rows[0];
+ await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_MESSAGE_LOGGED','communication_thread',${input.threadId},jsonb_build_object('direction',${input.direction}))`;if(input.direction==='INBOUND')await dispatchOwnerAlerts(String(rows[0].id));return rows[0];
 }
 
 export async function sendCommunicationEmail(input:{threadId:string;body:string;actor:string}){
@@ -106,9 +108,12 @@ export async function sendCommunicationEmail(input:{threadId:string;body:string;
  if(String(t.channel)!=="EMAIL")throw new Error("Only email threads can be sent through Gmail.");
  const recipient=t.reply_email;
  if(!recipient)throw new Error("A contact email is required before sending.");
+ // Sender identity comes from the authorized thread and its approved brand profile.
+ const sender=resolveCommunicationSender({brandId:t.brand_id,senderEmail:t.sender_email,replyToEmail:t.reply_to_email});
+ if(!sender)throw new Error("The business sending address is not commissioned. No email was sent.");
  let threadId=t.external_thread_ref?String(t.external_thread_ref):null,inReplyTo="",references="";if(threadId){try{const remote:any=await getGoogleGmailThread(threadId);const msgs=Array.isArray(remote?.messages)?remote.messages:[];const latest=msgs[msgs.length-1];inReplyTo=gmailHeader(latest,"Message-ID");references=[gmailHeader(latest,"References"),inReplyTo].filter(Boolean).join(" ");}catch{}}
- const result=await sendGoogleEmail({to:recipient,subject:String(t.subject||"Message from "+t.brand_name),body,fromName:t.sender_name||t.brand_name,replyTo:t.reply_to_email||null,threadId,inReplyTo:inReplyTo||null,references:references||null});
- const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,metadata) VALUES(${input.threadId}::uuid,'OUTBOUND',${input.actor},${JSON.stringify([recipient])}::jsonb,${body},${result.messageId},${JSON.stringify({provider:"GOOGLE_GMAIL",gmailThreadId:result.threadId})}::jsonb) RETURNING *`;
+ const result=await sendGoogleEmail({to:recipient,subject:String(t.subject||"Message from "+t.brand_name),body,fromName:t.sender_name||t.brand_name,fromAddress:sender.fromAddress,replyTo:sender.replyTo,threadId,inReplyTo:inReplyTo||null,references:references||null});
+ const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,metadata) VALUES(${input.threadId}::uuid,'OUTBOUND',${input.actor},${JSON.stringify([recipient])}::jsonb,${body},${result.messageId},${JSON.stringify({provider:"GOOGLE_GMAIL",gmailThreadId:result.threadId,fromAddress:sender.fromAddress})}::jsonb) RETURNING *`;
  await sql`UPDATE wgos.communication_threads SET external_thread_ref=COALESCE(external_thread_ref,${result.threadId}),updated_at=now(),status='OPEN' WHERE id=${input.threadId}::uuid AND status<>'DELETED'`;
  await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'COMMUNICATION_EMAIL_SENT','communication_thread',${input.threadId},jsonb_build_object('messageId',${result.messageId}::text,'recipient',${recipient}::text))`;return inserted[0];
 }
@@ -128,7 +133,7 @@ export async function syncGmailReplies(input:{limit?:number}={}){
    const inserted:any[]=await sql`INSERT INTO wgos.communication_messages(thread_id,direction,sender_ref,recipient_refs,body_ref,external_message_ref,occurred_at,metadata) VALUES(${t.id}::uuid,'INBOUND',${from||"client:email"},${JSON.stringify(to?[to]:[])}::jsonb,${body},${id},${occurredAt},jsonb_build_object('provider','GOOGLE_GMAIL','gmailThreadId',${String(t.external_thread_ref)})) RETURNING id`;
    await sql`UPDATE wgos.communication_threads SET updated_at=now() WHERE id=${t.id}::uuid AND status='OPEN'`;
    await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES('service:gmail','COMMUNICATION_EMAIL_RECEIVED','communication_thread',${String(t.id)},jsonb_build_object('messageId',${id},'from',${from}))`;
-   await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload) VALUES(${t.brand_id},'OWNER','IN_APP','CLIENT_EMAIL_RECEIVED','PENDING',jsonb_build_object('thread_id',${String(t.id)},'message_id',${String(inserted[0]?.id||"")}))`;seen.add(id);ingested++;
+   await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload) VALUES(${t.brand_id},'OWNER','IN_APP','CLIENT_EMAIL_RECEIVED','PENDING',jsonb_build_object('thread_id',${String(t.id)},'message_id',${String(inserted[0]?.id||"")}))`;seen.add(id);ingested++;if(inserted[0]?.id)await dispatchOwnerAlerts(String(inserted[0].id));
   }
  }catch{errors++;}}
  return {configured:true,threads:threads.length,ingested,errors};

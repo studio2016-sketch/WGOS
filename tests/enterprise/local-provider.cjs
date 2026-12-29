@@ -7,6 +7,9 @@ const pg=new PGlite();
 const ready=(async()=>{
  for(const file of ["tests/enterprise/fixture.sql","database/migrations/052-enterprise-review.sql"])
   await pg.exec(fs.readFileSync(file,"utf8"));
+ if(process.env.FIXTURE_GENESIS==="1"){
+  await pg.exec(fs.readFileSync("tests/enterprise/genesis-fixture.sql","utf8"));
+ }
  if(process.env.FIXTURE_PORTFOLIO==="1"){
   await pg.exec(`INSERT INTO wgos.brands SELECT 'demo'||n,'Demo '||n FROM generate_series(1,5)n;
    INSERT INTO wgos.brand_governance SELECT id,'CONTROLLED',true FROM wgos.brands WHERE id LIKE 'demo%';`);
@@ -29,10 +32,10 @@ global.fetch=async function(input,init){
   if(url.pathname==="/sign-in/email"){
    const {email,password}=await req.json();
    const user=email?.split("@")[0];
-   if(!["owner","member","inactive"].includes(user)||password!==(process.env.FIXTURE_PORTFOLIO==="1"?"fixture-demo":"fixture"))return Response.json({},{status:403});
+   if(!["owner","member","inactive","otherowner"].includes(user)||password!==(process.env.FIXTURE_PORTFOLIO==="1"?"fixture-demo":"fixture"))return Response.json({},{status:403});
    return Response.json({user:{id:user}},{headers:{"set-cookie":"fixture="+user+"; Path=/; HttpOnly; SameSite=Lax"}});
   }
-  const user=req.headers.get("cookie")?.match(/(?:^|; )fixture=(owner|member|inactive)(?:;|$)/)?.[1];
+  const user=req.headers.get("cookie")?.match(/(?:^|; )fixture=(owner|member|inactive|otherowner)(?:;|$)/)?.[1];
   return Response.json(user?{user:{id:user}}:{});
  }
  if(url.hostname==="api.example.test"&&url.pathname==="/sql"){

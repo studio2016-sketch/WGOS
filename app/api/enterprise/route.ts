@@ -1,4 +1,4 @@
-import {currentExistingOwner} from "../../../lib/authz";
+import {currentExecutiveOwner} from "../../../lib/authz";
 import {db} from "../../../lib/db";
 import {composeExecutiveReport} from "../../../lib/enterprise/executive-report.mjs";
 import {parseCommercialScope} from "../../../lib/enterprise/executive-compose.mjs";
@@ -20,7 +20,7 @@ async function handle(req:Request){
   req.headers.get("sec-fetch-site")==="cross-site"||
   req.headers.get("content-type")?.split(";")[0]!=="application/json"))return json({error:"REQUEST_REJECTED"},403);
  try{
-  const owner=await currentExistingOwner();
+  const owner=await currentExecutiveOwner();
   if(!owner)return json({error:"ACTIVE_OWNER_REQUIRED"},403);
   const sql=db();
   const configuredScope=process.env.WGOS_EXECUTIVE_COMMERCIAL_BRAND_IDS;

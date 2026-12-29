@@ -1,0 +1,3 @@
+# D03.3 — Entertainment intelligence reconciliation
+
+PR76 combined Genesis CI 52185257763 passed 648 tests and full acceptance. Integrated PR75 from bff5af6 after exact merge-base comparison, with SQL authorization updated for strict configured master and active nonrevoked Jermaine managers. Added strict-mode denials and blank payment reference exclusion. Added entertainment SQL test to Genesis CI. No production changes; new CI pending. Existing hosted staging remains inspection-only at 733e01e. Authenticated hosted acceptance still requires authorized synthetic sign-in; no reusable test credentials or session established in this turn. No authentication bypass or password reset attempted.

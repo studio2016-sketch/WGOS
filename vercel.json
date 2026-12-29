@@ -16,7 +16,8 @@
       "codex/owner-session-checks": false,
       "codex/briefing-check": false,
       "codex/executive-questions": false,
-      "codex/ios-owner-walkthrough": false
+      "codex/ios-owner-walkthrough": false,
+      "genesis/g01-mission-policy": false
     }
   }
 }

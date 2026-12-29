@@ -1,0 +1,237 @@
+{
+  "asOf": "2026-12-27",
+  "genesisSha": "f556f59cd5fdcd8b3665c8e59e7eab9dc3cc4c9f",
+  "openPullRequests": [
+    {
+      "number": 83,
+      "title": "Genesis G01: advisory mission policy foundation",
+      "head": "genesis/g01-mission-policy",
+      "sha": "f556f59cd5fdcd8b3665c8e59e7eab9dc3cc4c9f",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 82,
+      "title": "Connect scoped Show Prep events to STUDIO2016 Academy V8",
+      "head": "studio2016/academy-v8-show-prep",
+      "sha": "d72e3710365dde4f764658ff7f51de6d7227d400",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 81,
+      "title": "Guard Studio2016 discovery email retries and duplicate delivery",
+      "head": "fix/studio2016-discovery-delivery-20261218",
+      "sha": "b52fe75fb5a9396fcd505ccb37e304f615f8d9e3",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 79,
+      "title": "Send Charmin Greene replies from the verified booking address",
+      "head": "codex/charmin-communications-sender",
+      "sha": "7096fa1a2d5a57624c63a26f5867b063bf7cc395",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 76,
+      "title": "Chart priority work on WGOS Overview",
+      "head": "codex/wgos-overview-priority-chart",
+      "sha": "de7eb85efe863e407ad3aa83048ccc3192bf6b54",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 75,
+      "title": "R18: authenticated Jermaine Williams entertainment intelligence",
+      "head": "jw-entertainment-r18",
+      "sha": "bff5af6d4333d7b6c59d8b36140b025c1c81b1b3",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 64,
+      "title": "Complete Phase 1 read-only website audits for all nine WGOS agents",
+      "head": "codex/complete-agent-audits",
+      "sha": "137fb01f6f4481041f1b3251fa3f37f54b8b1c56",
+      "base": "research/agent-control-plane",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 63,
+      "title": "Reconcile R1–R160 evidence and harden financial/personnel integration",
+      "head": "integration/r1-r160-reconciliation",
+      "sha": "c282b51d48ffe539228572e14785f05f633a1179",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 62,
+      "title": "Add branded Stripe and PayPal invoice links",
+      "head": "feature/payable-invoices",
+      "sha": "fd848d3772bbc8f6eeddd6b484fcc6c830930b40",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 61,
+      "title": "Keep deposit review totals in the proposal currency",
+      "head": "fix/deposit-review-currency",
+      "sha": "a30db7403e42ebbaead1d7db108e388e566a301b",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 59,
+      "title": "Add an owner-only AI Workbench for reviewable drafts",
+      "head": "review/wgos-ai-workbench",
+      "sha": "507026a12c88d8c565870cb4ef45beae45cd78b7",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 58,
+      "title": "Add Studio2016 Quote & Margin Desk to Contract Pursuit",
+      "head": "review/studio2016-quote-margin-desk",
+      "sha": "02e37102961541128f5f7fec71af91998cbab559",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 43,
+      "title": "Guard WGOS nonproduction resource routing",
+      "head": "security/environment-isolation-20261105",
+      "sha": "4e19b3f70d724e6377c43355650efb3f790a76aa",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 42,
+      "title": "Audit: detect nested cron failures without triggering automatic retries",
+      "head": "audit/cron-nested-health-20261102",
+      "sha": "74bd1504eb51da2c5102d4070be2405e4129aa54",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 36,
+      "title": "Audit: fail-closed offline continuity evidence gate",
+      "head": "audit/continuity-evidence-gate-20261031",
+      "sha": "1aa83dd532e4e224d7c7f13acbbd3500ed748087",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 34,
+      "title": "Audit: prevent public urgency from bypassing discovery business hours",
+      "head": "audit/discovery-business-hours-20261031",
+      "sha": "1f43da18029b1036cef0b95ffa77166a1819d258",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 32,
+      "title": "Audit: guard malformed discovery emails and redact delivery errors",
+      "head": "audit/discovery-email-guard-20261028",
+      "sha": "3e83acdef08e33c1434aad40ad84997833c0167f",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 31,
+      "title": "feat: direct Search Console foundation — canonical URL policy",
+      "head": "feature/direct-gsc-foundation-20261028",
+      "sha": "bec7dd7d035c69ba44c26ae00db0200a12edcb6a",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 29,
+      "title": "Record search optimization production evidence",
+      "head": "docs/search-release-evidence-20261028",
+      "sha": "b1edfdee3fca6e391b8d487938d937518cb63f17",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 17,
+      "title": "Streamline owner command into focused business dashboards",
+      "head": "feature/brand-first-command",
+      "sha": "fedb28e2b8d3f492343beccce5a76b73a911ccbe",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 16,
+      "title": "Stage Dionne's inventory operations and pre-cutover controls",
+      "head": "feature/dionnes-inventory-precutover",
+      "sha": "47a6b28090b9dd4ee6016210a9b197ecbf4fac4f",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 15,
+      "title": "Harden cron failure handling and protect sensitive logs",
+      "head": "fix/cron-reporting-20261021",
+      "sha": "b58fc4e96fe9a3525acae3aa70e3b0f9c90e8185",
+      "base": "main",
+      "draft": false,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 13,
+      "title": "Introduce entity-scoped product and service catalog manager",
+      "head": "feature/commerce-catalog-manager-v1",
+      "sha": "294a32f6982db31c865a1cf48f45a3113356b4d2",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 7,
+      "title": "docs: define autonomous Studio2016 audit pilot and safety gates",
+      "head": "feature/autonomous-audit-foundation",
+      "sha": "685aa812b34cd963cb80ce64dab6ac20e46d73f6",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    },
+    {
+      "number": 5,
+      "title": "R&D: WGOS Agent Control Plane blueprint",
+      "head": "research/agent-control-plane",
+      "sha": "cb0726d7c24515f15ea05445e7ba2a55d274d929",
+      "base": "main",
+      "draft": true,
+      "disposition": "RECONCILIATION_REQUIRED"
+    }
+  ],
+  "notes": [
+    "#79 overlaps communications.ts modified by owner notification work; reconcile verified send-as implementation, not overwrite.",
+    "#63 overlaps Genesis executive and release gate files; compare exact contents.",
+    "#43 older isolation policy must not replace newer pinned staging gate.",
+    "#81 and #82 separate feature changes; prior Vercel failures caused by shared gate."
+  ]
+}

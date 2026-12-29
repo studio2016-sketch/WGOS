@@ -1,0 +1,3 @@
+# G09.9V
+
+Prepared append-only forced-RLS service health ledger, controlled insert function, start-before-finish and unique phase receipts, bounded counts. Route observer now requires durable receipt before running and after completion, logs only after receipt. No owner fallback. Independent pure health classifier accepts trusted timestamps and expected schedule, distinguishes missed/incomplete runs; no reader, watchdog schedule or dashboard yet. Telemetry is service-reported, not independent proof of business outcome. Overlapping runs require per-run reconciliation; classifier only uses latest supplied timestamps. Migration not applied. Prior CI in progress at start; new tests pending. No production changes.

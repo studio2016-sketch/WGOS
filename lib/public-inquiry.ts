@@ -1,6 +1,7 @@
 import "server-only";
 import {validateContact} from "./contact-validation";
 import {db} from "./db";
+import {dispatchOwnerAlerts} from "./owner-inbound-server";
 import {createHash} from "crypto";
 import {searchAttribution} from "./search-attribution";
 
@@ -125,11 +126,11 @@ export async function submitPublicInquiry(input:{
   brand_id,organization_id,contact_id,channel,subject,status)
  VALUES(${brandId},${organizationId}::uuid,${contactId}::uuid,'EMAIL',${title},'OPEN') RETURNING id`;
  const threadId=String(threads[0].id);
- await sql`INSERT INTO wgos.communication_messages(
+ const inbound:any[]=await sql`INSERT INTO wgos.communication_messages(
   thread_id,direction,sender_ref,recipient_refs,body_ref,occurred_at,metadata)
  VALUES(${threadId}::uuid,'INBOUND',${email},${JSON.stringify([brand.public_domain])}::jsonb,
   ${inquiryBody},now(),jsonb_build_object('source','PUBLIC_WEB_INQUIRY','opportunityId',${opportunityId}::text,
-   'inquiryContact',${JSON.stringify({name,email,phone:phone||null})}::jsonb))`;
+   'inquiryContact',${JSON.stringify({name,email,phone:phone||null})}::jsonb)) RETURNING id`;
 
  await sql`INSERT INTO wgos.notification_events(brand_id,recipient_subject,channel,event_type,status,payload)
  VALUES(${brandId},'OWNER','IN_APP','NEW_WEB_INQUIRY','PENDING',
@@ -140,5 +141,6 @@ export async function submitPublicInquiry(input:{
  await sql`INSERT INTO wgos.idempotency_keys(scope,key,request_hash,response_code,response_body,expires_at)
  VALUES(${"public-inquiry:"+brandId},${fingerprint},${fingerprint},202,'{"received":true}'::jsonb,now()+interval '15 minutes')
  ON CONFLICT (scope,key) DO NOTHING`;
+ if(inbound[0]?.id)await dispatchOwnerAlerts(String(inbound[0].id));
  return {received:true};
 }

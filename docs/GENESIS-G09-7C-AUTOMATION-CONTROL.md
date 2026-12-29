@@ -1,0 +1,3 @@
+# G09.7C — Operations scheduler pause
+
+Feature-gated entry check on existing operations cron. When enabled, paused or unavailable control prevents new scheduler invocations from dispatching jobs. In-flight jobs, other cron routes, direct calls and external systems are not stopped. Disabled flag preserves legacy behavior. Staging seed paused; no production flag or migration. Internal master-only revision-bound pause/resume mutation requires injected trusted step-up and atomic audit; no route or real step-up adapter. Not a universal emergency stop. Thirteen isolated checks, native build and live cron acceptance pending.

@@ -1,0 +1,3 @@
+# G09.9P
+
+Prior CI 52076498021 passed 624 tests and full acceptance. Added bounded recovery batch discovery (default 20, max 50), exact nonprivileged role check, current grant and evidence checks, recheck in atomic correction, stop on uncertain error, no automatic replay. Separate database URL adapter with no owner fallback. No scheduler or runtime caller, role provisioning, real login, migration application or production changes. Empty discovery can mean no eligible records or denied role/paused; COMPLETE is not proof of system health. Ordering by UUID not age. Native SQL fixture extended, CI pending.

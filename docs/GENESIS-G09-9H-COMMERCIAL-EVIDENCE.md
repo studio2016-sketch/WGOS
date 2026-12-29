@@ -1,0 +1,3 @@
+# G09.9H — Commercial deposit evidence acceptance
+
+Prior run 52027740277 passed 618 native tests, zero npm findings, build and Genesis browser acceptance at both widths. Production schema inspected read-only: refund_events.payment_id exists. New accepted snapshots freeze currency; strict activation rejects missing/mismatched currency, any linked refund event and reused provider references across payment rows. Existing snapshots without currency are held in strict mode; do not backfill without independent evidence. Added real PGlite SQL fixture with positive and negative cases; native execution pending. No provider settlement verification, atomic project activation, live signatures, payment or production change. Strict flag remains off in production.

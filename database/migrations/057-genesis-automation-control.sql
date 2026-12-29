@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS wgos.genesis_automation_control (control_id text PRIMARY KEY CHECK(control_id='OPERATIONS_CRON'), paused boolean NOT NULL DEFAULT true, revision integer NOT NULL CHECK(revision>0), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS wgos.genesis_automation_audit (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), actor_id text NOT NULL REFERENCES wgos.app_users(auth_user_id), control_id text NOT NULL REFERENCES wgos.genesis_automation_control(control_id), paused boolean NOT NULL, revision integer NOT NULL, reason text NOT NULL CHECK(length(btrim(reason)) BETWEEN 1 AND 500), recorded_at timestamptz NOT NULL DEFAULT now(), UNIQUE(control_id,revision));
+INSERT INTO wgos.genesis_automation_control(control_id,paused,revision) VALUES('OPERATIONS_CRON',true,1) ON CONFLICT(control_id) DO NOTHING;
+REVOKE ALL ON wgos.genesis_automation_control,wgos.genesis_automation_audit FROM PUBLIC;

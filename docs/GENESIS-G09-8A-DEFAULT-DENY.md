@@ -1,0 +1,3 @@
+# G09.8A — Default-deny database perimeter
+
+Enable and force RLS on all thirteen Genesis tables, with no permissive policies. This is a quarantine perimeter, not a tenant-access policy. Non-bypass roles cannot see rows even if granted SELECT. Existing database owner has BYPASSRLS in synthetic staging; FORCE does not constrain it. Existing app db() still uses a privileged connection and must not be considered isolated. Next: dedicated restricted service roles, explicit trusted identity/tenant policy, audited master pathways, application-wide OWNER/ADMIN bypass reconciliation, and positive/negative tests. No production deployment or migration. Do not enable production feature flags until verified.

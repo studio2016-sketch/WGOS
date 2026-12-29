@@ -1,0 +1,2 @@
+export function deliverOwnerAlerts(sql:(parts:TemplateStringsArray,...params:any[])=>Promise<any[]>,send:(input:{to:string;subject:string;body:string;fromName:string})=>Promise<{messageId:string}>,options?:{messageId?:string|null;enabled?:boolean;origin?:string;authorizeSend?:()=>Promise<boolean>}):Promise<{sent:number;uncertain:number}>;
+export function chooseOwnerResponse(sql:(parts:TemplateStringsArray,...params:any[])=>Promise<any[]>,input:{threadId:string;messageId:string;actorId:string;mode:string}):Promise<boolean>;

@@ -1,0 +1,9 @@
+# D03.6 — acceptance checkpoint and privilege-drift hardening
+
+GitHub Actions run 52222930375, commit 6fc85d3: 674 enterprise and one entertainment regression passed, zero dependency vulnerabilities reported, application compilation passed, isolated HTTP and desktop/mobile browser acceptance passed. This validates that revision, not a hosted staging sign-in or production release.
+
+A review of the candidate exposed column-level grant drift (table privilege checks alone are insufficient), receipt-writer access outside its intended tables, and restrictive policies that could hide mappings even when the expected SELECT policy exists.
+
+The candidate now checks column grants, unrelated table and sequence permissions, ownership, privileged functions, creation permissions, audit receipt columns and restrictive read policies. Direct Neon checks passed for the restricted reader and rejected the administrator. A rollback-only PostgreSQL fixture exercised the expanded receipt query with a temporary NOLOGIN writer and candidate DDL. The unmodified session identity predicate denied SET ROLE; the positive fixture adapted only that predicate to the fixture administrator, then verified one receipt and rejection of unrelated column UPDATE, unrelated column SELECT and a restrictive mapping policy. All fixture grants, policies, roles, schema and receipt were rolled back. The new PGlite regression reproduces these edge cases with fixture-only database/session adaptations; its CI is pending.
+
+No persistent role, principal, writer credential or mapping policy was commissioned in this checkpoint. Audit writer and hosted staging enrollment remain gated. The current writer design requires separate direct-session acceptance before enabling the staging route; synthetic SET ROLE evidence is not that acceptance. No production or financial authority changed.
