@@ -1,0 +1,21 @@
+name: Entertainment commerce checks
+on:
+  pull_request:
+    paths:
+      - 'database/migrations/053-entertainment-commerce-pilot.sql'
+      - 'lib/entertainment-commerce.ts'
+      - 'app/api/**/entertainment/**'
+      - 'tests/entertainment-commerce.test.mjs'
+      - '.github/workflows/entertainment-commerce.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: node --test tests/entertainment-commerce.test.mjs
+      - run: npx tsc --noEmit

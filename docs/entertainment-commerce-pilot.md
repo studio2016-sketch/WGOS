@@ -1,0 +1,13 @@
+# Entertainment commerce pilot — Jermaine Williams and Charmin & Jermaine
+This is a **test-only draft**, not production checkout authorization. It uses a separate staging database and brand-specific Stripe test accounts; no live brand or existing agreement credentials are changed. Do not apply migration 053 to production. No events or products are seeded.
+## Preview setup
+1. Apply migration 053 to an isolated staging database; confirm it is not production. Set ENTERTAINMENT_STAGING_DATABASE_URL and ENTERTAINMENT_COMMERCE_MODE=test only on a non-production deployment.
+2. For each brand prefix JERMAINE and CHARMIN_JERMAINE set ENTERTAINMENT_<PREFIX>_TEST_KEY, _WEBHOOK_SECRET, _PROXY_SECRET (at least 32 random characters) and _RETURN_ORIGIN (exact HTTPS artist preview origin; production artist origins refused). Register test webhooks /api/webhooks/entertainment/jermaine and /api/webhooks/entertainment/charminJermaine for Checkout completion, async success and expiry. Never use live keys or real cards in this pilot.
+3. Set the matching preview origin and proxy secret on each artist site. Use authorized WGOS brand admin API /api/admin/entertainment to create inactive synthetic products and publish only test fixtures.
+4. Run node --test tests/entertainment-commerce.test.mjs plus the full build and end-to-end checkout tests for both brands. Confirm paid receipts, atomic inventory, expiry release, duplicate events, brand isolation, forged receipt rejection and one-time check-in.
+## Deliberate launch gates
+- Production is disabled in code; final production commissioning must use the existing per-brand Stripe profile controls and verified live account destinations. No automatic promotion.
+- A transport error can leave a hold; never release by local clock alone. Implement admin reconciliation and rate limits before live checkout. Refunds, disputes and event cancellation need tested inventory/entitlement handling.
+- Digital purchases are recorded but **automatic protected downloads and receipt recovery by email are not yet implemented**. Physical orders collect US shipping addresses in test; shipping cost/tax, fulfillment workflow, rights, customer terms and refund policies require validation. Do not publish real merchandise until fulfillment is ready.
+- One canonical ticket SKU/capacity per performance. Member pricing, packages and cross-brand shared inventory require a common event capacity ledger in a subsequent release. Do not duplicate event stock.
+- Fan accounts, tipping, subscriptions, marketing opt-in and referral tracking are separate workstreams. No raw customer lists supplied to sponsors.

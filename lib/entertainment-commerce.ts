@@ -1,0 +1,87 @@
+import "server-only";
+import {neon} from "@neondatabase/serverless";
+import {createHash, randomBytes, timingSafeEqual} from "node:crypto";
+import {stripeFromKey} from "./stripe";
+export type CommerceBrand="jermaine"|"charminJermaine";
+export const brands={jermaine:"JERMAINE",charminJermaine:"CHARMIN_JERMAINE"} as const;
+export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const validBrand=(b:unknown):b is CommerceBrand=>b==="jermaine"||b==="charminJermaine";
+export const sha=(s:string)=>createHash("sha256").update(s).digest("hex");
+export function configured(b:CommerceBrand){
+ const n=brands[b];
+ return process.env.VERCEL_ENV!=="production" && process.env.ENTERTAINMENT_COMMERCE_MODE==="test" &&
+ Boolean(process.env.ENTERTAINMENT_STAGING_DATABASE_URL && process.env["ENTERTAINMENT_"+n+"_PROXY_SECRET"] &&
+ process.env["ENTERTAINMENT_"+n+"_RETURN_ORIGIN"] && process.env["ENTERTAINMENT_"+n+"_WEBHOOK_SECRET"] &&
+ process.env["ENTERTAINMENT_"+n+"_TEST_KEY"]?.startsWith("sk_test_"));
+}
+export function storeDb(){
+ if(process.env.VERCEL_ENV==="production"||process.env.ENTERTAINMENT_COMMERCE_MODE!=="test"||!process.env.ENTERTAINMENT_STAGING_DATABASE_URL)throw new Error("Commerce pilot disabled");
+ return neon(process.env.ENTERTAINMENT_STAGING_DATABASE_URL);
+}
+export function allowed(req:Request,b:CommerceBrand){
+ const expected=process.env["ENTERTAINMENT_"+brands[b]+"_PROXY_SECRET"]||"";
+ const got=req.headers.get("authorization")||"";
+ return expected.length>=32 && Buffer.byteLength(got)===Buffer.byteLength("Bearer "+expected) && timingSafeEqual(Buffer.from(got),Buffer.from("Bearer "+expected));
+}
+export function payment(b:CommerceBrand){
+ if(!configured(b))throw new Error("Commerce pilot disabled");
+ const key=process.env["ENTERTAINMENT_"+brands[b]+"_TEST_KEY"]!;
+ const origin=new URL(process.env["ENTERTAINMENT_"+brands[b]+"_RETURN_ORIGIN"]!);
+ // Never return test customers to either live artist domain.
+ if(origin.protocol!=="https:"||origin.origin!==origin.href.replace(/\/$/,"")||/(^|\.)jermainewilliams\.com$|(^|\.)charminjermaine\.com$/i.test(origin.hostname))throw new Error("Isolated return origin required");
+ return {client:stripeFromKey(key),secret:process.env["ENTERTAINMENT_"+brands[b]+"_WEBHOOK_SECRET"]!,origin:origin.origin};
+}
+export async function catalog(b:CommerceBrand){
+ if(!configured(b))return {enabled:false,items:[]};
+ const sql=storeDb();
+ const items=await sql`SELECT id,sku,kind,title,description,price_cents,event_at,venue,
+ CASE WHEN stock_limit IS NULL THEN NULL ELSE stock_limit-held-sold END AS remaining
+ FROM wgos.entertainment_products WHERE brand_id=${b} AND active AND (kind<>'TICKET' OR event_at>now())
+ AND (stock_limit IS NULL OR stock_limit>held+sold) ORDER BY event_at NULLS LAST,title`;
+ return {enabled:true,mode:"test",items};
+}
+export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
+ const p=payment(b),sql=storeDb();
+ const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity);
+ if(!uuid.test(product)||!uuid.test(request)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
+ const key=randomBytes(32).toString("hex");
+ const rows=await sql`SELECT * FROM wgos.entertainment_reserve(${b},${product}::uuid,${qty},${request}::uuid,${sha(key)})`;
+ const o=rows[0]; if(!o)throw new Error("Unavailable");
+ const order=String(o.id), path=b==="jermaine"?"/store.html":"/store";
+ const checkoutSession=await p.client.checkout.sessions.create({
+ mode:"payment",payment_method_types:["card"],client_reference_id:order,
+ line_items:[{price_data:{currency:"usd",product_data:{name:String(o.title)},unit_amount:Number(o.unit_cents)},quantity:qty}],
+ expires_at:Math.floor(new Date(o.expires_at).getTime()/1000),
+ metadata:{wgos_entertainment_order_id:order,wgos_brand_id:b},
+ ...(o.kind==="PHYSICAL"?{shipping_address_collection:{allowed_countries:["US"] as ("US")[]}}:{}),
+ success_url:p.origin+path+"#receipt="+encodeURIComponent(order)+"&key="+encodeURIComponent(key),
+ cancel_url:p.origin+path+"#cancelled",
+ },{idempotencyKey:"entertainment:"+order});
+ // On transport/attach failures, leave the hold in place; reconcile via Stripe before releasing.
+ if(!checkoutSession.id.startsWith("cs_test_")||!checkoutSession.url)throw new Error("Test session not returned");
+ await sql`UPDATE wgos.entertainment_orders SET stripe_session_id=${checkoutSession.id} WHERE id=${order}::uuid AND brand_id=${b} AND stripe_session_id IS NULL`;
+ return {url:checkoutSession.url};
+}
+export async function settle(b:CommerceBrand,id:string){
+ if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
+ const {client}=payment(b);const s=await client.checkout.sessions.retrieve(id);
+ const o=s.metadata?.wgos_entertainment_order_id||"";
+ if(s.livemode||s.metadata?.wgos_brand_id!==b||!uuid.test(o)||s.client_reference_id!==o||s.mode!=="payment"||s.currency!=="usd")throw new Error("Invalid session context");
+ const paid=s.payment_status==="paid";
+ const expired=s.status==="expired"&&!paid;
+ if(!paid&&!expired)return;
+ const shipping=(s as unknown as {collected_information?:{shipping_details?:unknown};shipping_details?:unknown});
+ await storeDb()`SELECT wgos.entertainment_settle(${o}::uuid,${b},${id},${paid?"PAID":"RELEASED"},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb)`;
+}
+export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
+ const id=String(input.orderId||""),key=String(input.key||"");if(!uuid.test(id)||!/^[a-f0-9]{64}$/.test(key))return null;
+ if(!configured(b))return null;
+ const sql=storeDb();
+ const find=()=>sql`SELECT id,kind,title,quantity,unit_cents,event_at,venue,state,stripe_session_id FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)}`;
+ let o=(await find())[0];if(!o)return null;
+ // Recover from a delayed webhook using provider verification, never the browser's success signal.
+ if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id));o=(await find())[0];}
+ const tickets=o.state==="PAID"&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
+ const {stripe_session_id,...safe}=o;
+ return {...safe,tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?"DOWNLOAD_PENDING_APPROVED_DELIVERY":"MANUAL_SHIPPING_REVIEW"};
+}
