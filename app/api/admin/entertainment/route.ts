@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {requireApiUser,requireApiBrandAdmin} from "../../../../lib/authz";
-import {validBrand,storeDb,uuid,configured,safeAssetKey,digitalReady} from "../../../../lib/entertainment-commerce";
+import {validBrand,storeDb,uuid,configured,safeAssetKey,digitalReady,reconcileOrder} from "../../../../lib/entertainment-commerce";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function POST(req:Request){
@@ -11,11 +11,17 @@ export async function POST(req:Request){
  const sql=storeDb();
  if(b.action==="redeem"){
   if(typeof b.code!=="string"||!uuid.test(b.code)||typeof b.eventKey!=="string")throw new Error("Invalid ticket");
-  const r=await sql`UPDATE wgos.entertainment_tickets t SET redeemed_at=now()
-  FROM wgos.entertainment_orders o,wgos.entertainment_products p WHERE t.order_id=o.id AND o.product_id=p.id
-  AND t.id=${b.code}::uuid AND o.brand_id=${brand} AND p.event_key=${b.eventKey} AND o.state='PAID'
-  AND t.redeemed_at IS NULL RETURNING t.id,t.redeemed_at`;
-  return NextResponse.json({ok:!!r[0]},{status:r[0]?200:409});
+  const r=await sql`SELECT wgos.entertainment_redeem(${brand},${b.eventKey},${b.code}::uuid) AS redeemed`;
+  return NextResponse.json({ok:r[0]?.redeemed===true},{status:r[0]?.redeemed===true?200:409});
+ }
+ if(b.action==="reconcile"){
+  if(typeof b.orderId!=="string"||(b.sessionId!==undefined&&typeof b.sessionId!=="string"))throw new Error("Invalid order");
+  return NextResponse.json({ok:true,result:await reconcileOrder(brand,b.orderId,b.sessionId||undefined)},{headers:{"Cache-Control":"no-store, private"}});
+ }
+ if(b.action==="workspace"){
+  const products=await sql`SELECT id,sku,kind,title,price_cents,stock_limit,held,sold,event_key,event_at,venue,active FROM wgos.entertainment_products WHERE brand_id=${brand} ORDER BY created_at DESC LIMIT 100`;
+  const orders=await sql`SELECT id,kind,title,quantity,state,unit_cents,customer_email,shipping,paid_at,created_at,expires_at,stripe_session_id IS NOT NULL AS session_attached FROM wgos.entertainment_orders WHERE brand_id=${brand} ORDER BY created_at DESC LIMIT 100`;
+  return NextResponse.json({ok:true,products,orders,digitalReady:digitalReady(brand)},{headers:{"Cache-Control":"no-store, private"}});
  }
  if(b.action==="orders"){
   const orders=await sql`SELECT id,kind,title,quantity,state,unit_cents,customer_email,shipping,paid_at,created_at FROM wgos.entertainment_orders WHERE brand_id=${brand} ORDER BY created_at DESC LIMIT 100`;

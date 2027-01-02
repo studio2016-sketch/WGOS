@@ -5,6 +5,8 @@ on:
       - 'database/migrations/053-entertainment-commerce-pilot.sql'
       - 'lib/entertainment-commerce.ts'
       - 'app/api/**/entertainment/**'
+      - 'app/admin/entertainment/**'
+      - 'app/admin/inventory/page.tsx'
       - 'tests/entertainment-commerce.test.mjs'
       - '.github/workflows/entertainment-commerce.yml'
 permissions:

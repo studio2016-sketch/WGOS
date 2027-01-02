@@ -1,6 +1,6 @@
 import "server-only";
 import {neon} from "@neondatabase/serverless";
-import {createHash, randomBytes, timingSafeEqual} from "node:crypto";
+import {createHash, timingSafeEqual} from "node:crypto";
 import {stripeFromKey} from "./stripe";
 export type CommerceBrand="jermaine"|"charminJermaine";
 export const brands={jermaine:"JERMAINE",charminJermaine:"CHARMIN_JERMAINE"} as const;
@@ -42,14 +42,23 @@ export async function catalog(b:CommerceBrand){
 }
 export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  const p=payment(b),sql=storeDb();
- const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity);
- if(!uuid.test(product)||!uuid.test(request)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
- const candidate=(await sql`SELECT kind,asset_key FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b} AND active`)[0];
+ const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity),key=String(input.receiptKey||"");
+ if(!uuid.test(product)||!uuid.test(request)||!/^[a-f0-9]{64}$/.test(key)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
+ const candidate=(await sql`SELECT kind,asset_key FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b}`)[0];
  if(!candidate||(candidate.kind==="DIGITAL"&&(!digitalReady(b)||!safeAssetKey(candidate.asset_key))))throw new Error("Product unavailable");
- const key=randomBytes(32).toString("hex");
  const rows=await sql`SELECT * FROM wgos.entertainment_reserve(${b},${product}::uuid,${qty},${request}::uuid,${sha(key)})`;
  const o=rows[0]; if(!o)throw new Error("Unavailable");
  const order=String(o.id), path=b==="jermaine"?"/store.html":"/store";
+ if(o.state!=="HELD")return {orderId:order,receiptAvailable:true};
+ if(o.stripe_session_id){
+  const existing=await p.client.checkout.sessions.retrieve(String(o.stripe_session_id));
+  const result=await reconcileSession(b,existing,order);
+  if(result.state!=="HELD")return {orderId:order,receiptAvailable:true};
+  if(existing.status!=="open"||!existing.url)throw new Error("Checkout under review");
+  return {url:existing.url};
+ }
+ // A late retry must not create a new Stripe session after its supported expiry window.
+ if(new Date(o.expires_at).getTime()-Date.now()<31*60*1000)throw new Error("Checkout under review");
  const checkoutSession=await p.client.checkout.sessions.create({
  mode:"payment",payment_method_types:["card"],client_reference_id:order,
  line_items:[{price_data:{currency:"usd",product_data:{name:String(o.title)},unit_amount:Number(o.unit_cents)},quantity:qty}],
@@ -61,19 +70,43 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  },{idempotencyKey:"entertainment:"+order});
  // On transport/attach failures, leave the hold in place; reconcile via Stripe before releasing.
  if(!checkoutSession.id.startsWith("cs_test_")||!checkoutSession.url)throw new Error("Test session not returned");
- await sql`UPDATE wgos.entertainment_orders SET stripe_session_id=${checkoutSession.id} WHERE id=${order}::uuid AND brand_id=${b} AND stripe_session_id IS NULL`;
+ await reconcileSession(b,checkoutSession,order);
  return {url:checkoutSession.url};
 }
-export async function settle(b:CommerceBrand,id:string){
- if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
- const {client}=payment(b);const s=await client.checkout.sessions.retrieve(id);
- const o=s.metadata?.wgos_entertainment_order_id||"";
- if(s.livemode||s.metadata?.wgos_brand_id!==b||!uuid.test(o)||s.client_reference_id!==o||s.mode!=="payment"||s.currency!=="usd")throw new Error("Invalid session context");
- const paid=s.payment_status==="paid";
- const expired=s.status==="expired"&&!paid;
- if(!paid&&!expired)return;
+type TestSession=Awaited<ReturnType<ReturnType<typeof payment>["client"]["checkout"]["sessions"]["retrieve"]>>;
+async function reconcileSession(b:CommerceBrand,s:TestSession,expectedOrder?:string){
+ const id=s.id,o=s.metadata?.wgos_entertainment_order_id||"";
+ if(!/^cs_test_[A-Za-z0-9]+$/.test(id)||s.livemode||s.metadata?.wgos_brand_id!==b||!uuid.test(o)||s.client_reference_id!==o||s.mode!=="payment"||s.currency!=="usd"||(expectedOrder&&o!==expectedOrder))throw new Error("Invalid session context");
+ const sql=storeDb();
+ const row=(await sql`SELECT id,stripe_session_id,state,unit_cents,quantity FROM wgos.entertainment_orders WHERE id=${o}::uuid AND brand_id=${b}`)[0];
+ if(!row||(row.stripe_session_id&&row.stripe_session_id!==id)||s.amount_total!==Number(row.unit_cents)*Number(row.quantity))throw new Error("Payment does not match order");
+ const paid=s.payment_status==="paid",expired=s.status==="expired"&&!paid;
+ if(!paid&&!expired){
+  // Bind only a provider-verified matching session. Never release a hold from the local clock.
+  const bound=await sql`UPDATE wgos.entertainment_orders SET stripe_session_id=${id}
+   WHERE id=${o}::uuid AND brand_id=${b} AND state='HELD'
+   AND (stripe_session_id IS NULL OR stripe_session_id=${id}) RETURNING id`;
+  if(!bound[0])throw new Error("Checkout state changed");
+  return {state:"HELD",providerStatus:String(s.status||"unknown")};
+ }
  const shipping=(s as unknown as {collected_information?:{shipping_details?:unknown};shipping_details?:unknown});
- await storeDb()`SELECT wgos.entertainment_settle(${o}::uuid,${b},${id},${paid?"PAID":"RELEASED"},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb)`;
+ const state=paid?"PAID":"RELEASED";
+ await sql`SELECT wgos.entertainment_settle(${o}::uuid,${b},${id},${state},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb)`;
+ return {state,providerStatus:String(s.status||"unknown")};
+}
+export async function settle(b:CommerceBrand,id:string,expectedOrder?:string){
+ if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
+ const {client}=payment(b);
+ return reconcileSession(b,await client.checkout.sessions.retrieve(id),expectedOrder);
+}
+export async function reconcileOrder(b:CommerceBrand,id:string,provided?:string){
+ if(!uuid.test(id))throw new Error("Invalid order");
+ const row=(await storeDb()`SELECT stripe_session_id,state FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b}`)[0];
+ if(!row)throw new Error("Order not found");
+ if(provided&&row.stripe_session_id&&provided!==row.stripe_session_id)throw new Error("Session mismatch");
+ const session=provided||row.stripe_session_id;
+ if(!session)return {state:String(row.state),providerStatus:"SESSION_NOT_IDENTIFIED"};
+ return settle(b,String(session),id);
 }
 export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
  const id=String(input.orderId||""),key=String(input.key||"");if(!uuid.test(id)||!/^[a-f0-9]{64}$/.test(key))return null;
@@ -82,7 +115,7 @@ export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
  const find=()=>sql`SELECT id,kind,title,quantity,unit_cents,event_at,venue,state,stripe_session_id FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)}`;
  let o=(await find())[0];if(!o)return null;
  // Recover from a delayed webhook using provider verification, never the browser's success signal.
- if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id));o=(await find())[0];}
+ if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id),id);o=(await find())[0];}
  const tickets=o.state==="PAID"&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
  return {id:String(o.id),kind:String(o.kind),title:String(o.title),quantity:Number(o.quantity),unit_cents:Number(o.unit_cents),event_at:o.event_at??null,venue:o.venue??null,state:String(o.state),tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
 }
