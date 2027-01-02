@@ -9,3 +9,14 @@ export function bookingInstallment(total: number, deposit: number, paid: number,
   const target = balance || !retainer ? price : retainer;
   return { cents: target - received, kind: balance ? "BALANCE" : retainer ? "DEPOSIT" : "FULL_PAYMENT" };
 }
+
+// Applies to the single-song electric bass offer on the artist site's /bass route.
+export const remoteBassOffer = "remote-bass-full-prepay-72h";
+export const remoteBassPriceUsd = 250;
+
+export function assertRemoteBassQuote(total: number, monthly: number, deposit: number, currency: string) {
+  if (currency.toUpperCase() !== "USD" || total !== remoteBassPriceUsd || monthly !== 0 ||
+      (deposit !== 0 && deposit !== remoteBassPriceUsd)) {
+    throw new Error("This remote bass session requires a one-time $250 USD payment in full. Correct the quote before acceptance or collection.");
+  }
+}

@@ -26,7 +26,8 @@ test("signed quote to deposit and balance with recorded receipts", async () => {
   const stub = code => ({ url:"data:text/javascript,"+encodeURIComponent(code), shortCircuit:true });
   const hook = registerHooks({ resolve(spec,ctx,next) {
     if (spec==="server-only") return stub("export {}");
-    if (ctx.parentURL?.endsWith("/lib/embedded-booking.ts")) {
+    if (ctx.parentURL?.endsWith("/lib/embedded-booking.ts") || ctx.parentURL?.endsWith("/lib/commercial-lifecycle.ts")) {
+      if (spec==="./legal-protection-standard") return next("./legal-protection-standard.ts",ctx);
       if (spec==="./db") return stub("export const db=globalThis.bookingTestDb;");
       if (spec==="./stripe") return stub("export const stripeForEnv=()=>globalThis.bookingTestStripe;");
       if (spec==="./booking-installment") return next("./booking-installment.ts",ctx);
@@ -43,9 +44,10 @@ test("signed quote to deposit and balance with recorded receipts", async () => {
       CREATE TABLE wgos.brands(id text primary key,name text);
       CREATE TABLE wgos.brand_experience_profiles(brand_id text,public_domain text);
       CREATE TABLE wgos.brand_payment_profiles(brand_id text,complete_for_payment boolean,payment_mode text,secret_env_var text,webhook_secret_env_var text);
-      CREATE TABLE wgos.proposals(id uuid primary key,brand_id text,currency text);
+      CREATE TABLE wgos.opportunities(id uuid primary key,discovery jsonb);
+      CREATE TABLE wgos.proposals(id uuid primary key,brand_id text,currency text,opportunity_id uuid);
       CREATE TABLE wgos.agreements(id uuid primary key,status text,proposal_id uuid,proposal_version int,snapshot_id uuid);
-      CREATE TABLE wgos.accepted_snapshots(id uuid primary key,proposal_id uuid,one_time_total numeric,deposit_amount numeric,client_email text,snapshot jsonb);
+      CREATE TABLE wgos.accepted_snapshots(id uuid primary key,proposal_id uuid,one_time_total numeric,deposit_amount numeric,client_email text,snapshot jsonb,monthly_total numeric default 0);
       CREATE TABLE wgos.proposal_access_tokens(proposal_id uuid,proposal_version int,token_hash text,purpose text,revoked_at timestamptz);
       CREATE TABLE wgos.payments(id uuid default gen_random_uuid(),proposal_id uuid,snapshot_id uuid,kind text,amount numeric,currency text,status text,provider text,provider_external_id text,paid_at timestamptz,unique(snapshot_id,kind));
       CREATE TABLE wgos.audit_events(id uuid default gen_random_uuid(),actor_subject text,action text,entity_type text,entity_id text,metadata jsonb,created_at timestamptz default now());
@@ -84,6 +86,36 @@ test("signed quote to deposit and balance with recorded receipts", async () => {
     assert.equal(Number((await pg.query("SELECT sum(amount) AS total FROM wgos.payments")).rows[0].total),500);
     for(const table of ["outbox_events","notification_events"])
       assert.equal(Number((await pg.query("SELECT count(*) n FROM wgos."+table)).rows[0].n),2);
+
+    // The public campaign fixes the full USD price while regular bookings above retain installments.
+    const bassAgreement = randomUUID(), bassProposal = randomUUID(), bassSnapshot = randomUUID(), opportunity = randomUUID();
+    await pg.query("INSERT INTO wgos.opportunities VALUES($1,$2)",[opportunity,{inquiryEntry:"remote-bass"}]);
+    await pg.query("INSERT INTO wgos.proposals VALUES($1,'jermaine','USD',$2)",[bassProposal,opportunity]);
+    await pg.query("INSERT INTO wgos.accepted_snapshots VALUES($1,$2,250,100,'artist@example.invalid','{}',0)",[bassSnapshot,bassProposal]);
+    await pg.query("INSERT INTO wgos.agreements VALUES($1,'SIGNED',$2,1,$3)",[bassAgreement,bassProposal,bassSnapshot]);
+    const request = {...input,agreementId:bassAgreement};
+    await assert.rejects(issueEmbeddedBooking(request), /payment in full/);
+    await pg.query("UPDATE wgos.accepted_snapshots SET deposit_amount=250,snapshot=$1 WHERE id=$2",[{offerCode:"remote-bass-full-prepay-72h"},bassSnapshot]);
+    await pg.query("UPDATE wgos.opportunities SET discovery='{}' WHERE id=$1",[opportunity]);
+    await assert.rejects(issueEmbeddedBooking({...request,balance:true}), /single full payment/);
+    const bassPayment = await issueEmbeddedBooking(request);
+    assert.equal(bassPayment.amount,250);
+    assert.equal(sessions.get(bassPayment.sessionId).metadata.wgos_payment_kind,"FULL_PAYMENT");
+    const bassSession = sessions.get(bassPayment.sessionId);
+    const access = new URL(bassPayment.clientUrl).searchParams.get("access");
+    bassSession.amount_total=10000;
+    assert.equal(await openEmbeddedBooking(bassAgreement,bassPayment.sessionId,access),null);
+    bassSession.amount_total=25000;
+    assert.ok(await openEmbeddedBooking(bassAgreement,bassPayment.sessionId,access));
+    await pg.exec(`ALTER TABLE wgos.opportunities ADD COLUMN title text, ADD COLUMN owner_subject text, ADD COLUMN stage text, ADD COLUMN updated_at timestamptz;
+      ALTER TABLE wgos.proposals ADD COLUMN organization_id uuid, ADD COLUMN deposit_amount numeric;
+      CREATE TABLE wgos.projects(id uuid default gen_random_uuid(),brand_id text,organization_id uuid,opportunity_id uuid,proposal_id uuid,title text,status text,owner_subject text)`);
+    const {activateProjectFromAgreement} = await import("../../lib/commercial-lifecycle.ts");
+    const activate = () => activateProjectFromAgreement({agreementId:bassAgreement,actor:input.actor});
+    await assert.rejects(activate(), /prepayment is required/);
+    await recordEmbeddedReceipt(bassSession);
+    assert.equal((await activate()).status,"PLANNING");
+    await assert.rejects(issueEmbeddedBooking(request),/single full payment/);
   } finally {
     hook.deregister(); delete globalThis.bookingTestDb;delete globalThis.bookingTestStripe;
     names.forEach((k,i)=>{ if(env[i]===undefined)delete process.env[k]; else process.env[k]=env[i]; });
