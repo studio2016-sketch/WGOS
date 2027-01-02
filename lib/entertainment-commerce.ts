@@ -36,7 +36,7 @@ export async function catalog(b:CommerceBrand){
  const sql=storeDb();
  const items=await sql`SELECT id,sku,kind,title,description,price_cents,event_at,venue,
  CASE WHEN stock_limit IS NULL THEN NULL ELSE stock_limit-held-sold END AS remaining
- FROM wgos.entertainment_products WHERE brand_id=${b} AND active AND (kind<>'TICKET' OR event_at>now())
+ FROM wgos.entertainment_products WHERE brand_id=${b} AND active AND (kind<>'TICKET' OR event_at>now()) AND (kind<>'DIGITAL' OR ${digitalReady(b)})
  AND (stock_limit IS NULL OR stock_limit>held+sold) ORDER BY event_at NULLS LAST,title`;
  return {enabled:true,mode:"test",items};
 }
@@ -44,6 +44,8 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  const p=payment(b),sql=storeDb();
  const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity);
  if(!uuid.test(product)||!uuid.test(request)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
+ const candidate=(await sql`SELECT kind,asset_key FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b} AND active`)[0];
+ if(!candidate||(candidate.kind==="DIGITAL"&&(!digitalReady(b)||!safeAssetKey(candidate.asset_key))))throw new Error("Product unavailable");
  const key=randomBytes(32).toString("hex");
  const rows=await sql`SELECT * FROM wgos.entertainment_reserve(${b},${product}::uuid,${qty},${request}::uuid,${sha(key)})`;
  const o=rows[0]; if(!o)throw new Error("Unavailable");
@@ -83,5 +85,32 @@ export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
  if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id));o=(await find())[0];}
  const tickets=o.state==="PAID"&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
  const {stripe_session_id,...safe}=o;
- return {...safe,tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?"DOWNLOAD_PENDING_APPROVED_DELIVERY":"MANUAL_SHIPPING_REVIEW"};
+ return {...safe,tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
+}
+
+// Private test-only download service. Never return object URLs or bearer tokens to browsers.
+export function safeAssetKey(key:unknown):key is string{
+ return typeof key==="string" && key.length<=200 && /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(key) &&
+ key.split("/").every(x=>x!==""&&x!=="."&&x!=="..");
+}
+function assetSettings(b:CommerceBrand){
+ const n=brands[b],raw=process.env["ENTERTAINMENT_"+n+"_ASSET_ORIGIN"]||"",token=process.env["ENTERTAINMENT_"+n+"_ASSET_TOKEN"]||"";
+ if(!raw||token.length<32||!configured(b))return null;
+ try{const u=new URL(raw);if(u.protocol!=="https:"||u.origin!==u.href.replace(/\/$/,"")||["wgos.app","www.wgos.app"].includes(u.hostname))return null;return{origin:u.origin,token};}catch{return null;}
+}
+export const digitalReady=(b:CommerceBrand)=>Boolean(assetSettings(b));
+export async function download(b:CommerceBrand,input:Record<string,unknown>){
+ const settings=assetSettings(b);
+ const id=String(input.orderId||""),key=String(input.key||"");
+ if(!settings||!uuid.test(id)||!/^[a-f0-9]{64}$/.test(key))return null;
+ const paid=await receipt(b,input);
+ if(!paid||paid.kind!=="DIGITAL"||paid.state!=="PAID")return null;
+ const r=(await storeDb()`SELECT asset_key FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)} AND state='PAID' AND kind='DIGITAL'`)[0];
+ if(!r||!safeAssetKey(r.asset_key))return null;
+ const path=r.asset_key.split("/").map(encodeURIComponent).join("/");
+ const upstream=await fetch(settings.origin+"/assets/"+path,{headers:{Authorization:"Bearer "+settings.token},redirect:"error",cache:"no-store"});
+ const size=Number(upstream.headers.get("content-length"));
+ if(!upstream.ok||!upstream.body||!Number.isSafeInteger(size)||size<1||size>50000000)return null;
+ const filename=r.asset_key.split("/").pop()!.replace(/[^A-Za-z0-9._-]/g,"_");
+ return new Response(upstream.body,{headers:{"Content-Type":"application/octet-stream","Content-Length":String(size),"Content-Disposition":'attachment; filename="'+filename+'"',"Cache-Control":"no-store, private","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"}});
 }

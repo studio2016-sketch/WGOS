@@ -1,5 +1,5 @@
 import {NextResponse} from "next/server";
-import {validBrand,allowed,catalog,checkout,receipt} from "../../../../../lib/entertainment-commerce";
+import {validBrand,allowed,catalog,checkout,receipt,download} from "../../../../../lib/entertainment-commerce";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow"};
@@ -16,6 +16,7 @@ export async function POST(req:Request){
  const body=JSON.parse(raw);
  if(!body||typeof body!=="object"||Array.isArray(body))return json({ok:false},400);
  if(op==="checkout")return json(await checkout(b,body));
+ if(op==="download"){const file=await download(b,body);return file??json({ok:false,error:"Download not available."},404);}
  if(op==="receipt"){const r=await receipt(b,body);return r?json({ok:true,receipt:r}):json({ok:false},404);}
  return json({ok:false},400);
  }catch{return json({ok:false,error:"Unable to complete this request. No payment is confirmed here."},409);}

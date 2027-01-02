@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {requireApiUser,requireApiBrandAdmin} from "../../../../lib/authz";
-import {validBrand,storeDb,uuid,configured} from "../../../../lib/entertainment-commerce";
+import {validBrand,storeDb,uuid,configured,safeAssetKey,digitalReady} from "../../../../lib/entertainment-commerce";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function POST(req:Request){
@@ -26,14 +26,14 @@ export async function POST(req:Request){
    ||typeof b.sku!=="string"||!/^[-a-zA-Z0-9_]{1,80}$/.test(b.sku)||typeof b.title!=="string"||b.title.length<1||b.title.length>160
    ||(b.kind!=="DIGITAL"&&(!Number.isInteger(b.stockLimit)||b.stockLimit<0))
    ||(b.kind==="TICKET"&&(!b.eventKey||!b.venue||!Number.isFinite(Date.parse(b.eventAt))))
-   ||(b.kind==="DIGITAL"&&typeof b.assetKey!=="string"))throw new Error("Invalid product");
+   ||(b.kind==="DIGITAL"&&!safeAssetKey(b.assetKey)))throw new Error("Invalid product");
   const rows=await sql`INSERT INTO wgos.entertainment_products(brand_id,sku,kind,title,description,price_cents,stock_limit,event_key,event_at,venue,asset_key)
   VALUES(${brand},${b.sku},${b.kind},${b.title},${String(b.description||"").slice(0,1000)},${b.priceCents},${b.stockLimit??null},${b.eventKey??null},${b.eventAt??null},${b.venue??null},${b.assetKey??null}) RETURNING id,active`;
   return NextResponse.json({ok:true,product:rows[0]});
  }
  if(b.action==="publish"){
   if(typeof b.productId!=="string"||!uuid.test(b.productId)||typeof b.active!=="boolean")throw new Error("Invalid product");
-  const r=await sql`UPDATE wgos.entertainment_products SET active=${b.active} WHERE id=${b.productId}::uuid AND brand_id=${brand} RETURNING id,active`;
+  const r=await sql`UPDATE wgos.entertainment_products SET active=${b.active} WHERE id=${b.productId}::uuid AND brand_id=${brand} AND (NOT ${b.active} OR kind<>'DIGITAL' OR ${digitalReady(brand)}) RETURNING id,active`;
   return NextResponse.json({ok:!!r[0],product:r[0]},{status:r[0]?200:404});
  }
  return NextResponse.json({ok:false},{status:400});
