@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'database/migrations/053-entertainment-commerce-pilot.sql'
+      - 'database/migrations/054-entertainment-payment-safety.sql'
       - 'lib/entertainment-commerce.ts'
       - 'app/api/**/entertainment/**'
       - 'app/admin/entertainment/**'

@@ -44,12 +44,12 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  const p=payment(b),sql=storeDb();
  const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity),key=String(input.receiptKey||"");
  if(!uuid.test(product)||!uuid.test(request)||!/^[a-f0-9]{64}$/.test(key)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
- const candidate=(await sql`SELECT kind,asset_key FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b}`)[0];
+ const candidate=(await sql`SELECT kind,asset_key,cancelled_at FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b}`)[0];
  if(!candidate||(candidate.kind==="DIGITAL"&&(!digitalReady(b)||!safeAssetKey(candidate.asset_key))))throw new Error("Product unavailable");
  const rows=await sql`SELECT * FROM wgos.entertainment_reserve(${b},${product}::uuid,${qty},${request}::uuid,${sha(key)})`;
  const o=rows[0]; if(!o)throw new Error("Unavailable");
  const order=String(o.id), path=b==="jermaine"?"/store.html":"/store";
- if(o.state!=="HELD")return {orderId:order,receiptAvailable:true};
+ if(o.state!=="HELD"||candidate.cancelled_at)return {orderId:order,receiptAvailable:true};
  if(o.stripe_session_id){
   const existing=await p.client.checkout.sessions.retrieve(String(o.stripe_session_id));
   const result=await reconcileSession(b,existing,order);
@@ -64,6 +64,7 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  line_items:[{price_data:{currency:"usd",product_data:{name:String(o.title)},unit_amount:Number(o.unit_cents)},quantity:qty}],
  expires_at:Math.floor(new Date(o.expires_at).getTime()/1000),
  metadata:{wgos_entertainment_order_id:order,wgos_brand_id:b},
+ payment_intent_data:{metadata:{wgos_entertainment_order_id:order,wgos_brand_id:b}},
  ...(o.kind==="PHYSICAL"?{shipping_address_collection:{allowed_countries:["US"] as ("US")[]}}:{}),
  success_url:p.origin+path+"#receipt="+encodeURIComponent(order)+"&key="+encodeURIComponent(key),
  cancel_url:p.origin+path+"#cancelled",
@@ -91,8 +92,67 @@ async function reconcileSession(b:CommerceBrand,s:TestSession,expectedOrder?:str
  }
  const shipping=(s as unknown as {collected_information?:{shipping_details?:unknown};shipping_details?:unknown});
  const state=paid?"PAID":"RELEASED";
- await sql`SELECT wgos.entertainment_settle(${o}::uuid,${b},${id},${state},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb)`;
+ if(paid){
+  const review=await readPaymentReview(b,s,o,Number(row.unit_cents)*Number(row.quantity));
+  await sql`SELECT wgos.entertainment_paid_review(${o}::uuid,${b},${id},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb,${review.intent},${review.refunded},${review.risk})`;
+ }else await sql`SELECT wgos.entertainment_settle(${o}::uuid,${b},${id},${state},${Number(s.amount_total||0)},${s.customer_details?.email||null},${JSON.stringify(shipping.collected_information?.shipping_details??shipping.shipping_details??null)}::jsonb)`;
  return {state,providerStatus:String(s.status||"unknown")};
+}
+function objectId(x:unknown):string{
+ return typeof x==="string"?x:x&&typeof x==="object"&&"id" in x?String(x.id):"";
+}
+async function readPaymentReview(b:CommerceBrand,s:TestSession,order:string,amount:number){
+ const {client}=payment(b),intent=objectId(s.payment_intent);
+ if(!/^pi_[A-Za-z0-9]+$/.test(intent))throw new Error("Payment intent missing");
+ const pi=await client.paymentIntents.retrieve(intent);
+ if(pi.livemode||pi.id!==intent||pi.status!=="succeeded"||pi.currency!=="usd"||pi.amount_received!==amount||
+ pi.metadata?.wgos_brand_id!==b||pi.metadata?.wgos_entertainment_order_id!==order)throw new Error("Payment intent mismatch");
+ const chargeId=objectId(pi.latest_charge);if(!chargeId)throw new Error("Charge missing");
+ const charge=await client.charges.retrieve(chargeId);
+ if(charge.livemode||charge.id!==chargeId||!charge.paid||!charge.captured||charge.currency!=="usd"||charge.amount!==amount||objectId(charge.payment_intent)!==intent)throw new Error("Charge mismatch");
+ const refunds=await client.refunds.list({charge:charge.id,limit:100});
+ // An incomplete provider snapshot is never treated as clear.
+ if(refunds.has_more)throw new Error("Refund history requires review");
+ let refunded=0,risk=charge.disputed;
+ for(const r of refunds.data){
+  if(r.currency!=="usd"||objectId(r.charge)!==chargeId||!Number.isSafeInteger(r.amount)||r.amount<1)throw new Error("Refund mismatch");
+  if(r.status==="succeeded")refunded+=r.amount;
+  else if(r.status!=="failed"&&r.status!=="canceled")risk=true;
+ }
+ if(refunded>amount)throw new Error("Refund total mismatch");
+ if(charge.amount_refunded!==refunded||charge.refunded&&refunded!==amount)risk=true;
+ return {intent,refunded,risk};
+}
+export async function reconcilePaymentIntent(b:CommerceBrand,paymentIntentId:string){
+ if(!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId))throw new Error("Invalid payment intent");
+ const pi=await payment(b).client.paymentIntents.retrieve(paymentIntentId);
+ if(pi.livemode)throw new Error("Test only");
+ const o=pi.metadata?.wgos_entertainment_order_id;
+ if(!o)return {ignored:true};
+ if(pi.metadata?.wgos_brand_id!==b||!uuid.test(o))throw new Error("Payment intent brand mismatch");
+ const row=(await storeDb()`SELECT stripe_session_id,payment_intent_id FROM wgos.entertainment_orders WHERE id=${o}::uuid AND brand_id=${b}`)[0];
+ if(!row||!row.stripe_session_id||(row.payment_intent_id&&row.payment_intent_id!==pi.id))throw new Error("Session not attached");
+ return settle(b,String(row.stripe_session_id),o);
+}
+export async function reconcilePaymentEvent(b:CommerceBrand,obj:unknown){
+ if(!obj||typeof obj!=="object")throw new Error("Invalid event object");
+ const value=obj as {payment_intent?:unknown;charge?:unknown;object?:unknown;id?:unknown};
+ let id=objectId(value.payment_intent);
+ if(!id&&value.charge){const c=await payment(b).client.charges.retrieve(objectId(value.charge));id=objectId(c.payment_intent);}
+ if(!id)return {ignored:true};
+ return reconcilePaymentIntent(b,id);
+}
+export async function expireTestOrder(b:CommerceBrand,id:string){
+ if(!uuid.test(id))throw new Error("Invalid order");
+ const row=(await storeDb()`SELECT stripe_session_id,state FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b}`)[0];
+ if(!row||!row.stripe_session_id)throw new Error("Matching session required");
+ const sid=String(row.stripe_session_id),{client}=payment(b);
+ const s=await client.checkout.sessions.retrieve(sid);
+ await reconcileSession(b,s,id);
+ if(s.status==="open"&&s.payment_status!=="paid"){
+  try{await client.checkout.sessions.expire(sid,{}, {idempotencyKey:"entertainment-expire:"+id});}catch{/* Re-read: a concurrent payment or timeout must not be called a cancellation. */}
+ }
+ return settle(b,sid,id);
 }
 export async function settle(b:CommerceBrand,id:string,expectedOrder?:string){
  if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
@@ -112,12 +172,13 @@ export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
  const id=String(input.orderId||""),key=String(input.key||"");if(!uuid.test(id)||!/^[a-f0-9]{64}$/.test(key))return null;
  if(!configured(b))return null;
  const sql=storeDb();
- const find=()=>sql`SELECT id,kind,title,quantity,unit_cents,event_at,venue,state,stripe_session_id FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)}`;
+ const find=()=>sql`SELECT o.id,o.kind,o.title,o.quantity,o.unit_cents,o.event_at,o.venue,o.state,o.stripe_session_id,o.entitlement_state,o.refunded_cents,p.cancelled_at FROM wgos.entertainment_orders o JOIN wgos.entertainment_products p ON p.id=o.product_id WHERE o.id=${id}::uuid AND o.brand_id=${b} AND o.receipt_hash=${sha(key)}`;
  let o=(await find())[0];if(!o)return null;
  // Recover from a delayed webhook using provider verification, never the browser's success signal.
- if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id),id);o=(await find())[0];}
- const tickets=o.state==="PAID"&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
- return {id:String(o.id),kind:String(o.kind),title:String(o.title),quantity:Number(o.quantity),unit_cents:Number(o.unit_cents),event_at:o.event_at??null,venue:o.venue??null,state:String(o.state),tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
+ if((o.state==="HELD"||o.state==="PAID")&&o.stripe_session_id){await settle(b,String(o.stripe_session_id),id);o=(await find())[0];if(!o)return null;}
+ const access=o.state==="PAID"&&o.entitlement_state==="ACTIVE"&&!o.cancelled_at;
+ const tickets=access&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
+ return {id:String(o.id),kind:String(o.kind),title:String(o.title),quantity:Number(o.quantity),unit_cents:Number(o.unit_cents),event_at:o.event_at??null,venue:o.venue??null,state:String(o.state),entitlementState:o.cancelled_at?"EVENT_CANCELLED":String(o.entitlement_state),refundedCents:Number(o.refunded_cents),tickets,fulfillment:!access?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
 }
 
 // Private test-only download service. Never return object URLs or bearer tokens to browsers.
@@ -136,8 +197,8 @@ export async function download(b:CommerceBrand,input:Record<string,unknown>){
  const id=String(input.orderId||""),key=String(input.key||"");
  if(!settings||!uuid.test(id)||!/^[a-f0-9]{64}$/.test(key))return null;
  const paid=await receipt(b,input);
- if(!paid||paid.kind!=="DIGITAL"||paid.state!=="PAID")return null;
- const r=(await storeDb()`SELECT asset_key FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)} AND state='PAID' AND kind='DIGITAL'`)[0];
+ if(!paid||paid.kind!=="DIGITAL"||paid.state!=="PAID"||paid.entitlementState!=="ACTIVE")return null;
+ const r=(await storeDb()`SELECT asset_key FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b} AND receipt_hash=${sha(key)} AND state='PAID' AND entitlement_state='ACTIVE' AND kind='DIGITAL'`)[0];
  if(!r||!safeAssetKey(r.asset_key))return null;
  const path=r.asset_key.split("/").map(encodeURIComponent).join("/");
  const upstream=await fetch(settings.origin+"/assets/"+path,{headers:{Authorization:"Bearer "+settings.token},redirect:"error",cache:"no-store"});

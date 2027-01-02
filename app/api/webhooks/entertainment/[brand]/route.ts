@@ -1,5 +1,5 @@
 import {NextResponse} from "next/server";
-import {validBrand,payment,settle} from "../../../../../lib/entertainment-commerce";
+import {validBrand,payment,settle,reconcilePaymentEvent} from "../../../../../lib/entertainment-commerce";
 export const runtime="nodejs";
 export async function POST(req:Request,{params}:{params:Promise<{brand:string}>}){
  const {brand}=await params;
@@ -11,6 +11,8 @@ export async function POST(req:Request,{params}:{params:Promise<{brand:string}>}
  if(["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.expired"].includes(e.type)){
   const s=e.data.object as {id:string;metadata?:Record<string,string>};
   if(s.metadata?.wgos_entertainment_order_id)await settle(brand,s.id);
+ }else if(["refund.created","refund.updated","refund.failed","charge.refunded","charge.dispute.created","charge.dispute.updated","charge.dispute.closed"].includes(e.type)){
+  await reconcilePaymentEvent(brand,e.data.object);
  }
  return NextResponse.json({received:true});
  }catch{return NextResponse.json({ok:false},{status:400});}

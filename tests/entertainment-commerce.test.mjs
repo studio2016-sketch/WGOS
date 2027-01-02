@@ -70,3 +70,32 @@ test("checkout retries reuse a single immutable reservation and require the orig
  assert.equal((await reserve("jermaine",2,"a")).rows[0].state,"PAID");
  }finally{await db.close()}
 });
+
+test("payment review and cancellation block entitlements without silently restocking",async()=>{
+ const db=new PGlite();try{
+ for(const path of ["053-entertainment-commerce-pilot.sql","054-entertainment-payment-safety.sql"])await db.exec(readFileSync("database/migrations/"+path,"utf8"));
+ const p=(await db.query("INSERT INTO wgos.entertainment_products(brand_id,sku,kind,title,price_cents,stock_limit,event_key,event_at,venue,active) VALUES('jermaine','SAFE','TICKET','Test concert',2500,3,'safety-event',now()+interval '7 days','Test venue',true) RETURNING id")).rows[0].id;
+ const reserve=async()=>(await db.query("SELECT * FROM wgos.entertainment_reserve('jermaine',$1,1,gen_random_uuid(),repeat('a',64))",[p])).rows[0];
+ const order=await reserve();
+ const review=async(id,session,intent,refunded,risk,brand="jermaine")=>(await db.query("SELECT wgos.entertainment_paid_review($1,$2,$3,2500,NULL,NULL,$4,$5,$6) AS state",[id,brand,session,intent,refunded,risk])).rows[0].state;
+ assert.equal(await review(order.id,"cs_test_SAFE","pi_SAFE",0,false),"ACTIVE");
+ assert.equal(await review(order.id,"cs_test_SAFE","pi_SAFE",100,false),"REVIEW");
+ assert.equal(await review(order.id,"cs_test_SAFE","pi_SAFE",0,false),"REVIEW");
+ assert.equal(await review(order.id,"cs_test_SAFE","pi_SAFE",2500,false),"REVOKED");
+ assert.equal(await review(order.id,"cs_test_SAFE","pi_SAFE",0,false),"REVOKED");
+ await assert.rejects(()=>review(order.id,"cs_test_SAFE","pi_OTHER",0,false));
+ await assert.rejects(()=>review(order.id,"cs_test_SAFE","pi_SAFE",0,false,"charminJermaine"));
+ const code=(await db.query("SELECT id FROM wgos.entertainment_tickets WHERE order_id=$1",[order.id])).rows[0].id;
+ const redeem=async(c)=>(await db.query("SELECT wgos.entertainment_redeem('jermaine','safety-event',$1) AS ok",[c])).rows[0].ok;
+ assert.equal(await redeem(code),false);
+ const second=await reserve();
+ assert.equal(await review(second.id,"cs_test_SAFE2","pi_SAFE2",0,false),"ACTIVE");
+ const secondCode=(await db.query("SELECT id FROM wgos.entertainment_tickets WHERE order_id=$1",[second.id])).rows[0].id;
+ assert.equal((await db.query("SELECT wgos.entertainment_cancel_event('charminJermaine',$1) AS ok",[p])).rows[0].ok,false);
+ assert.equal((await db.query("SELECT wgos.entertainment_cancel_event('jermaine',$1) AS ok",[p])).rows[0].ok,true);
+ assert.equal(await redeem(secondCode),false);
+ await assert.rejects(reserve);
+ await assert.rejects(()=>db.query("UPDATE wgos.entertainment_products SET active=true WHERE id=$1",[p]));
+ const stock=(await db.query("SELECT held,sold FROM wgos.entertainment_products WHERE id=$1",[p])).rows[0];assert.deepEqual(stock,{held:0,sold:2});
+ }finally{await db.close()}
+});
