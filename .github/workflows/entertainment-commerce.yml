@@ -1,0 +1,26 @@
+name: Entertainment commerce checks
+on:
+  pull_request:
+    paths:
+      - 'database/migrations/053-entertainment-commerce-pilot.sql'
+      - 'database/migrations/054-entertainment-payment-safety.sql'
+      - 'lib/entertainment-commerce.ts'
+      - 'lib/entertainment-seller.ts'
+      - 'tests/entertainment-seller.test.mjs'
+      - 'app/api/**/entertainment/**'
+      - 'app/admin/entertainment/**'
+      - 'app/admin/inventory/page.tsx'
+      - 'tests/entertainment-commerce.test.mjs'
+      - '.github/workflows/entertainment-commerce.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: node --experimental-strip-types --test tests/entertainment-commerce.test.mjs tests/entertainment-seller.test.mjs
+      - run: npx tsc --noEmit
