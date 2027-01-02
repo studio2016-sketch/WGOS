@@ -1,5 +1,6 @@
 import "server-only";
 import {createHash,randomBytes} from "crypto";
+import {latestStudioSession,studioBrand} from "./studio-booking-checkout";
 import {db} from "./db";
 
 const tokenHash=(token:string)=>createHash("sha256").update(token).digest("hex");
@@ -54,7 +55,8 @@ export async function getPublicAgreement(agreementId:string,token:string){
  const a=rows[0];if(!a)return null;
  return {
   agreement:{
-   id:a.id,title:a.title,status:a.status,signed_at:a.signed_at,content_hash:a.content_hash,
+   ...(a.brand_id===studioBrand && a.status==="SIGNED" ? {payment_session_id:await latestStudioSession(String(a.id))} : {}),
+   brand_id:a.brand_id,id:a.id,title:a.title,status:a.status,signed_at:a.signed_at,content_hash:a.content_hash,
    brand_name:a.brand_name,organization_name:a.organization_name,currency:a.currency,
    one_time_total:a.one_time_total,deposit_amount:a.deposit_amount,
    terms_title:a.terms_title,terms_body:a.terms_body,terms_version:a.terms_version,
