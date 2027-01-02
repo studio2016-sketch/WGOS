@@ -20,17 +20,38 @@ export async function createAgreementCheckout(input:{agreementId:string;actor:st
  const currency=String(row.currency||"USD").trim().toLowerCase();
  const client=stripeForEnv(String(row.secret_env_var||""));
  const paymentPrefix=String(row.payment_path_prefix||"/pay").replace(/\/$/,"");
- const session=await client.checkout.sessions.create({
-  mode:"payment",customer_email:row.client_email||undefined,
+ const embedded=row.brand_id==="charminJermaine" && process.env.CJ_BOOKING_EMBEDDED_TEST==="true";
+ let origin=brandBase(row.public_domain);
+ if(embedded){
+  const key=String(process.env[String(row.secret_env_var)]||"");
+  if(!key.startsWith("sk_test_") || !process.env.CJ_BOOKING_PUBLISHABLE_KEY?.startsWith("pk_test_"))
+   throw new Error("Charmin & Jermaine sandbox credentials are required.");
+  const account=await client.rawRequest("GET","/v1/account",{});
+  if((account as {id?:string}).id!=="acct_1UtOPtIOqRN2ZEuc")throw new Error("Incorrect booking merchant.");
+  const preview=new URL(String(process.env.CJ_BOOKING_SITE_ORIGIN||""));
+  if(preview.protocol!=="https:" || preview.href!==preview.origin+"/")throw new Error("Invalid booking site origin.");
+  origin=preview.origin;
+  const paid=await sql`SELECT id FROM wgos.payments WHERE snapshot_id=${row.snapshot_id}::uuid AND status='PAID' AND kind IN ('DEPOSIT','FULL_PAYMENT') LIMIT 1`;
+  if(paid.length)throw new Error("Payment already recorded for this agreement.");
+ }
+ const details={
+  mode:"payment" as const,customer_email:row.client_email||undefined,
   line_items:[{price_data:{currency,product_data:{name:deposit>0?`${row.brand_name} — Booking Deposit`:`${row.brand_name} — Payment`,description:String(row.proposal_title||"Service agreement")},unit_amount:moneyToCents(amount)},quantity:1}],
-  metadata:{wgos_agreement_id:String(row.agreement_id),wgos_proposal_id:String(row.proposal_id),wgos_snapshot_id:String(row.snapshot_id),wgos_brand_id:String(row.brand_id),wgos_payment_kind:deposit>0?"DEPOSIT":"FULL_PAYMENT"},
-  payment_intent_data:{metadata:{wgos_agreement_id:String(row.agreement_id),wgos_proposal_id:String(row.proposal_id),wgos_brand_id:String(row.brand_id)},statement_descriptor:row.statement_descriptor?String(row.statement_descriptor).slice(0,22):undefined},
+  metadata:{wgos_agreement_id:String(row.agreement_id),wgos_proposal_id:String(row.proposal_id),wgos_snapshot_id:String(row.snapshot_id),wgos_brand_id:String(row.brand_id),...(embedded?{wgos_embedded_booking:"1"}:{}),wgos_payment_kind:deposit>0?"DEPOSIT":"FULL_PAYMENT"},
+  payment_intent_data:{metadata:{wgos_agreement_id:String(row.agreement_id),wgos_proposal_id:String(row.proposal_id),wgos_brand_id:String(row.brand_id)},statement_descriptor:!embedded && row.statement_descriptor?String(row.statement_descriptor).slice(0,22):undefined},
+ };
+ const completeUrl=origin+paymentPrefix+"/complete?session_id={CHECKOUT_SESSION_ID}&brand="+encodeURIComponent(String(row.brand_id));
+ const session=embedded
+  ? await client.rawRequest("POST","/v1/checkout/sessions",{
+     ...details,ui_mode:"embedded",payment_method_types:["card"],return_url:completeUrl
+    },{apiVersion:"2025-06-30.basil",idempotencyKey:"cj-booking:"+row.agreement_id+":"+row.snapshot_id}) as {id:string;url?:string|null}
+  : await client.checkout.sessions.create({...details,
   success_url:`${brandBase(row.public_domain)}${paymentPrefix}/complete?session_id={CHECKOUT_SESSION_ID}&brand=${encodeURIComponent(String(row.brand_id))}`,cancel_url:`${brandBase(row.public_domain)}${paymentPrefix}/cancelled?brand=${encodeURIComponent(String(row.brand_id))}`,integration_identifier:"wgos_checkout_hzdpmqzr"
  });
- if(!session.url)throw new Error("Stripe did not return a checkout URL.");
+ if(!embedded&&!session.url)throw new Error("Stripe did not return a checkout URL.");
  await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata) VALUES(${input.actor},'STRIPE_CHECKOUT_CREATED','agreement',${String(row.agreement_id)},jsonb_build_object('proposalId',${String(row.proposal_id)},'sessionId',${session.id},'amount',${amount}))`;
- const clientUrl=`${brandBase(row.public_domain)}${paymentPrefix}/${row.agreement_id}?session_id=${encodeURIComponent(session.id)}&brand=${encodeURIComponent(String(row.brand_id))}`;
- return {url:session.url,clientUrl,sessionId:session.id,amount,currency:currency.toUpperCase()};
+ const clientUrl=`${origin}${paymentPrefix}/${row.agreement_id}?session_id=${encodeURIComponent(session.id)}&brand=${encodeURIComponent(String(row.brand_id))}`;
+ return {url:embedded?clientUrl:session.url,clientUrl,sessionId:session.id,amount,currency:currency.toUpperCase()};
 }
 
 export async function recordStripeCheckoutPayment(sessionId:string,brandId?:string){
