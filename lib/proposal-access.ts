@@ -39,7 +39,7 @@ export async function getPublicProposal(proposalId:string,token:string){
 
 export async function validateProposalAccess(proposalId:string,token:string){
  const sql=db();const hash=tokenHash(token);
- const rows=await sql`SELECT p.id,p.version,p.status,p.content FROM wgos.proposals p JOIN wgos.proposal_access_tokens t ON t.proposal_id=p.id AND t.proposal_version=p.version WHERE p.id=${proposalId}::uuid AND t.token_hash=${hash} AND t.purpose='CLIENT_PROPOSAL' AND t.revoked_at IS NULL LIMIT 1`;
+ const rows=await sql`SELECT p.id,p.brand_id,p.version,p.status,p.content FROM wgos.proposals p JOIN wgos.proposal_access_tokens t ON t.proposal_id=p.id AND t.proposal_version=p.version WHERE p.id=${proposalId}::uuid AND t.token_hash=${hash} AND t.purpose='CLIENT_PROPOSAL' AND t.revoked_at IS NULL LIMIT 1`;
  const p:any=rows[0];if(!p||!["SENT","APPROVED"].includes(String(p.status))||isExpired(p.content))return null;
  return p;
 }

@@ -34,7 +34,11 @@ export async function getPublicAgreement(agreementId:string,token:string){
  const rows:any[]=await sql`SELECT a.id,a.title,a.status,a.signed_at,a.content_hash,a.proposal_id,a.proposal_version,
   p.brand_id,p.currency,p.one_time_total,p.deposit_amount,
   b.name brand_name,org.name organization_name,t.title terms_title,t.body terms_body,t.terms_version,
-  e.status envelope_status,e.external_envelope_id,e.metadata envelope_metadata
+  e.status envelope_status,e.external_envelope_id,e.metadata envelope_metadata,
+  (SELECT ev.metadata->>'sessionId' FROM wgos.audit_events ev WHERE p.brand_id='jermaine'
+    AND a.status='SIGNED' AND ev.entity_type='agreement' AND ev.entity_id=a.id::text
+    AND ev.action='STRIPE_CHECKOUT_CREATED' AND ev.metadata->>'sessionId' IS NOT NULL
+    ORDER BY ev.created_at DESC,ev.id DESC LIMIT 1) AS payment_session_id
  FROM wgos.agreements a
  JOIN wgos.proposals p ON p.id=a.proposal_id
  JOIN wgos.proposal_access_tokens pat ON pat.proposal_id=p.id AND pat.proposal_version=a.proposal_version
@@ -55,7 +59,7 @@ export async function getPublicAgreement(agreementId:string,token:string){
  return {
   agreement:{
    id:a.id,title:a.title,status:a.status,signed_at:a.signed_at,content_hash:a.content_hash,
-   brand_name:a.brand_name,organization_name:a.organization_name,currency:a.currency,
+   payment_session_id:a.payment_session_id,brand_id:a.brand_id,brand_name:a.brand_name,organization_name:a.organization_name,currency:a.currency,
    one_time_total:a.one_time_total,deposit_amount:a.deposit_amount,
    terms_title:a.terms_title,terms_body:a.terms_body,terms_version:a.terms_version,
    envelope_status:a.envelope_status||null,

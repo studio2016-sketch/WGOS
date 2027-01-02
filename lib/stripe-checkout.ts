@@ -1,4 +1,5 @@
 import "server-only";
+import {issueEmbeddedBooking,recordEmbeddedReceipt} from "./embedded-booking";
 import {db} from "./db";
 import {stripe,stripeForEnv} from "./stripe";
 
@@ -6,7 +7,7 @@ function publicBase(){return String(process.env.WGOS_PUBLIC_BASE_URL||"https://w
 function brandBase(domain:any){const host=String(domain||"").trim().replace(/^https?:\/\//,"").replace(/\/$/,"");return host?`https://${host}`:publicBase();}
 function moneyToCents(value:any){const amount=Number(value||0);if(!Number.isFinite(amount)||amount<=0)throw new Error("A positive payment amount is required.");return Math.round(amount*100);}
 
-export async function createAgreementCheckout(input:{agreementId:string;actor:string}){
+export async function createAgreementCheckout(input:{agreementId:string;actor:string;balance?:boolean}){
  const sql=db();
  const rows:any[]=await sql`SELECT a.id agreement_id,a.status agreement_status,p.id proposal_id,p.brand_id,p.currency,p.deposit_amount,p.one_time_total,p.title proposal_title,s.id snapshot_id,s.client_email,b.name brand_name,x.public_domain,x.payment_path_prefix,pp.payment_mode,pp.complete_for_payment,pp.statement_descriptor,pp.secret_env_var
  FROM wgos.agreements a JOIN wgos.proposals p ON p.id=a.proposal_id JOIN wgos.accepted_snapshots s ON s.proposal_id=p.id AND s.proposal_version=p.version
@@ -16,6 +17,8 @@ export async function createAgreementCheckout(input:{agreementId:string;actor:st
  if(!row)throw new Error("Agreement or accepted proposal snapshot not found.");
  if(String(row.agreement_status)!=="SIGNED")throw new Error("A completed signature is required before payment collection.");
  if(!row.complete_for_payment||String(row.payment_mode)!=="DIRECT_STRIPE_ACCOUNT")throw new Error("Direct Stripe Checkout is not commissioned for this brand.");
+ if(row.brand_id==="jermaine") return issueEmbeddedBooking(input);
+ if(input.balance) throw new Error("Balance collection is not available through this checkout.");
  const deposit=Number(row.deposit_amount||0);const total=Number(row.one_time_total||0);const amount=deposit>0?deposit:total;
  const currency=String(row.currency||"USD").trim().toLowerCase();
  const client=stripeForEnv(String(row.secret_env_var||""));
@@ -38,6 +41,7 @@ export async function recordStripeCheckoutPayment(sessionId:string,brandId?:stri
  if(brandId){const profiles:any[]=await sql`SELECT secret_env_var FROM wgos.brand_payment_profiles WHERE brand_id=${brandId} LIMIT 1`;const profile=profiles[0];if(!profile)throw new Error("Brand payment profile not found.");client=stripeForEnv(String(profile.secret_env_var||""));}else client=stripe();
  const session=await client.checkout.sessions.retrieve(sessionId);
  if(session.payment_status!=="paid")return {recorded:false,reason:"PAYMENT_NOT_PAID"};
+ if(session.metadata?.wgos_booking_flow==="embedded_v1") return recordEmbeddedReceipt(session);
  const meta=session.metadata||{};const proposalId=String(meta.wgos_proposal_id||"");const snapshotId=String(meta.wgos_snapshot_id||"");
  if(!proposalId||!snapshotId)throw new Error("WGOS payment metadata is missing.");
  const amount=Number(session.amount_total||0)/100;if(amount<=0)throw new Error("Stripe checkout amount is invalid.");
