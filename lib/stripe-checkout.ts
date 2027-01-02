@@ -1,7 +1,9 @@
 import "server-only";
 import {issueEmbeddedBooking,recordEmbeddedReceipt} from "./embedded-booking";
 import {db} from "./db";
-import {stripe,stripeForEnv} from "./stripe";
+import {createStudioCheckout,studioBrand} from "./studio-booking-checkout";
+import {recordStudioPayment} from "./studio-booking-payment";
+import {stripe,stripeForEnv,stripeModeForEnv} from "./stripe";
 
 function publicBase(){return String(process.env.WGOS_PUBLIC_BASE_URL||"https://wgos.app").replace(/\/$/,"");}
 function brandBase(domain:any){const host=String(domain||"").trim().replace(/^https?:\/\//,"").replace(/\/$/,"");return host?`https://${host}`:publicBase();}
@@ -9,8 +11,10 @@ function moneyToCents(value:any){const amount=Number(value||0);if(!Number.isFini
 
 export async function createAgreementCheckout(input:{agreementId:string;actor:string;balance?:boolean}){
  const sql=db();
- const rows:any[]=await sql`SELECT a.id agreement_id,a.status agreement_status,p.id proposal_id,p.brand_id,p.currency,p.deposit_amount,p.one_time_total,p.title proposal_title,s.id snapshot_id,s.client_email,b.name brand_name,x.public_domain,x.payment_path_prefix,pp.payment_mode,pp.complete_for_payment,pp.statement_descriptor,pp.secret_env_var
- FROM wgos.agreements a JOIN wgos.proposals p ON p.id=a.proposal_id JOIN wgos.accepted_snapshots s ON s.proposal_id=p.id AND s.proposal_version=p.version
+ const rows:any[]=await sql`SELECT a.id agreement_id,a.status agreement_status,p.id proposal_id,p.brand_id,CASE WHEN p.brand_id='studio2016' THEN COALESCE(s.snapshot->>'currency',CASE WHEN p.version=a.proposal_version THEN p.currency END) ELSE p.currency END currency,
+ CASE WHEN p.brand_id='studio2016' THEN s.deposit_amount ELSE p.deposit_amount END deposit_amount,
+ CASE WHEN p.brand_id='studio2016' THEN s.one_time_total ELSE p.one_time_total END one_time_total,a.title proposal_title,s.id snapshot_id,s.client_email,b.name brand_name,x.public_domain,x.payment_path_prefix,pp.payment_mode,pp.complete_for_payment,pp.statement_descriptor,pp.secret_env_var,pp.webhook_secret_env_var
+ FROM wgos.agreements a JOIN wgos.proposals p ON p.id=a.proposal_id JOIN wgos.accepted_snapshots s ON s.id=a.snapshot_id AND s.proposal_id=p.id AND s.proposal_version=a.proposal_version
  JOIN wgos.brands b ON b.id=p.brand_id LEFT JOIN wgos.brand_experience_profiles x ON x.brand_id=p.brand_id LEFT JOIN wgos.brand_payment_profiles pp ON pp.brand_id=p.brand_id
  WHERE a.id=${input.agreementId}::uuid ORDER BY s.accepted_at DESC LIMIT 1`;
  const row:any=rows[0];
@@ -22,6 +26,9 @@ export async function createAgreementCheckout(input:{agreementId:string;actor:st
  const deposit=Number(row.deposit_amount||0);const total=Number(row.one_time_total||0);const amount=deposit>0?deposit:total;
  const currency=String(row.currency||"USD").trim().toLowerCase();
  const client=stripeForEnv(String(row.secret_env_var||""));
+ if(row.brand_id===studioBrand){
+  return createStudioCheckout(row,client,stripeModeForEnv(row.secret_env_var)==="LIVE",input.actor);
+ }
  const paymentPrefix=String(row.payment_path_prefix||"/pay").replace(/\/$/,"");
  const session=await client.checkout.sessions.create({
   mode:"payment",customer_email:row.client_email||undefined,
@@ -40,6 +47,10 @@ export async function recordStripeCheckoutPayment(sessionId:string,brandId?:stri
  const sql=db();let client;
  if(brandId){const profiles:any[]=await sql`SELECT secret_env_var FROM wgos.brand_payment_profiles WHERE brand_id=${brandId} LIMIT 1`;const profile=profiles[0];if(!profile)throw new Error("Brand payment profile not found.");client=stripeForEnv(String(profile.secret_env_var||""));}else client=stripe();
  const session=await client.checkout.sessions.retrieve(sessionId);
+ if(session.metadata?.wgos_brand_id===studioBrand){
+  if(brandId!==studioBrand)throw new Error("Use the Studio2016 webhook endpoint.");
+  return recordStudioPayment(session);
+ }
  if(session.payment_status!=="paid")return {recorded:false,reason:"PAYMENT_NOT_PAID"};
  if(session.metadata?.wgos_booking_flow==="embedded_v1") return recordEmbeddedReceipt(session);
  const meta=session.metadata||{};const proposalId=String(meta.wgos_proposal_id||"");const snapshotId=String(meta.wgos_snapshot_id||"");

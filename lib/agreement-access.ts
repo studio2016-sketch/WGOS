@@ -1,5 +1,6 @@
 import "server-only";
 import {createHash,randomBytes} from "crypto";
+import {latestStudioSession,studioBrand} from "./studio-booking-checkout";
 import {db} from "./db";
 
 const tokenHash=(token:string)=>createHash("sha256").update(token).digest("hex");
@@ -60,7 +61,7 @@ export async function getPublicAgreement(agreementId:string,token:string){
  return {
   agreement:{
    id:a.id,title:a.title,status:a.status,signed_at:a.signed_at,content_hash:a.envelope_metadata?.recording_pdf_sha256 || a.content_hash,
-   booking_confirmed:a.booking_confirmed, payment_session_id:a.payment_session_id,brand_id:a.brand_id,brand_name:a.brand_name,organization_name:a.organization_name,currency:a.currency,
+   booking_confirmed:a.booking_confirmed, payment_session_id:a.brand_id===studioBrand && a.status==="SIGNED" ? await latestStudioSession(String(a.id)) : a.payment_session_id,brand_id:a.brand_id,brand_name:a.brand_name,organization_name:a.organization_name,currency:a.currency,
    one_time_total:a.one_time_total,deposit_amount:a.deposit_amount,
    terms_title:a.envelope_metadata?.recording_pdf_sha256 ? "Work-for-Hire Recording & Production Letter" : a.terms_title,
    terms_body:a.envelope_metadata?.recording_pdf_sha256 ? "The signature document contains the complete project-specific letter." : a.terms_body,

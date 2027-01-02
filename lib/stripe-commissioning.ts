@@ -1,4 +1,5 @@
 import "server-only";
+import {studioBrand,studioPublishableKey} from "./studio-booking-checkout";
 import {db} from "./db";
 import {verifyStripeEnv} from "./stripe";
 import {recordIntegrationVerification} from "./integration-registry";
@@ -15,7 +16,12 @@ export async function commissionBrandStripe(input:{brandId:string;actor:string})
  if(!secretName||!webhookName)throw new Error("Brand Stripe environment variable names are not configured.");
  if(!process.env[webhookName])throw new Error(webhookName+" is not configured.");
  const verified=await verifyStripeEnv(secretName);
- if(verified.mode!=="LIVE")throw new Error("A live Stripe secret key is required for production commissioning.");
+ const studioSandbox=input.brandId===studioBrand && process.env.WGOS_ENVIRONMENT==="staging" && process.env.VERCEL_ENV!=="production" && verified.mode==="TEST";
+ if(input.brandId===studioBrand){
+  if(process.env.WGOS_ENVIRONMENT==="staging" && verified.mode!=="TEST")throw new Error("Use the Studio2016 sandbox in staging.");
+  studioPublishableKey(verified.mode==="LIVE");
+ }
+ if(!studioSandbox && verified.mode!=="LIVE")throw new Error("A live Stripe secret key is required for production commissioning.");
  await sql`UPDATE wgos.brand_payment_profiles SET payment_mode='DIRECT_STRIPE_ACCOUNT',complete_for_payment=true,updated_at=now() WHERE brand_id=${input.brandId}`;
  await recordIntegrationVerification({provider:"stripe",capability:"payments",brandId:input.brandId,connected:true,metadata:{mode:verified.mode,commissioned:true,webhookConfigured:true}});
  await sql`INSERT INTO wgos.audit_events(actor_subject,action,entity_type,entity_id,metadata)
