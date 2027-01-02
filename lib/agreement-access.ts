@@ -52,6 +52,15 @@ export async function getPublicAgreement(agreementId:string,token:string){
    AND a.status IN ('READY_FOR_SIGNATURE','SIGNED')
  LIMIT 1`;
  const a=rows[0];if(!a)return null;
+ let bookingPaymentPath:string|null=null;
+ if(a.brand_id==="charminJermaine" && a.status==="SIGNED"){
+  const sessions=await sql`SELECT metadata->>'sessionId' AS session_id FROM wgos.audit_events
+   WHERE action='STRIPE_CHECKOUT_CREATED' AND entity_type='agreement' AND entity_id=${String(a.id)}
+   ORDER BY created_at DESC LIMIT 1`;
+  const session=String(sessions[0]?.session_id||"");
+  if(/^cs_[A-Za-z0-9_]+$/.test(session))
+   bookingPaymentPath="/pay/"+encodeURIComponent(String(a.id))+"?session_id="+encodeURIComponent(session);
+ }
  return {
   agreement:{
    id:a.id,title:a.title,status:a.status,signed_at:a.signed_at,content_hash:a.content_hash,
@@ -59,6 +68,7 @@ export async function getPublicAgreement(agreementId:string,token:string){
    one_time_total:a.one_time_total,deposit_amount:a.deposit_amount,
    terms_title:a.terms_title,terms_body:a.terms_body,terms_version:a.terms_version,
    envelope_status:a.envelope_status||null,
+   ...(a.brand_id==="charminJermaine"?{booking_payment_path:bookingPaymentPath}:{}),
    signing_url:a.envelope_metadata?.embedded_signing_url||a.envelope_metadata?.signing_url||null
   }
  };
