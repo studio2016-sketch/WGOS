@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {sellerCredentials, sellerVerifier} from "../lib/entertainment-seller.ts";
+import {checkoutBranding, sellerCredentials, sellerVerifier} from "../lib/entertainment-seller.ts";
 
 const env = {
   ENTERTAINMENT_JERMAINE_STRIPE_ACCOUNT_ID: "acct_Solo",
@@ -33,4 +33,14 @@ test("a swapped, inaccessible or rotated key cannot reuse a seller verification"
   await assert.rejects(verify("jermaine", {...solo, key: "rk_test_Rotated"},
     async () => {throw new Error("Access denied");}), /Access denied/);
   await verify("charminJermaine", duo, async () => ({id: "acct_Duo"}));
+});
+
+test("guest checkout uses the verified seller's name and artwork", () => {
+  const solo = checkoutBranding("jermaine");
+  const duo = checkoutBranding("charminJermaine");
+  assert.equal(solo.display_name, "Jermaine Williams");
+  assert.equal(duo.display_name, "Charmin & Jermaine");
+  assert.match(solo.logo.url, /jermaine-williams-emblem[.]jpg$/);
+  assert.equal(new URL(duo.logo.url).hostname, "charminjermaine.com");
+  assert.notEqual(solo.logo.url, duo.logo.url);
 });

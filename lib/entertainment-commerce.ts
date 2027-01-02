@@ -2,7 +2,7 @@ import "server-only";
 import {neon} from "@neondatabase/serverless";
 import {createHash, timingSafeEqual} from "node:crypto";
 import {stripeFromKey} from "./stripe";
-import {sellerCredentials, sellerPrefixes, sellerVerifier, type CommerceBrand} from "./entertainment-seller";
+import {checkoutBranding, sellerCredentials, sellerPrefixes, sellerVerifier, type CommerceBrand} from "./entertainment-seller";
 export type {CommerceBrand} from "./entertainment-seller";
 export const brands = sellerPrefixes;
 const verifySeller = sellerVerifier();
@@ -33,7 +33,7 @@ export async function payment(b:CommerceBrand){
  // Never return test customers to either live artist domain.
  if(origin.protocol!=="https:"||origin.origin!==origin.href.replace(/\/$/,"")||/(^|\.)jermainewilliams\.com$|(^|\.)charminjermaine\.com$/i.test(origin.hostname))throw new Error("Isolated return origin required");
  const client = stripeFromKey(credentials.key);
- await verifySeller(b, credentials, () => client.accounts.retrieve());
+ await verifySeller(b, credentials, () => client.rawRequest("GET", "/v1/account", {}));
  return {client,secret:process.env["ENTERTAINMENT_"+brands[b]+"_WEBHOOK_SECRET"]!,origin:origin.origin};
 }
 export async function catalog(b:CommerceBrand){
@@ -65,7 +65,9 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  // A late retry must not create a new Stripe session after its supported expiry window.
  if(new Date(o.expires_at).getTime()-Date.now()<31*60*1000)throw new Error("Checkout under review");
  const checkoutSession=await p.client.checkout.sessions.create({
- mode:"payment",payment_method_types:["card"],client_reference_id:order,
+ branding_settings:checkoutBranding(b),
+ mode:"payment",client_reference_id:order,
+ integration_identifier:b==="jermaine"?"wgos_solo_qadnrkvp":"wgos_duo_ztgwfkmr",
  line_items:[{price_data:{currency:"usd",product_data:{name:String(o.title)},unit_amount:Number(o.unit_cents)},quantity:qty}],
  expires_at:Math.floor(new Date(o.expires_at).getTime()/1000),
  metadata:{wgos_entertainment_order_id:order,wgos_brand_id:b},
@@ -80,14 +82,26 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  return {url:checkoutSession.url};
 }
 type TestSession=Awaited<ReturnType<Awaited<ReturnType<typeof payment>>["client"]["checkout"]["sessions"]["retrieve"]>>;
-async function reconcileSession(b:CommerceBrand,s:TestSession,expectedOrder?:string){
+async function reconcileSession(b:CommerceBrand,s:TestSession,expectedOrder?:string,asyncFailure=false){
  const id=s.id,o=s.metadata?.wgos_entertainment_order_id||"";
  if(!/^cs_test_[A-Za-z0-9]+$/.test(id)||s.livemode||s.metadata?.wgos_brand_id!==b||!uuid.test(o)||s.client_reference_id!==o||s.mode!=="payment"||s.currency!=="usd"||(expectedOrder&&o!==expectedOrder))throw new Error("Invalid session context");
  const sql=storeDb();
  const row=(await sql`SELECT id,stripe_session_id,state,unit_cents,quantity FROM wgos.entertainment_orders WHERE id=${o}::uuid AND brand_id=${b}`)[0];
  if(!row||(row.stripe_session_id&&row.stripe_session_id!==id)||s.amount_total!==Number(row.unit_cents)*Number(row.quantity))throw new Error("Payment does not match order");
  const paid=s.payment_status==="paid",expired=s.status==="expired"&&!paid;
- if(!paid&&!expired){
+ let failed = false;
+ if (asyncFailure && !paid && !expired && s.status === "complete" && s.payment_status === "unpaid") {
+  const intentId = objectId(s.payment_intent);
+  if (!intentId) throw new Error("Failed payment intent missing");
+  const {client} = await payment(b);
+  const intent = await client.paymentIntents.retrieve(intentId);
+  if (intent.livemode || intent.currency !== s.currency || intent.amount !== s.amount_total ||
+      intent.metadata?.wgos_brand_id !== b || intent.metadata?.wgos_entertainment_order_id !== o)
+    throw new Error("Failed payment does not match order");
+  failed = intent.status === "requires_payment_method" || intent.status === "canceled";
+  if (!failed) throw new Error("Payment failure is not yet confirmed");
+ }
+ if(!paid&&!expired&&!failed){
   // Bind only a provider-verified matching session. Never release a hold from the local clock.
   const bound=await sql`UPDATE wgos.entertainment_orders SET stripe_session_id=${id}
    WHERE id=${o}::uuid AND brand_id=${b} AND state='HELD'
@@ -159,10 +173,10 @@ export async function expireTestOrder(b:CommerceBrand,id:string){
  }
  return settle(b,sid,id);
 }
-export async function settle(b:CommerceBrand,id:string,expectedOrder?:string){
+export async function settle(b:CommerceBrand,id:string,expectedOrder?:string,asyncFailure=false){
  if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
  const {client}=await payment(b);
- return reconcileSession(b,await client.checkout.sessions.retrieve(id),expectedOrder);
+ return reconcileSession(b,await client.checkout.sessions.retrieve(id),expectedOrder,asyncFailure);
 }
 export async function reconcileOrder(b:CommerceBrand,id:string,provided?:string){
  if(!uuid.test(id))throw new Error("Invalid order");
