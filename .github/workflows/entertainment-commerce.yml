@@ -5,6 +5,8 @@ on:
       - 'database/migrations/053-entertainment-commerce-pilot.sql'
       - 'database/migrations/054-entertainment-payment-safety.sql'
       - 'lib/entertainment-commerce.ts'
+      - 'lib/entertainment-seller.ts'
+      - 'tests/entertainment-seller.test.mjs'
       - 'app/api/**/entertainment/**'
       - 'app/admin/entertainment/**'
       - 'app/admin/inventory/page.tsx'
@@ -20,5 +22,5 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci
-      - run: node --test tests/entertainment-commerce.test.mjs
+      - run: node --experimental-strip-types --test tests/entertainment-commerce.test.mjs tests/entertainment-seller.test.mjs
       - run: npx tsc --noEmit

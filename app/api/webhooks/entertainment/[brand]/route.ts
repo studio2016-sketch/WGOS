@@ -5,7 +5,8 @@ export async function POST(req:Request,{params}:{params:Promise<{brand:string}>}
  const {brand}=await params;
  if(!validBrand(brand))return NextResponse.json({ok:false},{status:404});
  try{
- const p=payment(brand),sig=req.headers.get("stripe-signature");if(!sig)throw new Error("Signature required");
+ const sig=req.headers.get("stripe-signature");if(!sig)throw new Error("Signature required");
+ const p=await payment(brand);
  const e=p.client.webhooks.constructEvent(await req.text(),sig,p.secret);
  if(e.livemode)throw new Error("Test only");
  if(["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.expired"].includes(e.type)){

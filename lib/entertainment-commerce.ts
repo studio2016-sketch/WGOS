@@ -2,8 +2,10 @@ import "server-only";
 import {neon} from "@neondatabase/serverless";
 import {createHash, timingSafeEqual} from "node:crypto";
 import {stripeFromKey} from "./stripe";
-export type CommerceBrand="jermaine"|"charminJermaine";
-export const brands={jermaine:"JERMAINE",charminJermaine:"CHARMIN_JERMAINE"} as const;
+import {sellerCredentials, sellerPrefixes, sellerVerifier, type CommerceBrand} from "./entertainment-seller";
+export type {CommerceBrand} from "./entertainment-seller";
+export const brands = sellerPrefixes;
+const verifySeller = sellerVerifier();
 export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const validBrand=(b:unknown):b is CommerceBrand=>b==="jermaine"||b==="charminJermaine";
 export const sha=(s:string)=>createHash("sha256").update(s).digest("hex");
@@ -12,7 +14,7 @@ export function configured(b:CommerceBrand){
  return process.env.VERCEL_ENV!=="production" && process.env.ENTERTAINMENT_COMMERCE_MODE==="test" &&
  Boolean(process.env.ENTERTAINMENT_STAGING_DATABASE_URL && process.env["ENTERTAINMENT_"+n+"_PROXY_SECRET"] &&
  process.env["ENTERTAINMENT_"+n+"_RETURN_ORIGIN"] && process.env["ENTERTAINMENT_"+n+"_WEBHOOK_SECRET"] &&
- process.env["ENTERTAINMENT_"+n+"_TEST_KEY"]?.startsWith("sk_test_"));
+ sellerCredentials(b,process.env));
 }
 export function storeDb(){
  if(process.env.VERCEL_ENV==="production"||process.env.ENTERTAINMENT_COMMERCE_MODE!=="test"||!process.env.ENTERTAINMENT_STAGING_DATABASE_URL)throw new Error("Commerce pilot disabled");
@@ -23,13 +25,16 @@ export function allowed(req:Request,b:CommerceBrand){
  const got=req.headers.get("authorization")||"";
  return expected.length>=32 && Buffer.byteLength(got)===Buffer.byteLength("Bearer "+expected) && timingSafeEqual(Buffer.from(got),Buffer.from("Bearer "+expected));
 }
-export function payment(b:CommerceBrand){
+export async function payment(b:CommerceBrand){
  if(!configured(b))throw new Error("Commerce pilot disabled");
- const key=process.env["ENTERTAINMENT_"+brands[b]+"_TEST_KEY"]!;
+ const credentials = sellerCredentials(b, process.env);
+ if (!credentials) throw new Error("Independent seller account required");
  const origin=new URL(process.env["ENTERTAINMENT_"+brands[b]+"_RETURN_ORIGIN"]!);
  // Never return test customers to either live artist domain.
  if(origin.protocol!=="https:"||origin.origin!==origin.href.replace(/\/$/,"")||/(^|\.)jermainewilliams\.com$|(^|\.)charminjermaine\.com$/i.test(origin.hostname))throw new Error("Isolated return origin required");
- return {client:stripeFromKey(key),secret:process.env["ENTERTAINMENT_"+brands[b]+"_WEBHOOK_SECRET"]!,origin:origin.origin};
+ const client = stripeFromKey(credentials.key);
+ await verifySeller(b, credentials, () => client.accounts.retrieve());
+ return {client,secret:process.env["ENTERTAINMENT_"+brands[b]+"_WEBHOOK_SECRET"]!,origin:origin.origin};
 }
 export async function catalog(b:CommerceBrand){
  if(!configured(b))return {enabled:false,items:[]};
@@ -41,7 +46,7 @@ export async function catalog(b:CommerceBrand){
  return {enabled:true,mode:"test",items};
 }
 export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
- const p=payment(b),sql=storeDb();
+ const p=await payment(b),sql=storeDb();
  const product=String(input.productId||""),request=String(input.requestId||""),qty=Number(input.quantity),key=String(input.receiptKey||"");
  if(!uuid.test(product)||!uuid.test(request)||!/^[a-f0-9]{64}$/.test(key)||!Number.isInteger(qty)||qty<1||qty>8)throw new Error("Invalid checkout");
  const candidate=(await sql`SELECT kind,asset_key,cancelled_at FROM wgos.entertainment_products WHERE id=${product}::uuid AND brand_id=${b}`)[0];
@@ -74,7 +79,7 @@ export async function checkout(b:CommerceBrand,input:Record<string,unknown>){
  await reconcileSession(b,checkoutSession,order);
  return {url:checkoutSession.url};
 }
-type TestSession=Awaited<ReturnType<ReturnType<typeof payment>["client"]["checkout"]["sessions"]["retrieve"]>>;
+type TestSession=Awaited<ReturnType<Awaited<ReturnType<typeof payment>>["client"]["checkout"]["sessions"]["retrieve"]>>;
 async function reconcileSession(b:CommerceBrand,s:TestSession,expectedOrder?:string){
  const id=s.id,o=s.metadata?.wgos_entertainment_order_id||"";
  if(!/^cs_test_[A-Za-z0-9]+$/.test(id)||s.livemode||s.metadata?.wgos_brand_id!==b||!uuid.test(o)||s.client_reference_id!==o||s.mode!=="payment"||s.currency!=="usd"||(expectedOrder&&o!==expectedOrder))throw new Error("Invalid session context");
@@ -102,7 +107,7 @@ function objectId(x:unknown):string{
  return typeof x==="string"?x:x&&typeof x==="object"&&"id" in x?String(x.id):"";
 }
 async function readPaymentReview(b:CommerceBrand,s:TestSession,order:string,amount:number){
- const {client}=payment(b),intent=objectId(s.payment_intent);
+ const {client}=await payment(b),intent=objectId(s.payment_intent);
  if(!/^pi_[A-Za-z0-9]+$/.test(intent))throw new Error("Payment intent missing");
  const pi=await client.paymentIntents.retrieve(intent);
  if(pi.livemode||pi.id!==intent||pi.status!=="succeeded"||pi.currency!=="usd"||pi.amount_received!==amount||
@@ -125,7 +130,7 @@ async function readPaymentReview(b:CommerceBrand,s:TestSession,order:string,amou
 }
 export async function reconcilePaymentIntent(b:CommerceBrand,paymentIntentId:string){
  if(!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId))throw new Error("Invalid payment intent");
- const pi=await payment(b).client.paymentIntents.retrieve(paymentIntentId);
+ const pi=await (await payment(b)).client.paymentIntents.retrieve(paymentIntentId);
  if(pi.livemode)throw new Error("Test only");
  const o=pi.metadata?.wgos_entertainment_order_id;
  if(!o)return {ignored:true};
@@ -138,7 +143,7 @@ export async function reconcilePaymentEvent(b:CommerceBrand,obj:unknown){
  if(!obj||typeof obj!=="object")throw new Error("Invalid event object");
  const value=obj as {payment_intent?:unknown;charge?:unknown;object?:unknown;id?:unknown};
  let id=objectId(value.payment_intent);
- if(!id&&value.charge){const c=await payment(b).client.charges.retrieve(objectId(value.charge));id=objectId(c.payment_intent);}
+ if(!id&&value.charge){const c=await (await payment(b)).client.charges.retrieve(objectId(value.charge));id=objectId(c.payment_intent);}
  if(!id)return {ignored:true};
  return reconcilePaymentIntent(b,id);
 }
@@ -146,7 +151,7 @@ export async function expireTestOrder(b:CommerceBrand,id:string){
  if(!uuid.test(id))throw new Error("Invalid order");
  const row=(await storeDb()`SELECT stripe_session_id,state FROM wgos.entertainment_orders WHERE id=${id}::uuid AND brand_id=${b}`)[0];
  if(!row||!row.stripe_session_id)throw new Error("Matching session required");
- const sid=String(row.stripe_session_id),{client}=payment(b);
+ const sid=String(row.stripe_session_id),{client}=await payment(b);
  const s=await client.checkout.sessions.retrieve(sid);
  await reconcileSession(b,s,id);
  if(s.status==="open"&&s.payment_status!=="paid"){
@@ -156,7 +161,7 @@ export async function expireTestOrder(b:CommerceBrand,id:string){
 }
 export async function settle(b:CommerceBrand,id:string,expectedOrder?:string){
  if(!/^cs_test_[A-Za-z0-9]+$/.test(id))throw new Error("Invalid test session");
- const {client}=payment(b);
+ const {client}=await payment(b);
  return reconcileSession(b,await client.checkout.sessions.retrieve(id),expectedOrder);
 }
 export async function reconcileOrder(b:CommerceBrand,id:string,provided?:string){
