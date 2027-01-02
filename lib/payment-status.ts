@@ -13,6 +13,7 @@ export async function publicCheckoutStatus(sessionId:string,brandId?:string,agre
  }else client=stripe();
  const session=await client.checkout.sessions.retrieve(sessionId,brandId===studioBrand?{expand:["payment_intent"]}:{});
  const meta=session.metadata||{};
+ if(meta.wgos_booking_protocol==='service-sandbox-v1')return null;
  if(!meta.wgos_proposal_id||!meta.wgos_brand_id)return null;
  if(brandId&&String(meta.wgos_brand_id)!==String(brandId))return null;
  if(agreementId && meta.wgos_agreement_id!==agreementId)return null;

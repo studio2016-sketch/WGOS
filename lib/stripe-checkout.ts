@@ -1,5 +1,6 @@
 import "server-only";
 import {db} from "./db";
+import {sandboxEnabled,serviceBrand} from "./service-booking-policy.mjs";
 import {createStudioCheckout,studioBrand} from "./studio-booking-checkout";
 import {recordStudioPayment} from "./studio-booking-payment";
 import {stripe,stripeForEnv,stripeModeForEnv} from "./stripe";
@@ -18,6 +19,7 @@ export async function createAgreementCheckout(input:{agreementId:string;actor:st
  WHERE a.id=${input.agreementId}::uuid ORDER BY s.accepted_at DESC LIMIT 1`;
  const row:any=rows[0];
  if(!row)throw new Error("Agreement or accepted proposal snapshot not found.");
+ if(sandboxEnabled(process.env)&&serviceBrand(row.brand_id))throw new Error("Use the dedicated service booking sandbox.");
  if(String(row.agreement_status)!=="SIGNED")throw new Error("A completed signature is required before payment collection.");
  if(!row.complete_for_payment||String(row.payment_mode)!=="DIRECT_STRIPE_ACCOUNT")throw new Error("Direct Stripe Checkout is not commissioned for this brand.");
  const deposit=Number(row.deposit_amount||0);const total=Number(row.one_time_total||0);const amount=deposit>0?deposit:total;
@@ -44,6 +46,7 @@ export async function recordStripeCheckoutPayment(sessionId:string,brandId?:stri
  const sql=db();let client;
  if(brandId){const profiles:any[]=await sql`SELECT secret_env_var FROM wgos.brand_payment_profiles WHERE brand_id=${brandId} LIMIT 1`;const profile=profiles[0];if(!profile)throw new Error("Brand payment profile not found.");client=stripeForEnv(String(profile.secret_env_var||""));}else client=stripe();
  const session=await client.checkout.sessions.retrieve(sessionId);
+ if(session.metadata?.wgos_booking_protocol==="service-sandbox-v1")throw new Error("Use the isolated service booking webhook.");
  if(session.metadata?.wgos_brand_id===studioBrand){
   if(brandId!==studioBrand)throw new Error("Use the Studio2016 webhook endpoint.");
   return recordStudioPayment(session);
