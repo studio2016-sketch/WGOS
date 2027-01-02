@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "./db";
 import { stripeForEnv } from "./stripe";
-import { assertRemoteBassQuote, bookingInstallment, remoteBassOffer, remoteBassPriceUsd } from "./booking-installment";
+import { assertRemoteBassQuote, bookingInstallment, januaryBassOffer, remoteBassOffer, remoteBassPriceUsd } from "./booking-installment";
 
 const brand = "jermaine";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -11,8 +11,8 @@ export async function issueEmbeddedBooking(input: { agreementId: string; actor: 
   const sql = db();
   const [row] = await sql`
     SELECT a.status, a.id, a.proposal_version, s.id AS snapshot_id, s.proposal_id, s.client_email,
-           s.one_time_total, s.monthly_total, s.deposit_amount,
-           (s.snapshot->>'offerCode'=${remoteBassOffer} OR o.discovery->>'inquiryEntry'='remote-bass') AS remote_bass, COALESCE(s.snapshot->>'currency',p.currency) AS currency,
+           s.one_time_total, s.monthly_total, s.deposit_amount, s.snapshot->>'offerCode' AS snapshot_offer,
+           (s.snapshot->>'offerCode' IN (${remoteBassOffer},${januaryBassOffer}) OR o.discovery->>'inquiryEntry'='remote-bass') AS remote_bass, COALESCE(s.snapshot->>'currency',p.currency) AS currency,
            b.name AS brand_name, x.public_domain, pp.secret_env_var, pp.webhook_secret_env_var, pp.complete_for_payment, pp.payment_mode
     FROM wgos.agreements a JOIN wgos.accepted_snapshots s ON s.id=a.snapshot_id AND s.proposal_id=a.proposal_id
     JOIN wgos.proposals p ON p.id=s.proposal_id JOIN wgos.brands b ON b.id=p.brand_id
@@ -41,7 +41,7 @@ export async function issueEmbeddedBooking(input: { agreementId: string; actor: 
     WHERE snapshot_id=${row.snapshot_id}::uuid AND proposal_id=${row.proposal_id}::uuid AND currency=${row.currency}
       AND provider IS NOT NULL AND provider_external_id IS NOT NULL AND paid_at IS NOT NULL AND status IN ('PAID','SUCCEEDED')`;
   if (row.remote_bass) {
-    assertRemoteBassQuote(Number(row.one_time_total), Number(row.monthly_total), Number(row.deposit_amount), String(row.currency));
+    assertRemoteBassQuote(Number(row.one_time_total), Number(row.monthly_total), Number(row.deposit_amount), String(row.currency), row.snapshot_offer);
     if (input.balance || Number(payments.paid) > 0) throw new Error("This session requires a single full payment. Review any existing payment before collecting.");
   }
   const unit = bookingInstallment(Number(row.one_time_total), row.remote_bass ? 0 : Number(row.deposit_amount), Number(payments.paid), Boolean(input.balance));
@@ -88,8 +88,8 @@ export async function issueEmbeddedBooking(input: { agreementId: string; actor: 
 export async function openEmbeddedBooking(agreementId: string, sessionId: string, token: string) {
   if (!/^[0-9a-f-]{36}$/i.test(agreementId) || !/^cs_[a-zA-Z0-9_]{1,235}$/.test(sessionId) || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const sql = db();
-  const [row] = await sql`SELECT a.snapshot_id, pp.secret_env_var,
-    (snap.snapshot->>'offerCode'=${remoteBassOffer} OR o.discovery->>'inquiryEntry'='remote-bass') AS remote_bass
+  const [row] = await sql`SELECT a.snapshot_id, pp.secret_env_var, snap.snapshot->>'offerCode' AS snapshot_offer,
+    (snap.snapshot->>'offerCode' IN (${remoteBassOffer},${januaryBassOffer}) OR o.discovery->>'inquiryEntry'='remote-bass') AS remote_bass
     FROM wgos.agreements a
     JOIN wgos.proposals p ON p.id=a.proposal_id JOIN wgos.brand_payment_profiles pp ON pp.brand_id=p.brand_id
     JOIN wgos.accepted_snapshots snap ON snap.id=a.snapshot_id AND snap.proposal_id=p.id
@@ -105,7 +105,7 @@ export async function openEmbeddedBooking(agreementId: string, sessionId: string
       s.metadata?.wgos_agreement_id !== agreementId || s.metadata?.wgos_brand_id !== brand ||
       s.metadata?.wgos_snapshot_id !== row.snapshot_id || !key.startsWith(s.livemode ? "pk_live_" : "pk_test_")) return null;
   if (row.remote_bass && (s.metadata?.wgos_payment_kind !== "FULL_PAYMENT" ||
-      s.currency !== "usd" || s.amount_total !== remoteBassPriceUsd * 100)) return null;
+      s.currency !== "usd" || s.amount_total !== remoteBassPriceUsd(row.snapshot_offer) * 100)) return null;
   return { publishableKey: key, clientSecret: s.client_secret };
 }
 
