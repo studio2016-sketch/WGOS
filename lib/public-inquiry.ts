@@ -142,7 +142,7 @@ export async function submitPublicInquiry(input:{
   const receipt=brandId==="studio2016"?{received:true,bookingReference:opportunityId}:{received:true};
   await sql`INSERT INTO wgos.idempotency_keys(scope,key,request_hash,response_code,response_body,expires_at)
   VALUES(${"public-inquiry:"+brandId},${fingerprint},${fingerprint},202,${JSON.stringify(receipt)}::jsonb,now()+interval '15 minutes')
-  ON CONFLICT (scope,key) DO UPDATE SET response_body=EXCLUDED.response_body,expires_at=EXCLUDED.expires_at WHERE wgos.idempotency_keys.expires_at<=now()`;
+  ON CONFLICT (scope,key) DO UPDATE SET response_body=EXCLUDED.response_body,expires_at=EXCLUDED.expires_at WHERE EXCLUDED.scope='public-inquiry:studio2016' AND wgos.idempotency_keys.expires_at<=now()`;
   return receipt;
  }
  if(brandId!=="studio2016")return capture(db());
