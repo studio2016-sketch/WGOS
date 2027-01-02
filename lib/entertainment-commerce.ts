@@ -84,8 +84,7 @@ export async function receipt(b:CommerceBrand,input:Record<string,unknown>){
  // Recover from a delayed webhook using provider verification, never the browser's success signal.
  if(o.state==="HELD"&&o.stripe_session_id){await settle(b,String(o.stripe_session_id));o=(await find())[0];}
  const tickets=o.state==="PAID"&&o.kind==="TICKET"?await sql`SELECT id,sequence,redeemed_at FROM wgos.entertainment_tickets WHERE order_id=${id}::uuid ORDER BY sequence`:[];
- const {stripe_session_id,...safe}=o;
- return {...safe,tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
+ return {id:String(o.id),kind:String(o.kind),title:String(o.title),quantity:Number(o.quantity),unit_cents:Number(o.unit_cents),event_at:o.event_at??null,venue:o.venue??null,state:String(o.state),tickets,fulfillment:o.state!=="PAID"?null:o.kind==="TICKET"?"TICKET_CODES":o.kind==="DIGITAL"?(digitalReady(b)?"DIGITAL_DOWNLOAD":"DOWNLOAD_PENDING_APPROVED_DELIVERY"):"MANUAL_SHIPPING_REVIEW"};
 }
 
 // Private test-only download service. Never return object URLs or bearer tokens to browsers.
