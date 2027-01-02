@@ -33,9 +33,9 @@ test("signed quote to deposit and balance with recorded receipts", async () => {
     }
     return next(spec,ctx);
   }});
-  const names=["STRIPE_PUBLISHABLE_KEY_JERMAINE","TEST_BOOKING_SECRET","TEST_BOOKING_WEBHOOK"];
+  const names=["STRIPE_PUBLISHABLE_KEY_JERMAINE","TEST_BOOKING_SECRET","TEST_BOOKING_WEBHOOK","WGOS_BOOKING_TEST_SITE_ORIGIN_JERMAINE"];
   const env=names.map(k=>process.env[k]);
-  [process.env[names[0]],process.env[names[1]],process.env[names[2]]] = ["pk_test_fixture","sk_test_fixture","fixture"];
+  [process.env[names[0]],process.env[names[1]],process.env[names[2]],process.env[names[3]]] = ["pk_test_fixture","sk_test_fixture","fixture","https://booking-qa.example.invalid"];
   try {
     const { issueEmbeddedBooking, openEmbeddedBooking, recordEmbeddedReceipt } = await import("../../lib/embedded-booking.ts");
     const agreementId=randomUUID(), proposal=randomUUID(), snapshot=randomUUID();
@@ -64,6 +64,7 @@ test("signed quote to deposit and balance with recorded receipts", async () => {
     await pg.query("UPDATE wgos.brand_payment_profiles SET complete_for_payment=true,payment_mode='DIRECT_STRIPE_ACCOUNT'");
     const [a,b]=await Promise.all([issueEmbeddedBooking(input),issueEmbeddedBooking(input)]);
     assert.equal(a.sessionId,b.sessionId); assert.equal(sessions.size,1); assert.equal(a.amount,150);
+    assert.equal(new URL(a.clientUrl).origin,"https://booking-qa.example.invalid");
     const token=new URL(a.clientUrl).searchParams.get("access");
     assert.equal(await openEmbeddedBooking(agreementId,a.sessionId,""), null);
     assert.equal(await openEmbeddedBooking(randomUUID(),a.sessionId,token), null);

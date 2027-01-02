@@ -26,7 +26,15 @@ export async function issueEmbeddedBooking(input: { agreementId: string; actor: 
   if (!mode || !key.startsWith("pk_" + mode + "_")) throw new Error("Configure matching booking payment keys.");
   const host = String(row.public_domain || "").toLowerCase();
   if (!["jermainewilliams.com", "www.jermainewilliams.com"].includes(host)) throw new Error("Review the booking domain.");
-  const base = "https://" + host;
+  let base = "https://" + host;
+  if (mode === "test") {
+    const origin = process.env.WGOS_BOOKING_TEST_SITE_ORIGIN_JERMAINE;
+    if (!origin) throw new Error("Configure the test booking site before issuing a test payment link.");
+    const url = new URL(origin);
+    if (url.protocol !== "https:" || url.origin !== origin || ["jermainewilliams.com","www.jermainewilliams.com"].includes(url.hostname))
+      throw new Error("Use a dedicated HTTPS test booking origin.");
+    base = url.origin;
+  }
   const [payments] = await sql`SELECT COALESCE(sum(amount),0) AS paid FROM wgos.payments
     WHERE snapshot_id=${row.snapshot_id}::uuid AND proposal_id=${row.proposal_id}::uuid AND currency=${row.currency}
       AND provider IS NOT NULL AND provider_external_id IS NOT NULL AND paid_at IS NOT NULL AND status IN ('PAID','SUCCEEDED')`;

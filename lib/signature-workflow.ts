@@ -1,6 +1,6 @@
 import "server-only";
 import {db} from "./db";
-import {createSignWellAgreementDocument,getSignWellDocument} from "./signwell";
+import {createSignWellAgreementDocument,getSignWellDocument,signWellConfigured,SignWellRequestRejected} from "./signwell";
 
 export async function startAgreementSignature(input:{agreementId:string;actor:string}){
  const sql=db();
@@ -28,6 +28,7 @@ export async function startAgreementSignature(input:{agreementId:string;actor:st
  if(a.status==="SIGNED")return {alreadySigned:true,status:"SIGNED",url:null,testMode:false};
  if(a.status!=="READY_FOR_SIGNATURE")throw new Error("Agreement is not ready for signature.");
 
+ if(a.envelope_metadata?.recording_pdf_sha256)throw new Error("A recording letter is already prepared or awaiting provider confirmation. Use its client agreement link.");
  const existingUrl=a.envelope_metadata?.signing_url||a.envelope_metadata?.embedded_signing_url||null;
  if(a.external_envelope_id&&existingUrl){
   return {alreadySent:true,status:a.envelope_status||"SENT",url:String(existingUrl),testMode:Boolean(a.envelope_metadata?.test_mode)};
@@ -43,10 +44,23 @@ export async function startAgreementSignature(input:{agreementId:string;actor:st
  if(!email)throw new Error("A client email is required before the agreement can be sent for signature.");
  const contactName=[a.first_name,a.last_name].filter(Boolean).join(" ").trim();
  const clientName=String(a.contact_name||contactName||a.organization_name||email).trim();
+ if(!signWellConfigured())throw new Error("SignWell is not configured.");
+ if(a.brand_id==="jermaine" && a.envelope_id){
+  const claimed=await sql`UPDATE wgos.signature_envelopes SET metadata=COALESCE(metadata,'{}'::jsonb)||'{"signature_preparation":"standard"}'::jsonb
+   WHERE id=${a.envelope_id}::uuid AND status='DRAFT' AND external_envelope_id IS NULL
+    AND NOT(COALESCE(metadata,'{}'::jsonb) ? 'recording_pdf_sha256') AND NOT(COALESCE(metadata,'{}'::jsonb) ? 'signature_preparation') RETURNING id`;
+  if(!claimed.length)throw new Error("Signature preparation is pending. Reconcile the existing request before retrying.");
+ }
  const result=await createSignWellAgreementDocument({
   agreementId:String(a.id),agreementHash:String(a.content_hash),proposalId:String(a.proposal_id),snapshotHash:String(a.snapshot_hash),
   title:String(a.title||"Service Agreement"),brandName:String(a.brand_name),organizationName:a.organization_name||null,
   clientName,clientEmail:email,termsTitle:String(a.terms_title||"Agreement Terms"),termsVersion:String(a.terms_version),termsBody:String(a.terms_body)
+ }).catch(async error => {
+  if(a.brand_id==="jermaine" && a.envelope_id && error instanceof SignWellRequestRejected) {
+   await sql`UPDATE wgos.signature_envelopes SET metadata=metadata-'signature_preparation' WHERE id=${a.envelope_id}::uuid AND external_envelope_id IS NULL
+    AND metadata->>'signature_preparation'='standard'`;
+  }
+  throw error;
  });
  const metadata={signing_url:result.url,test_mode:result.testMode,recipient_email:email};
  if(a.envelope_id){

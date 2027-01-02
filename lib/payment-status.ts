@@ -13,11 +13,12 @@ export async function publicCheckoutStatus(sessionId:string,brandId?:string){
  const meta=session.metadata||{};
  if(!meta.wgos_proposal_id||!meta.wgos_brand_id)return null;
  if(brandId&&String(meta.wgos_brand_id)!==String(brandId))return null;
- const payment = session.payment_status === "paid" ? await db()`SELECT id FROM wgos.payments
+ const payment = session.payment_status === "paid" ? await db()`SELECT id, EXISTS(SELECT 1 FROM wgos.projects pr WHERE pr.proposal_id=pay.proposal_id AND pr.status NOT IN ('CANCELLED','CANCELED','VOID')) AS booking_confirmed FROM wgos.payments pay
    WHERE provider='STRIPE' AND provider_external_id=${session.id} AND proposal_id=${String(meta.wgos_proposal_id)}::uuid
    AND status='PAID' AND paid_at IS NOT NULL LIMIT 1` : [];
  return {
   recorded:payment.length>0,
+  bookingConfirmed:payment[0]?.booking_confirmed===true,
   paymentStatus:String(session.payment_status||"unpaid").toUpperCase(),
   status:String(session.status||"").toUpperCase(),
   amountTotal:Number(session.amount_total||0),

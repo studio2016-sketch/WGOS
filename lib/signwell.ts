@@ -38,6 +38,8 @@ export async function ensureSignWellWebhook(){
  return {configured:true,created:true,status:response.status,expected,hookId:data?.id?String(data.id):null};
 }
 
+export class SignWellRequestRejected extends Error {}
+
 export async function createSignWellAgreementDocument(input:{
  agreementId:string;agreementHash:string;proposalId:string;snapshotHash:string;
  title:string;brandName:string;organizationName?:string|null;clientName:string;clientEmail:string;
@@ -64,7 +66,11 @@ export async function createSignWellAgreementDocument(input:{
  };
  const response=await fetch(`${SIGNWELL_API_BASE}/documents`,{method:"POST",headers:{"X-Api-Key":apiKey(),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload),cache:"no-store"});
  const text=await response.text(),data:any=safeJson(text);
- if(!response.ok)throw new Error(`SignWell document creation failed (${response.status}).`);
+ if(!response.ok){
+  const message=`SignWell document creation failed (${response.status}).`;
+  if([400,401,403,422].includes(response.status))throw new SignWellRequestRejected(message);
+  throw new Error(message);
+ }
  const recipient=Array.isArray(data.recipients)?data.recipients[0]:null;
  const url=recipient?.embedded_signing_url||null;
  if(!data.id||!url)throw new Error("SignWell did not return an embedded signing URL.");
