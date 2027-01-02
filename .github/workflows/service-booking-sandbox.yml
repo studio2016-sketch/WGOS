@@ -1,0 +1,20 @@
+name: Service booking sandbox acceptance
+on:
+  push:
+    branches: [booking/unified-service-sandbox]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test tests/booking/*.test.mjs
+      - run: npm ci
+      - run: npm run build

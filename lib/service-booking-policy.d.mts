@@ -1,0 +1,11 @@
+export const SERVICE_BRANDS:Readonly<Record<string,{name:string;domain:string;suffix:string}>>;
+export function serviceBrand(id:unknown):{name:string;domain:string;suffix:string}|null;
+export function uuid(v:unknown):boolean;
+export function validAccess(v:unknown):boolean;
+export function sessionIdOk(v:unknown):boolean;
+export function sandboxEnabled(env:Record<string,string|undefined>):boolean;
+export function checkoutConfig(brandId:string,profile:any,env:Record<string,string|undefined>):any;
+export function bookingEvidence(row:any,brandId:string):any;
+export function buildSession(e:any,c:any):any;
+export function matchesSession(s:any,e:any,c:any,expectedId?:string):boolean;
+export function clientResult(s:any,e:any,c:any,recorded:boolean):any;
