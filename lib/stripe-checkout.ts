@@ -1,4 +1,5 @@
 import "server-only";
+import {issueEmbeddedBooking,recordEmbeddedReceipt} from "./embedded-booking";
 import {db} from "./db";
 import {createStudioCheckout,studioBrand} from "./studio-booking-checkout";
 import {recordStudioPayment} from "./studio-booking-payment";
@@ -8,7 +9,7 @@ function publicBase(){return String(process.env.WGOS_PUBLIC_BASE_URL||"https://w
 function brandBase(domain:any){const host=String(domain||"").trim().replace(/^https?:\/\//,"").replace(/\/$/,"");return host?`https://${host}`:publicBase();}
 function moneyToCents(value:any){const amount=Number(value||0);if(!Number.isFinite(amount)||amount<=0)throw new Error("A positive payment amount is required.");return Math.round(amount*100);}
 
-export async function createAgreementCheckout(input:{agreementId:string;actor:string}){
+export async function createAgreementCheckout(input:{agreementId:string;actor:string;balance?:boolean}){
  const sql=db();
  const rows:any[]=await sql`SELECT a.id agreement_id,a.status agreement_status,p.id proposal_id,p.brand_id,CASE WHEN p.brand_id='studio2016' THEN COALESCE(s.snapshot->>'currency',CASE WHEN p.version=a.proposal_version THEN p.currency END) ELSE p.currency END currency,
  CASE WHEN p.brand_id='studio2016' THEN s.deposit_amount ELSE p.deposit_amount END deposit_amount,
@@ -20,6 +21,8 @@ export async function createAgreementCheckout(input:{agreementId:string;actor:st
  if(!row)throw new Error("Agreement or accepted proposal snapshot not found.");
  if(String(row.agreement_status)!=="SIGNED")throw new Error("A completed signature is required before payment collection.");
  if(!row.complete_for_payment||String(row.payment_mode)!=="DIRECT_STRIPE_ACCOUNT")throw new Error("Direct Stripe Checkout is not commissioned for this brand.");
+ if(row.brand_id==="jermaine") return issueEmbeddedBooking(input);
+ if(input.balance) throw new Error("Balance collection is not available through this checkout.");
  const deposit=Number(row.deposit_amount||0);const total=Number(row.one_time_total||0);const amount=deposit>0?deposit:total;
  const currency=String(row.currency||"USD").trim().toLowerCase();
  const client=stripeForEnv(String(row.secret_env_var||""));
@@ -49,6 +52,7 @@ export async function recordStripeCheckoutPayment(sessionId:string,brandId?:stri
   return recordStudioPayment(session);
  }
  if(session.payment_status!=="paid")return {recorded:false,reason:"PAYMENT_NOT_PAID"};
+ if(session.metadata?.wgos_booking_flow==="embedded_v1") return recordEmbeddedReceipt(session);
  const meta=session.metadata||{};const proposalId=String(meta.wgos_proposal_id||"");const snapshotId=String(meta.wgos_snapshot_id||"");
  if(!proposalId||!snapshotId)throw new Error("WGOS payment metadata is missing.");
  const amount=Number(session.amount_total||0)/100;if(amount<=0)throw new Error("Stripe checkout amount is invalid.");

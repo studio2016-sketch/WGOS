@@ -1,0 +1,32 @@
+name: Booking checks
+on:
+  pull_request:
+    paths:
+      - 'lib/*booking*.ts'
+      - 'lib/stripe-checkout.ts'
+      - 'lib/payment-status.ts'
+      - 'lib/signature-*.ts'
+      - 'lib/recording-signature.ts'
+      - 'lib/signwell.ts'
+      - 'app/admin/RecordingSignature.tsx'
+      - 'app/admin/LifecycleWorkspace.tsx'
+      - 'app/api/public/payments/**'
+      - 'app/api/admin/agreements/**'
+      - 'tests/booking/**'
+      - '.github/workflows/booking-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node --test tests/booking/*.test.mjs
+      - run: npm run build

@@ -1,0 +1,11 @@
+export function bookingInstallment(total: number, deposit: number, paid: number, balance: boolean) {
+  const values = [total, deposit, paid].map(value => Math.round(value * 100));
+  const [price, retainer, received] = values;
+  if (values.some(value => !Number.isSafeInteger(value) || value < 0) || retainer > price)
+    throw new Error("The accepted booking amounts need review.");
+  if (received >= price) throw new Error("The booking is already paid.");
+  if (balance && (!retainer || received < retainer)) throw new Error("Confirm the deposit before requesting a balance.");
+  if (!balance && retainer > 0 && received >= retainer) throw new Error("Deposit already paid. Choose the balance action.");
+  const target = balance || !retainer ? price : retainer;
+  return { cents: target - received, kind: balance ? "BALANCE" : retainer ? "DEPOSIT" : "FULL_PAYMENT" };
+}

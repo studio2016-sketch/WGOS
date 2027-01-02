@@ -26,8 +26,17 @@ export async function publicCheckoutStatus(sessionId:string,brandId?:string,agre
     AND snapshot_id=${meta.wgos_snapshot_id}::uuid AND status='PAID' LIMIT 1`;
   recorded=Boolean(receipt);
  }
+ let bookingConfirmed=false;
+ if(brandId==="jermaine" && session.payment_status==="paid"){
+  const [receipt]=await db()`SELECT id,EXISTS(SELECT 1 FROM wgos.projects pr WHERE pr.proposal_id=pay.proposal_id
+    AND pr.status NOT IN ('CANCELLED','CANCELED','VOID')) AS booking_confirmed FROM wgos.payments pay WHERE provider='STRIPE'
+    AND provider_external_id=${session.id} AND proposal_id=${String(meta.wgos_proposal_id)}::uuid AND status='PAID' AND paid_at IS NOT NULL LIMIT 1`;
+  recorded=Boolean(receipt);
+  bookingConfirmed=receipt?.booking_confirmed===true;
+ }
  const embedded=studio && agreementId && session.ui_mode==="embedded_page" && session.status==="open" && session.payment_status==="unpaid" && session.client_secret;
  return {
+  ...(brandId==="jermaine"?{recorded,bookingConfirmed}:{}),
   ...(studio?{recorded,failed,amountScale:stripeScale(String(session.currency).toUpperCase())}:{}),
   ...(embedded?{embeddedCheckout:{clientSecret:session.client_secret,publishableKey:studioPublishableKey(session.livemode)}}:{}),
   paymentStatus:String(session.payment_status||"unpaid").toUpperCase(),
